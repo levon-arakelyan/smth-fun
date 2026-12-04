@@ -1,0 +1,157 @@
+/* ---------- Theme ---------- */
+/* Warm "notebook" palette: cream paper, ink, burnt-orange accent. */
+:root {
+  --bg: #f3ecdf;
+  --text: #2a2622;
+  --muted: #8c8173;
+  --card: #fbf7ef;
+  --card-border: #e4d9c6;
+  --accent: #d9542b;
+  --accent-text: #fff8ef;
+  --success: #2e7d5b;
+  --radius: 14px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1916;
+    --text: #efe6d6;
+    --muted: #93897a;
+    --card: #25221e;
+    --card-border: #36312a;
+    --accent: #f0743f;
+    --accent-text: #1b1916;
+    --success: #6cc49a;
+  }
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every screen is a centered column. */
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px; /* comfortable tap target */
+  padding: 0 1.5rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.1);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  min-width: 200px;
+  min-height: 56px;
+  font-size: 1.25rem;
+}
+
+/* ---------- Landing ---------- */
+.title {
+  margin: 0;
+  font-size: clamp(2.75rem, 12vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 22rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.example {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.8;
+}
+
+.example li {
+  opacity: 0;
+  animation: rise-in 0.4s ease forwards;
+}
+
+.goal,
+.check {
+  color: var(--success);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Respect users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .example li {
+    opacity: 1;
+  }
+}
