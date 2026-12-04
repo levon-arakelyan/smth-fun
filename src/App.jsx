@@ -1,15 +1,16 @@
 import { Routes, Route, Navigate } from 'react-router'
+import { ROUTES } from './shared/constants/routes.js'
 import Landing from './screens/Landing.jsx'
-import Game from './screens/Game.jsx'
+import chainulus from './games/chainulus/index.jsx'
 
-// All screens live here. To add a screen, add one <Route>.
+// Every game mounts itself under its own base path. To add a game, import it and add one <Route>.
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/chainulus" element={<Game />} />
+      <Route path={ROUTES.HOME} element={<Landing />} />
+      <Route path={`${chainulus.basePath}/*`} element={<chainulus.Routes />} />
       {/* Unknown URLs go back to the landing page */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
     </Routes>
   )
 }

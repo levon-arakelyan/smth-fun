@@ -61,6 +61,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem; /* space between icon and label */
   min-height: 48px; /* comfortable tap target */
   padding: 0 1.5rem;
   border: 2px solid var(--accent);
@@ -93,6 +94,12 @@ body {
   min-width: 200px;
   min-height: 56px;
   font-size: 1.25rem;
+}
+
+/* Filled button without the large primary size */
+.btn-filled {
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---------- Landing ---------- */
@@ -132,6 +139,10 @@ body {
   color: var(--success);
 }
 
+.check {
+  margin-left: 0.4rem;
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -154,4 +165,31 @@ body {
   .example li {
     opacity: 1;
   }
+}
+
+/* ---------- Generic page layout (used by game screens) ---------- */
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+}
+
+.page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.page-title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  letter-spacing: -0.02em;
+}
+
+.btn-small {
+  min-height: 40px;
+  padding: 0 1rem;
+  font-size: 0.95rem;
 }

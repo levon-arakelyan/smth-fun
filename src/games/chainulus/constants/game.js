@@ -1,0 +1,18 @@
+export const GAME_ID = 'chainulus'
+export const GAME_TITLE = 'Chainulus'
+
+/** Default share of a world's levels to solve before the next world opens. */
+export const DEFAULT_UNLOCK_PERCENT = 70
+export const PERCENT = 100
+
+/** Extra points for solving a level in its minimum number of steps (once per level). */
+export const MIN_STEPS_BONUS_POINTS = 10
+
+/** Stars shown on a level tile. */
+export const STARS_NONE = 0
+export const STARS_SOLVED = 1
+export const STARS_PERFECT = 2
+
+/** Worlds and levels are numbered from 1 (as shown to the player and in URLs). */
+export const FIRST_WORLD = 1
+export const FIRST_LEVEL = 1

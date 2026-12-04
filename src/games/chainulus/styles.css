@@ -1,0 +1,275 @@
+/* Chainulus-only styles. Global theme variables come from src/styles.css. */
+
+:root {
+  --easy: #3f8f5f;
+  --medium: #c9962a;
+  --hard: #d9542b;
+  --nightmare: #8e3b5a;
+  --star: #f5b400;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --easy: #6cc49a;
+    --medium: #e6b94e;
+    --hard: #f0743f;
+    --nightmare: #d27597;
+  }
+}
+
+/* Each tile/chip picks its color from its difficulty class. */
+.difficulty-easy { --difficulty: var(--easy); }
+.difficulty-medium { --difficulty: var(--medium); }
+.difficulty-hard { --difficulty: var(--hard); }
+.difficulty-nightmare { --difficulty: var(--nightmare); }
+
+.points-badge,
+.difficulty-chip {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.points-badge {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.difficulty-chip {
+  border: 2px solid var(--difficulty);
+  color: var(--difficulty);
+}
+
+/* ---------- World card ---------- */
+.world-card {
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+}
+
+.world-card.is-locked {
+  opacity: 0.6;
+}
+
+.world-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.world-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.world-name {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1.4rem;
+}
+
+.world-description {
+  margin: 0;
+  color: var(--muted);
+}
+
+.world-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.world-progress {
+  width: 100%;
+  height: 8px;
+  margin: 1rem 0;
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: var(--card-border);
+  overflow: hidden;
+}
+
+.world-progress::-webkit-progress-bar {
+  background: var(--card-border);
+}
+
+.world-progress::-webkit-progress-value {
+  background: var(--success);
+  transition: width 0.3s ease;
+}
+
+.world-progress::-moz-progress-bar {
+  background: var(--success);
+}
+
+.world-lock {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- Level grid ---------- */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.6rem;
+}
+
+.level-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  aspect-ratio: 1; /* always square */
+  padding: 0.5rem;
+  border: 2px solid var(--difficulty, var(--card-border));
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.12s ease;
+}
+
+a.level-tile:hover {
+  transform: translateY(-2px);
+}
+
+a.level-tile:active {
+  transform: scale(0.96);
+}
+
+a.level-tile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.level-tile.is-solved {
+  background: color-mix(in srgb, var(--difficulty) 14%, transparent);
+}
+
+/* 1 star = solved, 2 stars = solved in the minimum steps */
+.level-stars {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.45rem;
+  display: flex;
+  gap: 0.1rem;
+  color: var(--star);
+  font-size: 0.7rem;
+}
+
+/* Points in a filled circle, top-left corner */
+.level-points {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--difficulty);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.level-lock {
+  font-size: 1.1rem;
+}
+
+.level-tile.is-locked {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.level-no {
+  color: var(--difficulty, var(--muted));
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+/* Difficulty label at the bottom center of the tile */
+.level-difficulty {
+  margin-top: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--difficulty);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Level page ---------- */
+.in-progress {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.solve-result,
+.dev-solve {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+}
+
+.solve-result p {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.solve-result.is-perfect {
+  border-color: var(--success);
+}
+
+.level-record {
+  font-weight: 600;
+}
+
+.result-icon {
+  color: var(--success);
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.solve-result .bonus {
+  color: var(--success);
+  font-weight: 800;
+}
+
+.dev-solve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  border-style: dashed;
+}
+
+.dev-solve input {
+  width: 5rem;
+  min-height: 40px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}

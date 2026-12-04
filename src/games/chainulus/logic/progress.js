@@ -1,0 +1,69 @@
+import {
+  FIRST_LEVEL,
+  FIRST_WORLD,
+  PERCENT,
+  STARS_NONE,
+  STARS_PERFECT,
+  STARS_SOLVED,
+} from '../constants/game.js'
+import { getWorld } from './worlds.js'
+
+/*
+ * Progress state shape (this is what gets saved):
+ *   { levels: { [levelId]: { bestSteps: number } } }
+ * A level is "solved" when it has a record. Points are always derived from this state, never stored.
+ */
+export const EMPTY_PROGRESS = { levels: {} }
+
+export const getRecord = (progress, levelId) => progress.levels[levelId] ?? null
+
+export const isSolved = (progress, levelId) => getRecord(progress, levelId) !== null
+
+/** Did the player already reach the minimum number of steps on this level? */
+export const isPerfect = (progress, level) => {
+  const record = getRecord(progress, level.id)
+  return record !== null && record.bestSteps <= level.minSteps
+}
+
+/** 0 = unsolved, 1 = solved, 2 = solved in the minimum number of steps. */
+export function levelStars(progress, level) {
+  if (isPerfect(progress, level)) return STARS_PERFECT
+  return isSolved(progress, level.id) ? STARS_SOLVED : STARS_NONE
+}
+
+export const solvedCount = (progress, world) =>
+  world.levels.filter((level) => isSolved(progress, level.id)).length
+
+/** How many levels of `world` must be solved to open the next world. */
+export const requiredToUnlock = (world) => Math.ceil((world.levels.length * world.unlockPercent) / PERCENT)
+
+export function isWorldUnlocked(progress, world) {
+  if (world.worldNo === FIRST_WORLD) return true
+  const prev = getWorld(world.worldNo - 1)
+  return isWorldUnlocked(progress, prev) && solvedCount(progress, prev) >= requiredToUnlock(prev)
+}
+
+/** Levels open one by one: level N needs level N-1 solved. */
+export function isLevelUnlocked(progress, level) {
+  const world = getWorld(level.worldNo)
+  if (!isWorldUnlocked(progress, world)) return false
+  if (level.levelNo === FIRST_LEVEL) return true
+  const prevLevel = world.levels[level.levelNo - FIRST_LEVEL - 1]
+  return isSolved(progress, prevLevel.id)
+}
+
+export function levelPoints(progress, level) {
+  if (!isSolved(progress, level.id)) return 0
+  const bonus = isPerfect(progress, level) ? level.bonusPoints : 0
+  return level.points + bonus
+}
+
+export const totalPoints = (progress, worlds) =>
+  worlds.reduce((sum, world) => sum + world.levels.reduce((s, level) => s + levelPoints(progress, level), 0), 0)
+
+/** Returns a NEW progress state with this solve recorded (keeps the best step count). */
+export function recordSolve(progress, levelId, steps) {
+  const prev = getRecord(progress, levelId)
+  const bestSteps = prev ? Math.min(prev.bestSteps, steps) : steps
+  return { ...progress, levels: { ...progress.levels, [levelId]: { bestSteps } } }
+}
