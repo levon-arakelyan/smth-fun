@@ -1,6 +1,7 @@
 import { WORLDS } from '../data/worlds.js'
 import { DEFAULT_UNLOCK_PERCENT, FIRST_LEVEL, FIRST_WORLD, MIN_STEPS_BONUS_POINTS } from '../constants/game.js'
 import { makeLevelId } from '../constants/routes.js'
+import { validateLevel } from './equality.js'
 
 // Turn the raw content into ready-to-use objects: fill defaults, add numbers and ids.
 const worlds = WORLDS.map((world, worldIndex) => {
@@ -11,11 +12,18 @@ const worlds = WORLDS.map((world, worldIndex) => {
     unlockPercent: world.unlockPercent ?? DEFAULT_UNLOCK_PERCENT,
     levels: world.levels.map((level, levelIndex) => {
       const levelNo = levelIndex + FIRST_LEVEL
+      const id = makeLevelId(worldNo, levelNo)
+
+      // Catch config mistakes early; an invalid level can't be opened.
+      const errors = validateLevel(level)
+      if (errors.length > 0) console.error(`[Chainulus] Level ${id} is invalid:\n- ${errors.join('\n- ')}`)
+
       return {
         ...level,
         worldNo,
         levelNo,
-        id: makeLevelId(worldNo, levelNo),
+        id,
+        errors,
         points: level.points ?? level.difficulty.points,
         bonusPoints: level.bonusPoints ?? MIN_STEPS_BONUS_POINTS,
       }

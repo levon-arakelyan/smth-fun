@@ -16,3 +16,8 @@ export const STARS_PERFECT = 2
 /** Worlds and levels are numbered from 1 (as shown to the player and in URLs). */
 export const FIRST_WORLD = 1
 export const FIRST_LEVEL = 1
+
+/** Routes (a player's attempts at a level). */
+export const FIRST_ROUTE_NO = 1
+export const ROUTE_ID_PREFIX = 'r'
+export const ROUTE_NAME_MAX_LENGTH = 24

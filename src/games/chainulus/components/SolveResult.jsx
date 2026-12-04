@@ -5,30 +5,35 @@ import { ICONS } from '../constants/icons.js'
 import { BASE_PATH } from '../constants/routes.js'
 
 /**
- * Message shown after the player solves a level.
- * - perfect: solved in the minimum number of steps
+ * Content of the "level complete" modal.
+ * - steps: steps of the completed route being shown
+ * - perfect: that route used the minimum number of steps
  * - bonusEarned: the min-steps bonus was earned just now (not on an earlier solve)
  * - bonusPoints: this level's min-steps bonus
+ * - bonusAvailable: the bonus hasn't been earned on any route yet (otherwise don't promise it)
+ * - bestSteps, minSteps: the player's best on this level and the minimum (revealed now that it's solved)
  * - nextPath: URL of the next level if it's unlocked, otherwise null (then "Back to worlds" is shown)
  */
-export default function SolveResult({ steps, perfect, bonusEarned, bonusPoints, nextPath, onTryAgain }) {
+export default function SolveResult({
+  steps,
+  perfect,
+  bonusEarned,
+  bonusPoints,
+  bonusAvailable,
+  bestSteps,
+  minSteps,
+  nextPath,
+  onTryAgain,
+}) {
   return (
-    <div className={`solve-result ${perfect ? 'is-perfect' : ''}`} role="status">
-      {perfect ? (
-        <>
-          <p>
-            <FontAwesomeIcon icon={ICONS.PERFECT} className="result-icon" /> {MESSAGES.RESULT_PERFECT(steps)}
-          </p>
-          {bonusEarned && <p className="bonus">{MESSAGES.RESULT_BONUS(bonusPoints)}</p>}
-        </>
-      ) : (
-        <>
-          <p>
-            <FontAwesomeIcon icon={ICONS.SOLVED} className="result-icon" /> {MESSAGES.RESULT_SOLVED(steps)}
-          </p>
-          <p className="muted">{MESSAGES.RESULT_TRY_AGAIN_HINT(bonusPoints)}</p>
-        </>
-      )}
+    <div className={`solve-result ${perfect ? 'is-perfect' : ''}`}>
+      <FontAwesomeIcon icon={perfect ? ICONS.PERFECT : ICONS.SOLVED} className="result-badge" />
+      <h2 className="result-title">{MESSAGES.RESULT_TITLE}</h2>
+
+      <p>{perfect ? MESSAGES.RESULT_PERFECT(steps) : MESSAGES.RESULT_SOLVED(steps)}</p>
+      {perfect && bonusEarned && <p className="bonus">{MESSAGES.RESULT_BONUS(bonusPoints)}</p>}
+      {!perfect && bonusAvailable && <p className="muted">{MESSAGES.RESULT_TRY_AGAIN_HINT(bonusPoints)}</p>}
+      <p className="level-record">{MESSAGES.LEVEL_RECORD(bestSteps, minSteps)}</p>
 
       <div className="result-actions">
         {!perfect && (

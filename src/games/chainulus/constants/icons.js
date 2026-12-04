@@ -2,10 +2,15 @@
 import {
   faArrowLeft,
   faArrowRight,
+  faArrowsRotate,
+  faCaretDown,
   faCheck,
   faLock,
+  faPen,
+  faPlus,
   faRotateLeft,
   faStar,
+  faTrashCan,
   faTrophy,
 } from '@fortawesome/free-solid-svg-icons'
 
@@ -16,5 +21,11 @@ export const ICONS = {
   STAR: faStar,
   SOLVED: faCheck,
   PERFECT: faTrophy,
-  TRY_AGAIN: faRotateLeft,
+  TRY_AGAIN: faPlus,
+  UNDO: faRotateLeft,
+  RESTART: faArrowsRotate,
+  NEW_ROUTE: faPlus,
+  RENAME: faPen,
+  DELETE: faTrashCan,
+  OPTION_ARROW: faCaretDown,
 }

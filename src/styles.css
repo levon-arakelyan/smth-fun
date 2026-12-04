@@ -83,6 +83,13 @@ body {
   transform: scale(0.96);
 }
 
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
 .btn:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -171,7 +178,7 @@ body {
 .page {
   max-width: 860px;
   margin: 0 auto;
-  padding: 1rem 1.25rem 3rem;
+  padding: 1rem 1.25rem;
 }
 
 .page-bar {

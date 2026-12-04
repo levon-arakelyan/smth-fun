@@ -1,0 +1,104 @@
+/* Shared select-like dropdown. Colors come from the global theme variables. */
+.dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.dropdown-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 48px;
+  min-height: 48px; /* comfortable tap target */
+  padding: 0 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dropdown-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dropdown-arrow {
+  color: var(--accent);
+  font-size: 0.85em;
+  transition: transform 0.15s ease;
+}
+
+.dropdown.is-open .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+/* Locked: looks like plain text */
+.dropdown.is-disabled .dropdown-button {
+  border-color: transparent;
+  cursor: default;
+}
+
+.dropdown-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  max-height: 60vh;
+  margin: 0;
+  padding: 0.3rem;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+  animation: dropdown-in 0.12s ease;
+}
+
+.dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dropdown-option:hover,
+.dropdown-option:focus-visible {
+  background: var(--bg);
+  outline: none;
+}
+
+.dropdown-option.is-selected {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.dropdown-check {
+  font-size: 0.75em;
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -7,13 +7,23 @@ import {
   STARS_SOLVED,
 } from '../constants/game.js'
 import { getWorld } from './worlds.js'
+import { createLevelRoutes } from './routes.js'
 
 /*
  * Progress state shape (this is what gets saved):
- *   { levels: { [levelId]: { bestSteps: number } } }
+ *   {
+ *     levels: { [levelId]: { bestSteps: number } },
+ *     routes: { [levelId]: levelRoutes }   // see routes.js
+ *   }
  * A level is "solved" when it has a record. Points are always derived from this state, never stored.
  */
-export const EMPTY_PROGRESS = { levels: {} }
+export const EMPTY_PROGRESS = { levels: {}, routes: {} }
+
+/** Saved progress from older versions may lack newer keys: fill them in. */
+export const normalizeProgress = (saved) => ({ ...EMPTY_PROGRESS, ...saved })
+
+/** The level's saved routes, or a fresh "Route 1" if the player never played it. */
+export const getLevelRoutes = (progress, level) => progress.routes[level.id] ?? createLevelRoutes(level)
 
 export const getRecord = (progress, levelId) => progress.levels[levelId] ?? null
 

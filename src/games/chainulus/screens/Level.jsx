@@ -1,42 +1,58 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import Modal from '../../../shared/components/Modal.jsx'
+import ConfirmModal from '../../../shared/components/ConfirmModal.jsx'
 import { BASE_PATH, LEVEL_ID_PARAM, levelPath, parseLevelId } from '../constants/routes.js'
 import { MESSAGES } from '../constants/messages.js'
 import { ICONS } from '../constants/icons.js'
 import { getLevel, getNextLevel } from '../logic/worlds.js'
 import { getRecord, isLevelUnlocked, isPerfect } from '../logic/progress.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
+import { useLevelGame } from '../logic/useLevelGame.js'
+import RouteSelect from '../components/RouteSelect.jsx'
+import Equation from '../components/Equation.jsx'
+import History from '../components/History.jsx'
 import SolveResult from '../components/SolveResult.jsx'
 
-/** Route guard: only real, unlocked levels get through; everything else goes back to the worlds page. */
+/** Route guard: only real, valid, unlocked levels get through; everything else goes back to the worlds page. */
 export default function Level() {
   const { progress } = useProgress()
   const params = parseLevelId(useParams()[LEVEL_ID_PARAM])
   const level = params && getLevel(params.worldNo, params.levelNo)
 
-  if (!level || !isLevelUnlocked(progress, level)) {
+  if (!level || level.errors.length > 0 || !isLevelUnlocked(progress, level)) {
     return <Navigate to={BASE_PATH} replace />
   }
-  // `key` resets the screen's state when moving to another level.
+  // `key` resets the screen's local state when moving to another level.
   return <LevelView key={level.id} level={level} />
 }
 
 function LevelView({ level }) {
-  const { progress, solveLevel } = useProgress()
-  const [result, setResult] = useState(null)
-  const [devSteps, setDevSteps] = useState(level.minSteps)
+  const { progress } = useProgress()
+  const game = useLevelGame(level)
   const record = getRecord(progress, level.id)
+  const [resultOpen, setResultOpen] = useState(false)
+  const closeResult = useCallback(() => setResultOpen(false), [])
+  const [restartOpen, setRestartOpen] = useState(false)
+  const closeRestart = useCallback(() => setRestartOpen(false), [])
 
   // "Next level" only if it exists and is open (a next world may still be locked).
   const next = getNextLevel(level)
   const nextPath = next && isLevelUnlocked(progress, next) ? levelPath(next.worldNo, next.levelNo) : null
 
-  function handleSolved(steps) {
-    const perfect = steps <= level.minSteps
-    const bonusEarned = perfect && !isPerfect(progress, level)
-    solveLevel(level.id, steps)
-    setResult({ steps, perfect, bonusEarned })
+  function handleCalculate() {
+    if (game.calculate()) setResultOpen(true)
+  }
+
+  function confirmRestart() {
+    game.restart()
+    setRestartOpen(false)
+  }
+
+  function handleNewRoute() {
+    game.newRoute()
+    setResultOpen(false)
   }
 
   return (
@@ -45,40 +61,76 @@ function LevelView({ level }) {
         <Link to={BASE_PATH} className="btn btn-small">
           <FontAwesomeIcon icon={ICONS.BACK} /> {MESSAGES.BACK_TO_WORLDS}
         </Link>
-        <span className={`difficulty-chip difficulty-${level.difficulty.id}`}>
-          {level.difficulty.label} · {MESSAGES.LEVEL_POINTS(level.points)}
-        </span>
+        {/* Once the level is solved (on any route), the next level is one tap away */}
+        {record && nextPath && (
+          <Link to={nextPath} className="btn btn-small btn-filled">
+            {MESSAGES.NEXT_LEVEL} <FontAwesomeIcon icon={ICONS.NEXT} />
+          </Link>
+        )}
       </div>
 
-      <p className="world-label">{MESSAGES.LEVEL_LABEL(level.worldNo, level.levelNo)}</p>
-      <h1 className="page-title">{MESSAGES.START_GOAL(level.start, level.goal)}</h1>
-      <p className="in-progress">{MESSAGES.IN_PROGRESS}</p>
-      {/* The minimum is only revealed once the level has been solved */}
-      {record && <p className="level-record">{MESSAGES.LEVEL_RECORD(record.bestSteps, level.minSteps)}</p>}
+      <section className={`target-box difficulty-${level.difficulty.id}`}>
+        <p className="world-label">{MESSAGES.LEVEL_LABEL(level.worldNo, level.levelNo)}</p>
+        <h1 className="target-title">
+          {MESSAGES.TARGET_LABEL} <span className="target-number">{level.goal}</span>
+        </h1>
+        <p className="target-points">
+          {level.difficulty.label} · {MESSAGES.LEVEL_POINTS(level.points)}
+        </p>
+      </section>
 
-      {result ? (
-        <SolveResult {...result} bonusPoints={level.bonusPoints} nextPath={nextPath} onTryAgain={() => setResult(null)} />
-      ) : (
-        // TEMPORARY: simulates a solve until gameplay exists. Remove this block later.
-        <div className="dev-solve">
-          <label>
-            {MESSAGES.DEV_STEPS}{' '}
-            <input
-              type="number"
-              min={level.minSteps}
-              value={devSteps}
-              onChange={(e) => setDevSteps(Number(e.target.value))}
-            />
-          </label>
+      <RouteSelect game={game} />
+
+      <Equation
+        level={level}
+        currentValue={game.currentValue}
+        selection={game.selection}
+        preview={game.preview}
+        onSelect={game.select}
+        disabled={game.completed}
+      >
+        {/* A completed route is frozen, so there's nothing to confirm */}
+        {!game.completed && (
           <button
             type="button"
-            className="btn"
-            onClick={() => handleSolved(Math.max(level.minSteps, devSteps))}
+            className="btn btn-primary"
+            onClick={handleCalculate}
+            disabled={!game.canCalculate}
           >
-            {MESSAGES.DEV_MARK_SOLVED}
+            {MESSAGES.CALCULATE}
           </button>
-        </div>
-      )}
+        )}
+      </Equation>
+
+      <History
+        steps={game.steps}
+        canUndo={game.canUndo}
+        canRestart={game.canRestart}
+        onUndo={game.undo}
+        onRestart={() => setRestartOpen(true)}
+      />
+
+      <ConfirmModal
+        open={restartOpen}
+        message={MESSAGES.CONFIRM_RESTART}
+        confirmLabel={MESSAGES.RESTART}
+        onConfirm={confirmRestart}
+        onCancel={closeRestart}
+      />
+
+      <Modal open={resultOpen && game.completed} onClose={closeResult} label={MESSAGES.RESULT_TITLE}>
+        <SolveResult
+          steps={game.steps.length}
+          perfect={game.steps.length <= level.minSteps}
+          bonusEarned={game.bonusEarned}
+          bonusPoints={level.bonusPoints}
+          bonusAvailable={!isPerfect(progress, level)}
+          bestSteps={record?.bestSteps}
+          minSteps={level.minSteps}
+          nextPath={nextPath}
+          onTryAgain={handleNewRoute}
+        />
+      </Modal>
     </main>
   )
 }

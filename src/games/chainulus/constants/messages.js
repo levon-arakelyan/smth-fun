@@ -1,4 +1,5 @@
 import { STARS_PERFECT } from './game.js'
+import { EVAL_ERROR, VALUE_RANGE } from './equality.js'
 
 // All player-facing texts of Chainulus, in one place.
 export const MESSAGES = {
@@ -16,17 +17,41 @@ export const MESSAGES = {
   LEVEL_RECORD: (best, min) => `Your best: ${best} · Minimum: ${min}`,
   LEVEL_LOCKED: 'Locked',
   LEVEL_STARS: (stars) => `${stars} of ${STARS_PERFECT} stars`,
-  IN_PROGRESS: 'In progress',
-  START_GOAL: (start, goal) => `Start at ${start}, reach ${goal}`,
+
+  // Gameplay
+  TARGET_LABEL: 'Target:',
+  CALCULATE: 'CONFIRM!',
+  CHOOSE_OPTION: 'Choose an option',
+  UNDO: 'Undo',
+  RESTART: 'Restart',
+  STEPS: (steps) => `Steps: ${steps}`,
+  UNKNOWN_RESULT: '?',
+  HISTORY_TITLE: 'History',
+  HISTORY_EMPTY: 'No steps yet. Pick your numbers and press Calculate.',
+  CONFIRM_RESTART: 'Clear all steps of this route?',
+  EVAL_ERRORS: {
+    [EVAL_ERROR.NOT_WHOLE]: 'The result must be a whole number.',
+    [EVAL_ERROR.DIV_ZERO]: 'You can’t divide by zero.',
+    [EVAL_ERROR.TOO_SMALL]: `The result can’t be below ${VALUE_RANGE.min}.`,
+    [EVAL_ERROR.TOO_LARGE]: `The result can’t be above ${VALUE_RANGE.max}.`,
+  },
+
+  // Routes
+  ROUTE_DEFAULT_NAME: (no) => `Route ${no}`,
+  ROUTES_LABEL: 'Routes',
+  CHOOSE_ROUTE: 'Choose a route',
+  NEW_ROUTE: 'New route',
+  RENAME_ROUTE: 'Rename route',
+  DELETE_ROUTE: 'Delete route',
+  CONFIRM_DELETE: (name) => `Delete “${name}”?`,
+  ROUTE_STEPS: (steps) => `${steps} ${steps === 1 ? 'step' : 'steps'}`,
+  ROUTE_COMPLETED: 'Completed',
 
   // Result shown after a solve
+  RESULT_TITLE: 'Level complete!',
   RESULT_PERFECT: (steps) => `Perfect! You solved it in the minimum ${steps} steps.`,
   RESULT_BONUS: (bonus) => `+${bonus} bonus`,
   RESULT_SOLVED: (steps) => `Solved in ${steps} steps.`,
   RESULT_TRY_AGAIN_HINT: (bonus) => `It can be done in fewer. Want to try again for the +${bonus} bonus?`,
-  TRY_AGAIN: 'Try again',
-
-  // Temporary dev control (remove with gameplay)
-  DEV_MARK_SOLVED: 'Mark solved',
-  DEV_STEPS: 'Steps',
+  TRY_AGAIN: 'New route',
 }
