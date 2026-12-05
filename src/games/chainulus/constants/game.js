@@ -5,6 +5,9 @@ export const GAME_TITLE = 'Chainulus'
 export const DEFAULT_UNLOCK_PERCENT = 70
 export const PERCENT = 100
 
+/** TEMPORARY (dev): open every world and level, ignoring progress. Set back to false before release. */
+export const UNLOCK_ALL = true
+
 /** Extra points for solving a level in its minimum number of steps (once per level). */
 export const MIN_STEPS_BONUS_POINTS = 10
 

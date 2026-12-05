@@ -7,9 +7,9 @@ import { stepToTex } from '../logic/equality.js'
 
 /**
  * Bordered history panel that fills the rest of the page:
- * header (title + step count), scrollable steps (up to 3 per row), and a fixed footer with Restart / Undo.
+ * header (title + step count), scrollable steps (up to 3 per row), and a fixed footer with Clear / Undo.
  */
-export default function History({ steps, canUndo, canRestart, onUndo, onRestart }) {
+export default function History({ steps, canUndo, canClear, onUndo, onClear }) {
   const listRef = useRef(null)
 
   // Keep the newest step in view after each Calculate.
@@ -40,8 +40,8 @@ export default function History({ steps, canUndo, canRestart, onUndo, onRestart 
       </div>
 
       <footer className="history-footer">
-        <button type="button" className="btn btn-small" onClick={onRestart} disabled={!canRestart}>
-          <FontAwesomeIcon icon={ICONS.RESTART} /> {MESSAGES.RESTART}
+        <button type="button" className="btn btn-small" onClick={onClear} disabled={!canClear}>
+          <FontAwesomeIcon icon={ICONS.CLEAR} /> {MESSAGES.CLEAR}
         </button>
         <button type="button" className="btn btn-small" onClick={onUndo} disabled={!canUndo}>
           <FontAwesomeIcon icon={ICONS.UNDO} /> {MESSAGES.UNDO}

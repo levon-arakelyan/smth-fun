@@ -128,7 +128,6 @@ export default function Dropdown({
                   <span className="dropdown-option-content">
                     {renderOption ? renderOption(option, { selected: isSelected }) : option.label}
                   </span>
-                  {isSelected && <FontAwesomeIcon icon={ICONS.CHECK} className="dropdown-check" />}
                 </button>
               </li>
             )

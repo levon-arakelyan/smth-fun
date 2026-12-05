@@ -5,6 +5,7 @@ import {
   STARS_NONE,
   STARS_PERFECT,
   STARS_SOLVED,
+  UNLOCK_ALL,
 } from '../constants/game.js'
 import { getWorld } from './worlds.js'
 import { createLevelRoutes } from './routes.js'
@@ -48,6 +49,7 @@ export const solvedCount = (progress, world) =>
 export const requiredToUnlock = (world) => Math.ceil((world.levels.length * world.unlockPercent) / PERCENT)
 
 export function isWorldUnlocked(progress, world) {
+  if (UNLOCK_ALL) return true
   if (world.worldNo === FIRST_WORLD) return true
   const prev = getWorld(world.worldNo - 1)
   return isWorldUnlocked(progress, prev) && solvedCount(progress, prev) >= requiredToUnlock(prev)
@@ -55,6 +57,7 @@ export function isWorldUnlocked(progress, world) {
 
 /** Levels open one by one: level N needs level N-1 solved. */
 export function isLevelUnlocked(progress, level) {
+  if (UNLOCK_ALL) return true
   const world = getWorld(level.worldNo)
   if (!isWorldUnlocked(progress, world)) return false
   if (level.levelNo === FIRST_LEVEL) return true

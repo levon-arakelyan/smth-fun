@@ -118,6 +118,7 @@ export default function RouteSelect({ game }) {
 
       <ConfirmModal
         open={deleteOpen}
+        title={MESSAGES.DELETE_ROUTE}
         message={MESSAGES.CONFIRM_DELETE(activeRoute.name)}
         confirmLabel={MESSAGES.DELETE_ROUTE}
         onConfirm={confirmDelete}

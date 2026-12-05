@@ -179,6 +179,7 @@ a.level-tile:focus-visible {
 
 .level-lock {
   font-size: 1.1rem;
+  color: var(--difficulty, var(--muted));
 }
 
 .level-tile.is-locked {
@@ -221,6 +222,24 @@ a.level-tile:focus-visible {
   border: 2px solid var(--difficulty);
   border-radius: var(--radius);
   text-align: center;
+  position: relative;
+}
+
+/* "COMPLETED" badge sitting on the top border, centered */
+.target-completed {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%); /* center it on the border line */
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: var(--difficulty);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .target-title {
@@ -238,6 +257,11 @@ a.level-tile:focus-visible {
   margin: 0;
   color: var(--difficulty);
   font-weight: 700;
+}
+
+/* "Best · Minimum" line, styled like the world/level label above */
+.target-record {
+  margin-top: 0.4rem;
 }
 
 @keyframes target-in {
@@ -270,6 +294,12 @@ a.level-tile:focus-visible {
   justify-content: space-between;
   border-color: var(--card-border);
   background: var(--card);
+}
+
+/* Let the shown value shrink so a long route name gets truncated instead of overflowing */
+.route-dropdown .dropdown-value {
+  display: flex;
+  min-width: 0;
 }
 
 .route-label {
@@ -356,12 +386,11 @@ a.level-tile:focus-visible {
 /* Option dropdowns: small caret pinned to the bottom-right corner */
 .eq-dropdown .dropdown-button {
   position: relative;
-  padding-bottom: 0.35rem; /* a little extra room under the value for the caret */
 }
 
 .eq-dropdown .dropdown-arrow {
   position: absolute;
-  right: 4px;
+  right: -2px;
   bottom: 3px;
   font-size: 0.45em;
 }
@@ -495,6 +524,7 @@ a.level-tile:focus-visible {
 }
 
 .result-badge {
+  margin-bottom: 0.75rem;
   color: var(--success);
   font-size: 2.5rem;
 }
@@ -503,10 +533,6 @@ a.level-tile:focus-visible {
   color: var(--star);
 }
 
-.result-title {
-  margin: 0.5rem 0 0.75rem;
-  font-size: 1.5rem;
-}
 
 .solve-result p {
   margin: 0 0 0.6rem;

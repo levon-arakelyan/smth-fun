@@ -13,7 +13,7 @@ export default function LevelTile({ level }) {
 
   if (!isLevelUnlocked(progress, level)) {
     return (
-      <div className="level-tile is-locked" aria-label={`${level.levelNo}: ${MESSAGES.LEVEL_LOCKED}`}>
+      <div className={`level-tile is-locked difficulty-${level.difficulty.id}`} aria-label={`${level.levelNo}: ${MESSAGES.LEVEL_LOCKED}`}>
         <FontAwesomeIcon icon={ICONS.LOCK} className="level-lock" />
       </div>
     )

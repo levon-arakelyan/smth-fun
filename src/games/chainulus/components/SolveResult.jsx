@@ -27,9 +27,8 @@ export default function SolveResult({
 }) {
   return (
     <div className={`solve-result ${perfect ? 'is-perfect' : ''}`}>
+      {/* The "Level complete!" title is shown in the modal's header row */}
       <FontAwesomeIcon icon={perfect ? ICONS.PERFECT : ICONS.SOLVED} className="result-badge" />
-      <h2 className="result-title">{MESSAGES.RESULT_TITLE}</h2>
-
       <p>{perfect ? MESSAGES.RESULT_PERFECT(steps) : MESSAGES.RESULT_SOLVED(steps)}</p>
       {perfect && bonusEarned && <p className="bonus">{MESSAGES.RESULT_BONUS(bonusPoints)}</p>}
       {!perfect && bonusAvailable && <p className="muted">{MESSAGES.RESULT_TRY_AGAIN_HINT(bonusPoints)}</p>}

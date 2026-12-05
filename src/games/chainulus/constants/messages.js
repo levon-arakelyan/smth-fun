@@ -20,15 +20,18 @@ export const MESSAGES = {
 
   // Gameplay
   TARGET_LABEL: 'Target:',
+  LEVEL_COMPLETED: 'Completed',
+  TARGET_RECORD: (best, min) => `Best: ${best} · Min: ${min}`,
   CALCULATE: 'CONFIRM!',
   CHOOSE_OPTION: 'Choose an option',
   UNDO: 'Undo',
-  RESTART: 'Restart',
+  CLEAR: 'Clear',
+  CLEAR_ROUTE: 'Clear route',
   STEPS: (steps) => `Steps: ${steps}`,
   UNKNOWN_RESULT: '?',
   HISTORY_TITLE: 'History',
   HISTORY_EMPTY: 'No steps yet. Pick your numbers and press Calculate.',
-  CONFIRM_RESTART: 'Clear all steps of this route?',
+  CONFIRM_CLEAR: 'Clear all steps of this route?',
   EVAL_ERRORS: {
     [EVAL_ERROR.NOT_WHOLE]: 'The result must be a whole number.',
     [EVAL_ERROR.DIV_ZERO]: 'You can’t divide by zero.',

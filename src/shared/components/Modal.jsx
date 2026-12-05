@@ -12,10 +12,11 @@ import './Modal.css'
  * Props:
  *   open      show or hide
  *   onClose   called when the player closes it
- *   label     accessible name of the dialog
+ *   title     optional heading, shown in the header row next to the × button
+ *   label     accessible name of the dialog (defaults to the title)
  *   children  content
  */
-export default function Modal({ open, onClose, label, children }) {
+export default function Modal({ open, onClose, title, label = title, children }) {
   const dialogRef = useRef(null)
 
   useEffect(() => {
@@ -45,9 +46,13 @@ export default function Modal({ open, onClose, label, children }) {
       }}
     >
       <div className="modal" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={dialogRef}>
-        <button type="button" className="modal-close" onClick={onClose} aria-label={MESSAGES.MODAL_CLOSE}>
-          <FontAwesomeIcon icon={ICONS.CLOSE} />
-        </button>
+        {/* Header row: title on the left, × on the right */}
+        <header className="modal-header">
+          {title && <h2 className="modal-title">{title}</h2>}
+          <button type="button" className="modal-close" onClick={onClose} aria-label={MESSAGES.MODAL_CLOSE}>
+            <FontAwesomeIcon icon={ICONS.CLOSE} />
+          </button>
+        </header>
         {children}
       </div>
     </div>,

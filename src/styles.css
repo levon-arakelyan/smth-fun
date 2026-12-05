@@ -10,6 +10,7 @@
   --accent-text: #fff8ef;
   --success: #2e7d5b;
   --radius: 14px;
+  --min-screen-width: 344px; /* smallest supported screen width */
   color-scheme: light dark;
 }
 
@@ -33,6 +34,7 @@
 
 body {
   margin: 0;
+  min-width: var(--min-screen-width); /* narrower screens scroll sideways instead of breaking the layout */
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);

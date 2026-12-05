@@ -4,4 +4,8 @@ export const OP = {
   SUB: '−',
   MUL: '×',
   DIV: '÷',
+
+  all: function() {
+    return [this.ADD, this.SUB, this.MUL, this.DIV]
+  }
 }

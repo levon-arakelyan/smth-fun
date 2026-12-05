@@ -34,8 +34,8 @@ function LevelView({ level }) {
   const record = getRecord(progress, level.id)
   const [resultOpen, setResultOpen] = useState(false)
   const closeResult = useCallback(() => setResultOpen(false), [])
-  const [restartOpen, setRestartOpen] = useState(false)
-  const closeRestart = useCallback(() => setRestartOpen(false), [])
+  const [clearOpen, setClearOpen] = useState(false)
+  const closeClear = useCallback(() => setClearOpen(false), [])
 
   // "Next level" only if it exists and is open (a next world may still be locked).
   const next = getNextLevel(level)
@@ -45,9 +45,9 @@ function LevelView({ level }) {
     if (game.calculate()) setResultOpen(true)
   }
 
-  function confirmRestart() {
-    game.restart()
-    setRestartOpen(false)
+  function confirmClear() {
+    game.clear()
+    setClearOpen(false)
   }
 
   function handleNewRoute() {
@@ -70,6 +70,8 @@ function LevelView({ level }) {
       </div>
 
       <section className={`target-box difficulty-${level.difficulty.id}`}>
+        {/* "Completed" badge on the top border, once the level is solved */}
+        {record && <span className="target-completed">{MESSAGES.LEVEL_COMPLETED}</span>}
         <p className="world-label">{MESSAGES.LEVEL_LABEL(level.worldNo, level.levelNo)}</p>
         <h1 className="target-title">
           {MESSAGES.TARGET_LABEL} <span className="target-number">{level.goal}</span>
@@ -77,6 +79,10 @@ function LevelView({ level }) {
         <p className="target-points">
           {level.difficulty.label} · {MESSAGES.LEVEL_POINTS(level.points)}
         </p>
+        {/* The minimum is only revealed once the level has been solved */}
+        {record && (
+          <p className="world-label target-record">{MESSAGES.TARGET_RECORD(record.bestSteps, level.minSteps)}</p>
+        )}
       </section>
 
       <RouteSelect game={game} />
@@ -105,20 +111,21 @@ function LevelView({ level }) {
       <History
         steps={game.steps}
         canUndo={game.canUndo}
-        canRestart={game.canRestart}
+        canClear={game.canClear}
         onUndo={game.undo}
-        onRestart={() => setRestartOpen(true)}
+        onClear={() => setClearOpen(true)}
       />
 
       <ConfirmModal
-        open={restartOpen}
-        message={MESSAGES.CONFIRM_RESTART}
-        confirmLabel={MESSAGES.RESTART}
-        onConfirm={confirmRestart}
-        onCancel={closeRestart}
+        open={clearOpen}
+        title={MESSAGES.CLEAR_ROUTE}
+        message={MESSAGES.CONFIRM_CLEAR}
+        confirmLabel={MESSAGES.CLEAR}
+        onConfirm={confirmClear}
+        onCancel={closeClear}
       />
 
-      <Modal open={resultOpen && game.completed} onClose={closeResult} label={MESSAGES.RESULT_TITLE}>
+      <Modal open={resultOpen && game.completed} onClose={closeResult} title={MESSAGES.RESULT_TITLE}>
         <SolveResult
           steps={game.steps.length}
           perfect={game.steps.length <= level.minSteps}

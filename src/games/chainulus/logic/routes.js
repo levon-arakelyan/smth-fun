@@ -10,7 +10,7 @@ import { defaultSelection } from './equality.js'
  *
  * All functions are pure: they return a NEW object and never change the one passed in.
  * Rules enforced here (not only in the UI):
- *   - a completed route is frozen: no new steps, no undo, no restart, no selection change, no delete
+ *   - a completed route is frozen: no new steps, no undo, no clear, no selection change, no delete
  *   - the last remaining route can't be deleted
  */
 
@@ -91,6 +91,6 @@ export const pushStep = (levelRoutes, level, step) =>
 export const popStep = (levelRoutes, level) =>
   updateActive(levelRoutes, level, (route) => ({ steps: route.steps.slice(0, -1) }))
 
-/** Restart: removes all steps and resets the choices to the first options. */
+/** Clear: removes all steps and resets the choices to the first options. */
 export const clearSteps = (levelRoutes, level) =>
   updateActive(levelRoutes, level, () => ({ steps: [], selection: defaultSelection(level) }))

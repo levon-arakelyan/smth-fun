@@ -23,7 +23,7 @@ export const ICONS = {
   PERFECT: faTrophy,
   TRY_AGAIN: faPlus,
   UNDO: faRotateLeft,
-  RESTART: faArrowsRotate,
+  CLEAR: faArrowsRotate,
   NEW_ROUTE: faPlus,
   RENAME: faPen,
   DELETE: faTrashCan,
