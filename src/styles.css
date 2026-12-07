@@ -1,31 +1,7 @@
-/* ---------- Theme ---------- */
-/* Warm "notebook" palette: cream paper, ink, burnt-orange accent. */
-:root {
-  --bg: #f3ecdf;
-  --text: #2a2622;
-  --muted: #8c8173;
-  --card: #fbf7ef;
-  --card-border: #e4d9c6;
-  --accent: #d9542b;
-  --accent-text: #fff8ef;
-  --success: #2e7d5b;
-  --radius: 14px;
-  --min-screen-width: 344px; /* smallest supported screen width */
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1b1916;
-    --text: #efe6d6;
-    --muted: #93897a;
-    --card: #25221e;
-    --card-border: #36312a;
-    --accent: #f0743f;
-    --accent-text: #1b1916;
-    --success: #6cc49a;
-  }
-}
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/space-grotesk';
+@import './shared/styles/tokens.css';
+@import './shared/styles/buttons.css';
 
 /* ---------- Base ---------- */
 * {
@@ -37,168 +13,113 @@ body {
   min-width: var(--min-screen-width); /* narrower screens scroll sideways instead of breaking the layout */
   min-height: 100dvh;
   background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Every screen is a centered column. */
-.screen {
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- App container ---------- */
+/* Breakpoints are container queries on this element (@container app (min-width: ...)). */
+.app {
+  container-type: inline-size;
+  container-name: app;
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 2rem 1.25rem;
-  text-align: center;
-}
-
-.muted {
-  color: var(--muted);
-}
-
-/* ---------- Buttons ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem; /* space between icon and label */
-  min-height: 48px; /* comfortable tap target */
-  padding: 0 1.5rem;
-  border: 2px solid var(--accent);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.12s ease, filter 0.12s ease;
-}
-
-.btn:hover {
-  filter: brightness(1.1);
-}
-
-.btn:active {
-  transform: scale(0.96);
-}
-
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  filter: none;
-  transform: none;
-}
-
-.btn:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: var(--accent-text);
-  min-width: 200px;
-  min-height: 56px;
-  font-size: 1.25rem;
-}
-
-/* Filled button without the large primary size */
-.btn-filled {
-  background: var(--accent);
-  color: var(--accent-text);
-}
-
-/* ---------- Landing ---------- */
-.title {
-  margin: 0;
-  font-size: clamp(2.75rem, 12vw, 4.5rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.tagline {
-  margin: 0;
-  max-width: 22rem;
-  color: var(--muted);
-  font-size: 1.1rem;
-}
-
-.example {
-  list-style: none;
-  margin: 0;
-  padding: 1rem 1.5rem;
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
-  font-size: 1.4rem;
+  background: radial-gradient(120% 60% at 50% -10%, var(--bg-glow), transparent 60%), var(--bg);
   font-variant-numeric: tabular-nums;
-  line-height: 1.8;
 }
 
-.example li {
-  opacity: 0;
-  animation: rise-in 0.4s ease forwards;
+/* Paper grain over everything (decorative) */
+.app::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.goal,
-.check {
-  color: var(--success);
+/* Top bar: back button on the left, a slot on the right */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 64px;
+  padding: 10px var(--s3);
+  background: linear-gradient(var(--bg) 70%, transparent);
 }
 
-.check {
-  margin-left: 0.4rem;
+.topbar-spacer {
+  flex: 1;
 }
 
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@container app (min-width: 760px) {
+  .topbar {
+    padding: var(--s3) var(--s6);
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
-/* Respect users who prefer less motion. */
+/* Logo mark: two linked rings */
+.logo-mark {
+  display: inline-block;
+  flex: none;
+}
+
+.logo-ring-1,
+.logo-ring-2 {
+  fill: none;
+  stroke-width: 5;
+}
+
+.logo-ring-1 {
+  stroke: var(--accent);
+}
+
+.logo-ring-2 {
+  stroke: var(--goal);
+}
+
+/* Respect users who prefer less motion: keep feedback, drop travel and loops. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .example li {
-    opacity: 1;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 60ms !important;
   }
 }
 
-/* ---------- Generic page layout (used by game screens) ---------- */
-.page {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 1rem 1.25rem;
-}
-
-.page-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
+/* Page title (Worlds) */
 .page-title {
-  margin: 0 0 1.25rem;
-  font-size: clamp(1.75rem, 6vw, 2.25rem);
-  letter-spacing: -0.02em;
-}
-
-.btn-small {
-  min-height: 40px;
-  padding: 0 1rem;
-  font-size: 0.95rem;
+  margin: 0;
+  font: 800 var(--fs-d1) / 1 var(--font-display);
+  letter-spacing: -0.03em;
 }

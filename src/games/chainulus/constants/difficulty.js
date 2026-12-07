@@ -1,9 +1,7 @@
-// Difficulty tiers. `points` are awarded once, the first time a level is solved.
-// `dividerRuleExceptions`: numbers a generated level may draw next to any other number,
-// even though they divide it (see logic/generator.js).
+// Difficulty tiers. `coins` are awarded once, the first time a level is solved.
 export const DIFFICULTY = {
-  EASY: { id: 'easy', label: 'Easy', points: 10, dividerRuleExceptions: [1] },
-  MEDIUM: { id: 'medium', label: 'Medium', points: 20, dividerRuleExceptions: [1] },
-  HARD: { id: 'hard', label: 'Hard', points: 30, dividerRuleExceptions: [] },
-  NIGHTMARE: { id: 'nightmare', label: 'Nightmare', points: 50, dividerRuleExceptions: [] },
+  EASY: { id: 'easy', label: 'Easy', coins: 10 },
+  MEDIUM: { id: 'medium', label: 'Medium', coins: 20 },
+  HARD: { id: 'hard', label: 'Hard', coins: 30 },
+  NIGHTMARE: { id: 'nightmare', label: 'Nightmare', coins: 50 },
 }

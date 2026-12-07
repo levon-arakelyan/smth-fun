@@ -18,6 +18,7 @@ export const EVAL_ERROR = {
   DIV_ZERO: 'divZero',
   TOO_SMALL: 'tooSmall',
   TOO_LARGE: 'tooLarge',
+  NOT_SQUARE: 'notSquare',
 }
 
 /** Operator precedence: higher is calculated first (× ÷ before + −). */

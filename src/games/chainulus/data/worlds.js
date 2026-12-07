@@ -1,15 +1,12 @@
 import { OP } from '../constants/operations.js'
 import { DIFFICULTY } from '../constants/difficulty.js'
-import { SEGMENT, op, num } from '../constants/equality.js'
-import { generateLevels, range } from '../logic/generator.js'
+import { op, num } from '../constants/equality.js'
 
 const { EASY, MEDIUM, HARD, NIGHTMARE } = DIFFICULTY
+const { ADD, SUB, MUL, DIV } = OP
 
 /*
  * ✏️  Chainulus content: edit this file to add or change worlds and levels.
- *
- * createWorlds() runs ONCE per player (on their first visit); the result is saved in localStorage
- * and reused from then on. Clear that storage to get freshly generated worlds.
  *
  * World:
  *   name          shown to the player
@@ -17,154 +14,103 @@ const { EASY, MEDIUM, HARD, NIGHTMARE } = DIFFICULTY
  *   unlockPercent optional: % of this world's levels to solve before the NEXT world opens (default 70)
  *   levels        the world's levels, in order. The number of levels = length of this array.
  *
- * Level (hand-written):
+ * Level:
  *   start, goal   integers
  *   equality      what the player builds each step, after their current value:
  *                 a list of segments alternating operator, number, operator, number...
  *                 Each segment has `options`; one option = fixed, several = the player picks one.
  *                 The first option is selected by default.
- *   minSteps      fewest steps needed. Solving in this many earns the bonus.
+ *   minSteps      fewest steps needed (nothing checks it: keep it right!). Solving in this many earns the bonus.
  *   difficulty    one of DIFFICULTY.*
- *   points        optional: points for solving the level (default: the difficulty's points)
- *   bonusPoints   optional: extra points for solving it in minSteps (default 10)
- *
- * Levels (random): ...generateLevels({ count, equationConfig, starts, goals, minSteps: { min, max }, difficulty })
- *   equationConfig  one entry per segment: { type: SEGMENT.*, allowedChoicesCount, allowedChoices }
- *                   → `allowedChoicesCount` different options are drawn from `allowedChoices`
- *   starts, goals   start / goal is picked from these (range(a, b) = every integer from a to b)
- *   minSteps        allowed range of the level's fewest steps (calculated by the solver)
+ *   tools         optional: the toolbox (no `tools` = no toolbox). Uses are per route; each placed tool spends one
+ *                 when the step is calculated. Tools go on numbers only, never on the current value.
+ *                   root:  { uses }             a square root over one or more neighbouring numbers
+ *                   power: { uses, exponents }  raises one number to one of `exponents`
+ *   coins         optional: coins for solving the level (default: the difficulty's coins)
+ *   bonusCoins    optional: extra coins for solving it in minSteps (default 10)
  *
  * Writing segments: the full form and the short helpers are the same thing:
  *   { type: SEGMENT.OP, options: [OP.ADD] }      ===  op(OP.ADD)
  *   { type: SEGMENT.NUMBER, options: [3, 4] }    ===  num(3, 4)
  *
  * Example: current + [3 or 4] then × or + [7 or 8]. Normal math order applies (× ÷ before + −).
- *   { start: 1, goal: 50, minSteps: 3, difficulty: HARD, points: 45, bonusPoints: 20,
- *     equality: [op(OP.ADD), num(3, 4), op(OP.MUL, OP.ADD), num(7, 8)] }
+ *   { start: 1, goal: 50, minSteps: 3, difficulty: HARD, coins: 45, bonusCoins: 20,
+ *     equality: [op(ADD), num(3, 4), op(MUL, ADD), num(7, 8)],
+ *     tools: { root: { uses: 1 }, power: { uses: 2, exponents: [2, 3] } } }
  *
- * Every result must be a whole number from 0 to 999 (see VALUE_RANGE in constants/equality.js).
+ * Every result must be a whole number from 0 to 999 (see VALUE_RANGE in constants/equality.js),
+ * and the number under a square root must be a perfect square.
  * World and level numbers come from their position in these arrays.
  */
 
-/** equationConfig shorthand: `allowed` number of operators drawn from `choices` */
-const opPool = (allowed, ...choices) => ({ type: SEGMENT.OP, allowedChoicesCount: allowed, allowedChoices: choices })
-
-/** equationConfig shorthand: `allowed`  number of drawn from `choices` */
-const numPool = (allowed, choices) => ({ type: SEGMENT.NUMBER, allowedChoicesCount: allowed, allowedChoices: choices })
-
-export const createWorlds = () => [
+export const WORLDS = [
   {
     name: 'Addition',
     description: 'Climb to the goal one sum at a time.',
     levels: [
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(1, OP.ADD), numPool(2, range(1, 5))],
-        starts: range(0, 5),
-        goals: range(10, 15),
-        minSteps: { min: 2, max: 3 },
-        difficulty: EASY,
-      }),
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(1, OP.ADD), numPool(2, range(4, 9))],
-        starts: range(0, 5),
-        goals: range(15, 20),
-        minSteps: { min: 3, max: 4 },
-        difficulty: MEDIUM,
-      }),
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(1, OP.ADD), numPool(3, range(1, 12))],
-        starts: range(0, 5),
-        goals: range(15, 30),
-        minSteps: { min: 3, max: 4 },
-        difficulty: HARD,
-      }),
-      ...generateLevels({
-        count: 1,
-        equationConfig: [opPool(1, OP.ADD), numPool(3, range(1, 12)), opPool(1, OP.ADD), numPool(3, range(1, 12))],
-        starts: range(5, 20),
-        goals: range(15, 50),
-        minSteps: { min: 3, max: 5 },
-        difficulty: NIGHTMARE,
-      })
+      { start: 1, goal: 11, equality: [op(ADD), num(3, 5)], minSteps: 2, difficulty: EASY },
+      { start: 1, goal: 14, equality: [op(ADD), num(3, 5)], minSteps: 3, difficulty: EASY },
+      { start: 2, goal: 37, equality: [op(ADD), num(4, 7, 9)], minSteps: 5, difficulty: MEDIUM },
+      { start: 5, goal: 60, equality: [op(ADD), num(6, 11)], minSteps: 5, difficulty: MEDIUM },
+      { start: 3, goal: 100, equality: [op(ADD), num(7, 12, 17)], minSteps: 6, difficulty: HARD },
+      { start: 0, goal: 89, equality: [op(ADD), num(3, 8), op(ADD), num(5, 13)], minSteps: 5, difficulty: HARD },
+      { start: 6, goal: 250, equality: [op(ADD), num(19, 27, 31)], minSteps: 8, difficulty: NIGHTMARE },
     ],
   },
   {
     name: 'Multiplication',
     description: 'Numbers grow fast. Pick your factors wisely.',
     levels: [
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(2, OP.MUL, OP.ADD), numPool(1, range(1, 3))],
-        starts: range(1, 3),
-        goals: range(8, 30),
-        minSteps: { min: 2, max: 3 },
-        difficulty: EASY,
-      }),
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(2, OP.MUL, OP.ADD), numPool(2, range(2, 5))],
-        starts: range(1, 5),
-        goals: range(10, 50),
-        minSteps: { min: 2, max: 4 },
-        difficulty: MEDIUM,
-      }),
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(2, OP.MUL, OP.ADD), numPool(3, range(1, 7))],
-        starts: range(1, 7),
-        goals: range(10, 50),
-        minSteps: { min: 2, max: 4},
-        difficulty: HARD,
-      }),
-      ...generateLevels({
-        count: 1,
-        equationConfig: [opPool(1, OP.MUL), numPool(2, range(2, 5)), opPool(2, OP.MUL, OP.ADD), numPool(2, range(5, 9))],
-        starts: range(1, 7),
-        goals: range(10, 50),
-        minSteps: { min: 2, max: 4},
-        difficulty: NIGHTMARE,
-      })
+      { start: 1, goal: 24, equality: [op(MUL), num(2, 3)], minSteps: 4, difficulty: EASY },
+      { start: 3, goal: 54, equality: [op(MUL, ADD), num(2, 3)], minSteps: 3, difficulty: EASY },
+      { start: 1, goal: 100, equality: [op(MUL, ADD), num(2, 5)], minSteps: 4, difficulty: MEDIUM },
+      { start: 2, goal: 77, equality: [op(MUL, ADD), num(3, 5)], minSteps: 5, difficulty: MEDIUM },
+      { start: 2, goal: 200, equality: [op(MUL, ADD), num(3, 4), op(ADD), num(1, 5)], minSteps: 4, difficulty: HARD },
+      { start: 1, goal: 500, equality: [op(MUL), num(2, 3), op(ADD, MUL), num(2, 7)], minSteps: 5, difficulty: HARD },
+      { start: 1, goal: 960, equality: [op(MUL), num(2, 3, 5)], minSteps: 8, difficulty: NIGHTMARE },
     ],
   },
   {
     name: 'Subtraction & Division',
     description: 'Work your way down. Division must come out whole.',
     levels: [
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(1, OP.SUB, OP.DIV), numPool(2, range(2, 9))],
-        starts: range(20, 100),
-        goals: range(1, 20),
-        minSteps: { min: 2, max: 3 },
-        difficulty: EASY,
-      }),
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(2, OP.SUB, OP.DIV), numPool(2, range(2, 9))],
-        starts: range(10, 150),
-        goals: range(1, 15),
-        minSteps: { min: 3, max: 4 },
-        difficulty: MEDIUM,
-      }),
-      ...generateLevels({
-        count: 2,
-        equationConfig: [opPool(2, OP.ADD, OP.MUL), numPool(2, range(2, 9)), opPool(2, OP.SUB, OP.DIV), numPool(2, range(2, 9))],
-        starts: range(1, 100),
-        goals: range(1, 100),
-        minSteps: { min: 3, max: 4 },
-        difficulty: HARD,
-      }),
-      ...generateLevels({
-        count: 3,
-        equationConfig: [opPool(4, ...OP.all()), numPool(1, range(2, 9)), opPool(4, ...OP.all()), numPool(1, range(2, 9))],
-        starts: range(1, 100),
-        goals: range(1, 100),
-        minSteps: { min: 3, max: 5  },
-        difficulty: NIGHTMARE,
-      }),
+      { start: 50, goal: 5, equality: [op(SUB, DIV), num(5)], minSteps: 2, difficulty: EASY },
+      { start: 96, goal: 3, equality: [op(DIV, SUB), num(2, 4)], minSteps: 3, difficulty: EASY },
+      { start: 100, goal: 7, equality: [op(SUB, DIV), num(3, 4)], minSteps: 3, difficulty: MEDIUM },
+      { start: 250, goal: 4, equality: [op(SUB, DIV), num(5, 7)], minSteps: 4, difficulty: MEDIUM },
+      { start: 999, goal: 7, equality: [op(SUB, DIV), num(6, 9)], minSteps: 5, difficulty: HARD },
+      { start: 360, goal: 11, equality: [op(SUB, DIV), num(2, 3), op(SUB), num(1, 4)], minSteps: 4, difficulty: HARD },
+      { start: 777, goal: 4, equality: [op(SUB, DIV), num(6, 7, 13)], minSteps: 6, difficulty: NIGHTMARE },
+    ],
+  },
+  {
+    name: 'Power & Square root',
+    description: 'Use your tools: raise a number to a power, or put numbers under a square root.',
+    levels: [
+      {
+        start: 1, goal: 34, equality: [op(ADD), num(3, 5)], minSteps: 3, difficulty: EASY,
+        tools: { power: { uses: 1, exponents: [2] } },
+      },
+      {
+        start: 3, goal: 14, equality: [op(ADD), num(2, 16, 25)], minSteps: 3, difficulty: EASY,
+        tools: { root: { uses: 2 } },
+      },
+      {
+        start: 2, goal: 97, equality: [op(ADD, MUL), num(2, 3)], minSteps: 4, difficulty: MEDIUM,
+        tools: { power: { uses: 2, exponents: [2, 3] } },
+      },
+      {
+        start: 1, goal: 30, equality: [op(ADD), num(7, 9), op(ADD), num(2, 7)], minSteps: 3, difficulty: MEDIUM,
+        tools: { root: { uses: 2 } },
+      },
+      {
+        start: 1, goal: 60, equality: [op(ADD), num(2, 3), op(ADD, SUB), num(4, 5)], minSteps: 5, difficulty: HARD,
+        tools: { root: { uses: 1 }, power: { uses: 1, exponents: [2] } },
+      },
+      {
+        start: 7, goal: 300, equality: [op(ADD, SUB), num(2, 6), op(ADD), num(3)], minSteps: 7, difficulty: NIGHTMARE,
+        tools: { root: { uses: 2 }, power: { uses: 2, exponents: [2, 3] } },
+      },
     ],
   },
 ]

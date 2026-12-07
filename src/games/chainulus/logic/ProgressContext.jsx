@@ -1,17 +1,35 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { loadJSON, saveJSON } from '../../../shared/storage.js'
 import { PROGRESS_STORAGE_KEY } from '../constants/storage.js'
-import { EMPTY_PROGRESS, getLevelRoutes, normalizeProgress, recordSolve } from './progress.js'
+import { EMPTY_PROGRESS, describeSolve, getLevelRoutes, normalizeProgress, recordSolve } from './progress.js'
+import { getWorlds } from './worlds.js'
 
 const ProgressContext = createContext(null)
 
-/** Holds Chainulus progress, shared by all its screens, and saves it on every change. */
+/**
+ * Holds Chainulus progress, shared by all its screens, and saves it on every change.
+ * `lastSolve` (not saved) is what the latest solve changed (see describeSolve), so the Worlds page can
+ * celebrate it once; the page clears it with `clearLastSolve`.
+ */
 export function ProgressProvider({ children }) {
   const [progress, setProgress] = useState(() => normalizeProgress(loadJSON(PROGRESS_STORAGE_KEY, EMPTY_PROGRESS)))
+  const [lastSolve, setLastSolve] = useState(null)
+  const progressRef = useRef(progress)
 
-  useEffect(() => saveJSON(PROGRESS_STORAGE_KEY, progress), [progress])
+  useEffect(() => {
+    progressRef.current = progress
+    saveJSON(PROGRESS_STORAGE_KEY, progress)
+  }, [progress])
 
-  const solveLevel = useCallback((levelId, steps) => setProgress((p) => recordSolve(p, levelId, steps)), [])
+  const solveLevel = useCallback((levelId, steps) => {
+    // A solve only changes `levels`, which is all describeSolve reads, so the latest saved state is a safe "before".
+    const before = progressRef.current
+    setLastSolve(describeSolve(before, recordSolve(before, levelId, steps), getWorlds()))
+    // Functional update: the same click also updates the route, and that must not be lost.
+    setProgress((p) => recordSolve(p, levelId, steps))
+  }, [])
+
+  const clearLastSolve = useCallback(() => setLastSolve(null), [])
 
   /** Applies `updater(levelRoutes)` to a level's routes (creating "Route 1" on first use). */
   const updateLevelRoutes = useCallback(
@@ -21,7 +39,9 @@ export function ProgressProvider({ children }) {
   )
 
   return (
-    <ProgressContext.Provider value={{ progress, solveLevel, updateLevelRoutes }}>{children}</ProgressContext.Provider>
+    <ProgressContext.Provider value={{ progress, solveLevel, updateLevelRoutes, lastSolve, clearLastSolve }}>
+      {children}
+    </ProgressContext.Provider>
   )
 }
 

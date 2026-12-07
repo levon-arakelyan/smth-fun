@@ -1,0 +1,367 @@
+/* Landing (hub home). Breakpoints are container queries on .app. */
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 100dvh;
+  padding: var(--s4) var(--s5) var(--s8);
+}
+
+.hub-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.hub-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+}
+
+.hub-name {
+  flex: 1;
+}
+
+.hub-head small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+/* Hero */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--accent-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title-xl {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  margin: 0;
+  font: 800 var(--fs-hero) / 0.92 var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.title-logo {
+  width: 0.78em;
+  height: 0.5em;
+}
+
+.title-highlight {
+  padding: 0 0.04em;
+  background: linear-gradient(transparent 70%, color-mix(in oklab, var(--goal) 55%, transparent) 70%);
+}
+
+.tagline {
+  max-width: 30ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+}
+
+.play-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.btn-play {
+  min-height: 64px;
+  gap: 14px;
+  padding: 0 30px;
+  border-radius: var(--r-lg);
+  font: 800 24px var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.btn-play svg {
+  font-size: 20px;
+}
+
+.play-note {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Chain demo */
+.demo-card {
+  position: relative;
+  padding: var(--s5) 18px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-2);
+}
+
+.demo-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.demo-head b {
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .demo-head b {
+  color: var(--goal);
+}
+
+.chain-rows {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
+}
+
+/* Each row shares the parent's columns, so the tokens line up and spread across the card's full width. */
+.chain-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: 1.9em;
+  font: 600 clamp(20px, 6.8cqi, 34px) var(--font-ui);
+}
+
+.chain-tok {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+}
+
+.chain-op {
+  color: var(--ink-3);
+}
+
+.chain-start,
+.chain-result {
+  min-width: 2.1em;
+  height: 1.45em;
+  padding: 0 0.3em;
+  border-radius: var(--r-pill);
+}
+
+.chain-start {
+  border: 3px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.chain-result {
+  border: 3px dashed var(--line-2);
+}
+
+.chain-result.is-goal {
+  border: 3px solid var(--goal-deep);
+  background: var(--goal);
+  color: var(--on-goal);
+}
+
+.chain-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.chain-links path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 3 7;
+}
+
+.demo-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* How it works */
+.how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how li {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--sh-1);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.how b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font: 800 18px var(--font-display);
+}
+
+/* Game shelf */
+.section-title {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font: 800 15px var(--font-display);
+}
+
+.game-shelf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  min-height: 84px;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.game-slot svg {
+  font-size: 18px;
+}
+
+.game-slot small {
+  display: block;
+  opacity: 0.8;
+}
+
+.game-slot.is-current {
+  background: var(--accent);
+  color: var(--on-accent);
+  transition: transform var(--d-fast) var(--e-out);
+}
+
+.game-slot.is-current:hover {
+  transform: translateY(-2px);
+}
+
+.game-slot.is-soon {
+  border: 2px dashed var(--line-2);
+  color: var(--ink-3);
+}
+
+@container app (max-width: 380px) {
+  .hub-head small {
+    display: none;
+  }
+}
+
+@container app (min-width: 760px) {
+  .landing {
+    justify-content: center;
+    gap: 36px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 48px 40px;
+  }
+
+  /* Side by side. The title and the demo's numbers scale with the width, so both fit next to each other. */
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s8);
+  }
+
+  .hero-copy {
+    flex: 1.1 1 0;
+    min-width: 0;
+  }
+
+  .demo-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 460px;
+  }
+
+  .title-xl {
+    font-size: clamp(48px, 7.5cqi, 96px);
+  }
+
+  .chain-row {
+    font-size: clamp(20px, 3.2cqi, 34px);
+  }
+
+  .play-row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .tagline {
+    font-size: 21px;
+  }
+
+  .game-shelf {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@container app (min-width: 1080px) {
+  .hero {
+    gap: var(--s14);
+  }
+}

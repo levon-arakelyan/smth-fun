@@ -8,8 +8,8 @@ export const PERCENT = 100
 /** TEMPORARY (dev): open every world and level, ignoring progress. Set back to false before release. */
 export const UNLOCK_ALL = true
 
-/** Extra points for solving a level in its minimum number of steps (once per level). */
-export const MIN_STEPS_BONUS_POINTS = 10
+/** Extra coins for solving a level in its minimum number of steps (once per level). */
+export const MIN_STEPS_BONUS_COINS = 10
 
 /** Stars shown on a level tile. */
 export const STARS_NONE = 0
@@ -24,3 +24,6 @@ export const FIRST_LEVEL = 1
 export const FIRST_ROUTE_NO = 1
 export const ROUTE_ID_PREFIX = 'r'
 export const ROUTE_NAME_MAX_LENGTH = 24
+
+/** CSS class on a step's result in the history's TeX (shown bold and colored). */
+export const STEP_RESULT_CLASS = 'step-result'

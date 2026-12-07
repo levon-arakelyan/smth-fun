@@ -1,0 +1,1365 @@
+/* Level screen: target card, routes, toolbox, equation (chips, powers, roofs), history, result modal. */
+
+/* ---------- Layout ---------- */
+/* One screen high: History takes the height left and only its list scrolls (on very short screens the body does) */
+.level {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.level .topbar {
+  position: relative;
+  flex: none;
+  min-height: 60px;
+  background: none;
+}
+
+.level-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 0 var(--s3) var(--s3);
+  overflow-y: auto;
+}
+
+.level-side,
+.level-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.level-main {
+  flex: 1;
+  min-height: 0;
+}
+
+@container app (min-width: 760px) {
+  /* Same content width as the other pages; the history scrolls inside the screen's height */
+  .level {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-inline: var(--s6);
+  }
+
+  .level-body {
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) 1fr;
+    grid-template-rows: 1fr;
+    gap: 18px;
+    padding: 0 var(--s6) var(--s6);
+  }
+
+  .level-side,
+  .level-main {
+    gap: 14px;
+  }
+}
+
+/* ---------- Target card ---------- */
+.target-card {
+  position: relative;
+  /* Room for the "Completed" badge above it */
+  margin-top: var(--s3);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 14px var(--s4);
+  border-radius: var(--r-xl);
+  background: var(--d-soft);
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--d) 50%, transparent) inset,
+    var(--sh-1);
+}
+
+.target-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.target-where {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.difficulty-chip {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--d);
+  color: var(--on-difficulty);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.target-record {
+  color: var(--d-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.target-goal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.target-goal-label {
+  color: var(--d-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.target-goal-value {
+  min-width: 3ch;
+  color: var(--ink);
+  font: 800 54px / 0.95 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.completed-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px 0 var(--s2);
+  border-radius: var(--r-pill);
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--bg);
+  color: var(--on-success);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@container app (min-width: 760px) {
+  .target-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px var(--s5);
+  }
+
+  .target-goal {
+    order: -1;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+
+  .target-goal-value {
+    font-size: 84px;
+  }
+}
+
+/* ---------- Routes ---------- */
+.route-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.route-btn {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 var(--s3);
+}
+
+.route-icon {
+  color: var(--accent-ink);
+}
+
+.route-name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-meta {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.route-done {
+  color: var(--success);
+}
+
+.route-chevron {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+.rename-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: var(--tap);
+  padding: 0 6px 0 var(--s3);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--accent) inset;
+}
+
+.rename-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 700 15px var(--font-ui);
+  outline: none;
+}
+
+.rename-icon {
+  color: var(--accent-ink);
+  font-size: 13px;
+}
+
+.rename-counter {
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+
+/* The routes list (a popover) */
+.routes-popover {
+  min-width: 240px;
+  max-width: min(320px, calc(100vw - 2 * var(--s3)));
+}
+
+.routes-popover .popover-option {
+  justify-content: flex-start;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.routes-popover .route-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.routes-popover .route-meta {
+  color: inherit;
+  font-size: var(--fs-xs);
+  opacity: 0.75;
+}
+
+.routes-popover [aria-selected='true'] .route-done {
+  color: inherit;
+}
+
+.route-add {
+  color: var(--accent-ink);
+}
+
+@container app (max-width: 380px) {
+  .route-icon {
+    display: none;
+  }
+
+  .route-btn {
+    gap: 7px;
+    padding: 0 10px;
+  }
+}
+
+/* ---------- Toolbox ---------- */
+.tools-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.toolbox {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.toolbox-label {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.tool-btn {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 10px 0 6px;
+}
+
+.tool-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--accent-ink);
+  font: 700 20px var(--font-math);
+}
+
+.tool-name {
+  display: none;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tool-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.tool-pips i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tool-pips i.is-used {
+  background: var(--line-2);
+}
+
+.tool-pips i.is-pending {
+  background: transparent;
+  box-shadow: 0 0 0 1.5px var(--accent) inset;
+}
+
+.tool-btn[aria-pressed='true'] {
+  background: var(--accent);
+  box-shadow: 0 4px 0 var(--accent-deep);
+  color: var(--on-accent);
+}
+
+.tool-btn[aria-pressed='true'] .tool-symbol {
+  color: inherit;
+}
+
+.tool-btn[aria-pressed='true'] .tool-left {
+  color: inherit;
+}
+
+.tool-btn[aria-pressed='true'] .tool-pips i {
+  background: var(--on-accent);
+}
+
+.tool-btn[aria-pressed='true'] .tool-pips i.is-used {
+  opacity: 0.35;
+}
+
+.placing-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--s2) var(--s2) var(--s2) var(--s3);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  animation: hint-in var(--d-base) var(--e-out);
+}
+
+.placing-hint span {
+  flex: 1;
+}
+
+.placing-hint-hand {
+  animation: tap-hint 1.4s var(--e-in-out) infinite;
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes tap-hint {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(3px) scale(0.92);
+  }
+}
+
+@container app (min-width: 400px) {
+  .tool-name {
+    display: inline;
+  }
+}
+
+@container app (min-width: 760px) {
+  .toolbox {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--s3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-1);
+  }
+
+  .toolbox-label {
+    margin: 0 2px 2px;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+}
+
+/* ---------- Equation card ---------- */
+.eq-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: var(--s2) 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-2);
+}
+
+.eq-row {
+  --eq-font: clamp(15px, 5.3cqi, 30px);
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16em;
+  width: 100%;
+  padding: 34px var(--s1) 6px;
+  font-size: var(--eq-font);
+  font-weight: 600;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+/* Current value: the "link" the chain continues from */
+.eq-cur {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 2.5em;
+  min-height: var(--tap);
+  height: 1.75em;
+  padding: 0 0.3em;
+  overflow: hidden;
+  border: 0.13em solid var(--accent);
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.eq-cur.is-dim {
+  opacity: 0.45;
+}
+
+.eq-op {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 0.9em;
+  color: var(--ink-2);
+}
+
+.num {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+/* Room for the √ sign before a root's first number, and for a power badge after a number */
+.num.is-root-start {
+  margin-left: 0.62em;
+}
+
+.num.has-pow {
+  margin-right: 0.72em;
+}
+
+/* Number / operator chips */
+.chip {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 1.65em;
+  min-height: var(--tap);
+  height: 1.75em;
+  padding: 0 0.22em;
+  border: 0;
+  border-radius: 0.42em;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.chip > span {
+  display: block;
+  line-height: 1;
+}
+
+.chip.is-pick {
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 0.07em var(--line-2) inset,
+    0 0.09em 0 var(--line-2);
+  transition:
+    transform var(--d-fast) var(--e-out),
+    box-shadow var(--d-fast),
+    background var(--d-base);
+}
+
+button.chip {
+  cursor: pointer;
+}
+
+/* The small caret under a pickable chip */
+.chip.is-pick::after {
+  content: '';
+  position: absolute;
+  bottom: 0.16em;
+  left: 50%;
+  width: 0.36em;
+  height: 0.18em;
+  background: var(--ink-3);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  opacity: 0.8;
+  transform: translateX(-50%);
+}
+
+button.chip.is-pick:hover {
+  background: var(--surface-3);
+  transform: translateY(-1px);
+}
+
+button.chip.is-pick:active {
+  transform: translateY(1px);
+}
+
+.chip.is-pick[aria-expanded='true'] {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 0.1em var(--accent) inset;
+}
+
+.op-chip {
+  min-width: 1.25em;
+  color: var(--ink-2);
+}
+
+.chip.is-dim {
+  opacity: 0.38;
+}
+
+/* Placing a tool: the numbers it can go on breathe and get a "+"; the rest dims */
+.num.is-target > .chip {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 0.09em var(--accent) inset;
+  color: var(--accent-ink);
+  animation: target-breathe 1.6s var(--e-in-out) infinite;
+}
+
+.num.is-target:nth-of-type(2n) > .chip {
+  animation-delay: 0.25s;
+}
+
+.num.is-target > .chip::after {
+  display: none;
+}
+
+.num.is-target > .chip::before {
+  content: '+';
+  position: absolute;
+  top: -0.55em;
+  right: -0.4em;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.5em;
+  font-weight: 800;
+  line-height: 1.05em;
+  text-align: center;
+  animation: badge-pop var(--d-enter) var(--e-spring) both;
+}
+
+/* A number with a power: its badge sits where the "+" would go, so the glow alone says it's a target */
+.num.is-target.has-pow > .chip::before {
+  display: none;
+}
+
+.num.is-not-target > .chip {
+  opacity: 0.38;
+}
+
+/* While dragging a roof: the number it would end on */
+.num.is-drop > .chip {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 0.1em var(--accent) inset;
+  color: var(--accent-ink);
+  transition:
+    background var(--d-fast),
+    box-shadow var(--d-fast);
+}
+
+@keyframes target-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0.09em var(--accent) inset,
+      0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 0.09em var(--accent) inset,
+      0 0 0 0.28em color-mix(in oklab, var(--accent) 0%, transparent);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes badge-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* Power: the exponent at the number's top-right */
+.pow {
+  position: absolute;
+  top: -0.58em;
+  right: -0.62em;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.chip.pow-btn {
+  min-width: 1.15em;
+  min-height: 0;
+  height: 1.15em;
+  padding: 0 0.16em;
+  border-radius: 0.3em;
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+  font: 700 0.6em / 1 var(--font-ui);
+}
+
+.chip.pow-btn::after {
+  display: none;
+}
+
+/* A bigger hit area than the badge itself */
+button.chip.pow-btn::before {
+  content: '';
+  position: absolute;
+  inset: -9px -5px;
+}
+
+button.chip.pow-btn:hover {
+  background: var(--accent);
+}
+
+.root-x,
+.popover-corner-x {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1.5px var(--line-2) inset,
+    var(--sh-1);
+  color: var(--ink-2);
+  font-size: 10px;
+  cursor: pointer;
+  transition:
+    transform var(--d-fast) var(--e-spring),
+    color var(--d-fast);
+}
+
+/* A bigger hit area than the button itself */
+.root-x::before,
+.popover-corner-x::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
+.root-x:hover,
+.popover-corner-x:hover {
+  color: var(--danger);
+}
+
+/* The power picker's remove button, centered on the popover's top-right corner */
+.popover-corner-x {
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.popover-corner-x:hover {
+  transform: translate(50%, -50%) scale(1.15);
+}
+
+/* Square-root roofs */
+.roof-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.roof-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.roof-path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--d-fast);
+}
+
+/* Released here, nothing would change */
+.roof-path.is-nowhere {
+  stroke: var(--ink-3);
+  stroke-dasharray: 5 5;
+  opacity: 0.75;
+}
+
+.root-x {
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.root-x:hover {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+.grip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.grip-knob {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 12px;
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 2px 6px rgb(0 0 0 / 25%);
+  transition:
+    transform var(--d-fast) var(--e-spring),
+    box-shadow var(--d-fast);
+}
+
+/* A ring pings out of the grip until it's dragged */
+.grip::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: grip-ping 2.4s var(--e-out) infinite;
+}
+
+.grip:hover .grip-knob,
+.grip.is-dragging .grip-knob {
+  transform: scale(1.25);
+}
+
+.grip.is-dragging::after {
+  animation: none;
+}
+
+.grip.is-dragging .grip-knob {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 0 9px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.grip.is-nowhere .grip-knob {
+  box-shadow: 0 0 0 3px var(--ink-3);
+  color: var(--ink-3);
+}
+
+.grip-tip {
+  position: absolute;
+  z-index: 6;
+  width: max-content;
+  max-width: 200px;
+  padding: var(--s1) var(--s2);
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+@keyframes grip-ping {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.5);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* "=" and the result */
+.eq-eq {
+  flex: none;
+  margin: 0 0.05em;
+  color: var(--ink-3);
+}
+
+.eq-res {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 2.1em;
+  min-height: var(--tap);
+  height: 1.75em;
+  padding: 0 0.12em;
+  overflow: hidden;
+  border-radius: 0.42em;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.eq-res.is-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.eq-res.is-win {
+  background: var(--goal);
+  color: var(--on-goal);
+}
+
+.eq-message {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.eq-error {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  max-width: 100%;
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.eq-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-confirm {
+  min-width: min(240px, 80%);
+  min-height: 52px;
+  border-radius: var(--r-md);
+  font: 800 19px var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+/* Completed route: view only */
+.frozen-note {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  padding-top: 6px;
+  color: var(--success);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.goal-reached {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 1.75em;
+  padding: 0 0.6em;
+  border-radius: var(--r-pill);
+  background: var(--goal);
+  box-shadow: 0 0.12em 0 var(--goal-deep);
+  color: var(--on-goal);
+  font-weight: 800;
+}
+
+.goal-reached svg {
+  font-size: 0.7em;
+}
+
+@container app (min-width: 760px) {
+  .eq-card {
+    padding: 10px var(--s5) 22px;
+  }
+
+  .eq-row {
+    --eq-font: 34px;
+    gap: 0.22em;
+    padding-top: 44px;
+  }
+}
+
+/* ---------- History ---------- */
+.history {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 170px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-1);
+}
+
+.history-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s3) 14px var(--s2);
+}
+
+.history-head h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  font: 800 17px var(--font-display);
+}
+
+.history-head h2 svg {
+  color: var(--accent-ink);
+  font-size: var(--fs-sm);
+}
+
+.history-count {
+  padding: var(--s1) 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.history-list {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 10px 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 6px 10px 6px 6px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.step-no {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.step-math {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s1) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  color: var(--ink);
+  font-size: 17px;
+  scrollbar-width: none;
+}
+
+.step-math::-webkit-scrollbar {
+  display: none;
+}
+
+.step-math .katex {
+  font-size: 1.02em;
+  white-space: nowrap;
+}
+
+.step-math .step-result {
+  color: var(--accent-ink);
+}
+
+.step.is-last {
+  background: var(--accent-soft);
+}
+
+.step.is-last .step-no {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+
+.step.is-goal {
+  background: var(--goal-soft);
+}
+
+.step.is-goal .step-no {
+  background: var(--goal);
+  box-shadow: none;
+  color: var(--on-goal);
+}
+
+/* On one column, a small link joins each step to the one above */
+.step-link {
+  position: absolute;
+  top: -9px;
+  left: 19px;
+  color: var(--line-2);
+  font-size: 10px;
+  transform: rotate(90deg);
+}
+
+.history-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: var(--s4) var(--s6);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  text-align: center;
+}
+
+.history-empty-art {
+  width: 64px;
+  height: 40px;
+}
+
+.history-empty-art path {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 4;
+}
+
+.history-empty-art .is-ghost {
+  stroke-dasharray: 6 6;
+  animation: dash-move 1.8s linear infinite;
+}
+
+@keyframes dash-move {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.history-foot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: var(--s2) 10px 10px;
+  border-top: 1px solid var(--line);
+}
+
+@container app (min-width: 760px) {
+  .history-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .step-link {
+    display: none;
+  }
+}
+
+@container app (min-width: 1080px) {
+  .history-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* The old value rolling out of the current value box (see motion/levelMotion.js) */
+.eq-cur-old {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* CONFIRM!: copies of the value and the step travelling above the page */
+.travel-ghost {
+  position: fixed;
+  z-index: 70;
+  margin: 0;
+  pointer-events: none;
+}
+
+.travel-ghost.is-value {
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--goal);
+  color: var(--on-goal);
+  font-weight: 700;
+  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 35%);
+}
+
+.travel-ghost.is-step {
+  box-shadow: var(--sh-2);
+}
+
+.travel-ghost .step-link {
+  display: none;
+}
+
+/* ---------- Level-complete pop-up ---------- */
+.modal-win {
+  text-align: center;
+}
+
+.win-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 6px auto 4px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--success);
+  box-shadow: 0 7px 0 color-mix(in oklab, var(--success) 70%, black);
+  color: var(--on-success);
+  font-size: 42px;
+}
+
+.is-perfect .win-badge {
+  background: linear-gradient(160deg, var(--goal), var(--goal-deep));
+  box-shadow:
+    0 8px 0 color-mix(in oklab, var(--goal-deep) 80%, black),
+    0 18px 40px -12px var(--goal);
+  color: white;
+}
+
+/* A shine that sweeps across the trophy (moved by motion/celebrate.js) */
+.win-sheen {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 75%) 50%, transparent 60%);
+  transform: translateX(-120%);
+}
+
+.win-stars {
+  display: flex;
+  justify-content: center;
+  gap: var(--s2);
+  margin: 18px 0 2px;
+  color: var(--line-2);
+  font-size: 28px;
+}
+
+.win-stars .is-on {
+  color: var(--goal);
+}
+
+.win-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.win-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.win-chip.is-bonus {
+  background: var(--goal);
+  color: var(--on-goal);
+  font-weight: 800;
+}
+
+.modal .win-hint {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 14px;
+}
+
+.modal .win-record {
+  margin-top: 14px;
+  padding: 10px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Confetti and the perfect solve's ring, over everything (the modal included) */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-layer i {
+  position: absolute;
+  display: block;
+  border-radius: 2px;
+}
+
+.ring-burst {
+  position: absolute;
+  border: 4px solid var(--goal);
+  border-radius: 50%;
+}

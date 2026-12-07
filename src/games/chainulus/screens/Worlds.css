@@ -1,0 +1,389 @@
+/* Worlds page: coins badge, world cards, progress chain, level tiles, unlock covers. */
+.worlds {
+  padding-bottom: var(--s8);
+}
+
+/* Tiles keep a comfortable size on wide cards instead of stretching */
+.tiles {
+  --tile-max: 120px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 0 var(--s4) 14px;
+}
+
+.page-head .page-title {
+  margin: 0;
+}
+
+.page-sub {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Total coins */
+.coins-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--goal-soft);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--goal) 45%, transparent) inset;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.coins-badge svg {
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .coins-badge svg {
+  color: var(--goal);
+}
+
+/* World cards */
+.world-list {
+  display: grid;
+  gap: var(--s4);
+  padding: 0 var(--s3);
+}
+
+.world-card {
+  container: world / inline-size;
+  position: relative;
+  padding: 18px var(--s4) var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-2);
+}
+
+.world-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.world-no {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--bg);
+  font: 800 var(--fs-d3) var(--font-display);
+}
+
+.world-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.world-kicker {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.world-meta h2 {
+  margin: 2px 0 3px;
+  font: 800 var(--fs-d3) / 1.1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.world-meta p:last-child {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* Solved count, at the right of the title row */
+.world-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.world-count {
+  font: 800 var(--fs-md) var(--font-display);
+}
+
+/* Progress bar: a bordered link per solved level (gaps between them), a plain track for the rest */
+.chain-bar {
+  display: flex;
+  height: 12px;
+  margin: 14px 0;
+}
+
+/* Each link takes its level's difficulty colors (like its tile): the strong color as border, the soft one as fill */
+.chain-link {
+  flex: 1;
+  border: 2.5px solid var(--d);
+  background: var(--d-soft);
+}
+
+.chain-link + .chain-link {
+  margin-left: var(--s1);
+}
+
+.chain-rest {
+  background: var(--surface-3);
+}
+
+/* Only the bar's two ends are rounded */
+.chain-bar > :first-child {
+  border-top-left-radius: var(--r-pill);
+  border-bottom-left-radius: var(--r-pill);
+}
+
+.chain-bar > :last-child {
+  border-top-right-radius: var(--r-pill);
+  border-bottom-right-radius: var(--r-pill);
+}
+
+/* Level tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s2);
+}
+
+@container world (min-width: 440px) {
+  .tiles {
+    grid-template-columns: repeat(7, minmax(0, var(--tile-max)));
+  }
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  aspect-ratio: 1 / 1.08;
+  min-height: var(--tap);
+  padding: var(--s1) 2px;
+  border-radius: var(--r-md);
+  background: var(--d-soft);
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--d) 40%, transparent) inset,
+    0 3px 0 color-mix(in oklab, var(--d) 45%, transparent);
+  color: var(--d-ink);
+  text-decoration: none;
+  transition:
+    transform var(--d-fast) var(--e-out),
+    box-shadow var(--d-fast);
+}
+
+a.tile:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 2px var(--d) inset,
+    0 5px 0 color-mix(in oklab, var(--d) 55%, transparent);
+}
+
+a.tile:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 2px var(--d) inset,
+    0 1px 0 color-mix(in oklab, var(--d) 55%, transparent);
+}
+
+.tile-no {
+  font: 800 var(--fs-d3) / 1 var(--font-display);
+}
+
+.tile-label,
+.tile-coins {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tile-label {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tile-stars {
+  display: flex;
+  gap: 1px;
+  font-size: 11px;
+}
+
+.tile-star {
+  color: color-mix(in oklab, var(--d-ink) 30%, transparent);
+}
+
+.tile-star.is-on {
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .tile-star.is-on {
+  color: var(--goal);
+}
+
+.tile.is-locked {
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.tile.is-locked svg {
+  font-size: 15px;
+}
+
+
+/* All stars: a slow shine sweeps across */
+.tile.is-perfect::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, var(--sheen) 45%, transparent 60%) 0 0 / 250% 100%;
+  animation: tile-shine 4.5s var(--e-in-out) infinite;
+}
+
+@keyframes tile-shine {
+  0%,
+  70% {
+    background-position: 150% 0;
+  }
+
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+/* Locked world */
+.world-card.is-locked {
+  background: repeating-linear-gradient(135deg, var(--surface) 0 14px, var(--surface-2) 14px 28px);
+  border: 2px dashed var(--line-2);
+  box-shadow: none;
+}
+
+.world-card.is-locked .world-no {
+  background: var(--surface-3);
+  color: var(--ink-3);
+}
+
+.world-card.is-locked .world-meta h2,
+.world-card.is-locked .world-meta p:last-child {
+  color: var(--ink-3);
+}
+
+.locked-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lock-message {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.lock-message-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+/* Unlock covers: look locked, then lift away (see UnlockCover.jsx) */
+.unlock-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.unlock-cover-inner {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.unlock-cover-lock {
+  display: inline-block;
+}
+
+.unlock-cover.is-tile {
+  z-index: 2;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+  color: var(--ink-3);
+  font-size: 15px;
+}
+
+.unlock-cover.is-world {
+  z-index: 3;
+  background: repeating-linear-gradient(135deg, var(--surface) 0 14px, var(--surface-2) 14px 28px);
+  border: 2px dashed var(--line-2);
+  color: var(--ink-2);
+  font: 800 20px var(--font-display);
+}
+
+.unlock-cover.is-world .unlock-cover-lock {
+  font-size: 26px;
+}
+
+@container app (min-width: 760px) {
+  /* Same content width and side edges as the landing page (48px: this padding + the inner 24px) */
+  .worlds {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-inline: var(--s6);
+  }
+
+  .world-list {
+    gap: var(--s5);
+    padding: 0 var(--s6);
+  }
+
+  .page-head {
+    padding: var(--s1) var(--s6) 18px;
+  }
+
+  .page-head .page-title {
+    font-size: 48px;
+  }
+}

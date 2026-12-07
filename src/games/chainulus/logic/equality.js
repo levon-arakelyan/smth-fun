@@ -1,11 +1,17 @@
 import { DEFAULT_OPTION_INDEX, EVAL_ERROR, SEGMENT, VALUE_RANGE } from '../constants/equality.js'
 import { OPERATIONS, isKnownOp } from './operations.js'
+import { NO_TOOLS, sanitizeTools, validateTools } from './tools.js'
 
 /*
  * A level's `equality` is a list of segments: op, number, op, number, ...
  * The player's current value goes in front of it: `current op number op number ... = result`.
- * A "selection" is the chosen option index per segment; "choices" are the chosen values.
+ * A "selection" is what the player picked: { options: [option index per segment], tools } (tools: see tools.js).
+ * "choices" are the chosen values, one per segment.
  */
+
+/** Indices (in `equality`) of the number segments: number 0, 1, 2... of the tools. */
+export const numberSegments = (equality) =>
+  equality.flatMap((segment, i) => (segment.type === SEGMENT.NUMBER ? [i] : []))
 
 /** Returns a list of problems with the level's config (empty = valid). */
 export function validateLevel(level) {
@@ -36,30 +42,62 @@ export function validateLevel(level) {
       if (expected === SEGMENT.NUMBER && !Number.isInteger(option)) errors.push(`segment ${i}: "${option}" is not an integer`)
     })
   })
-  return errors
+  return [...errors, ...validateTools(level.tools)]
 }
 
-export const defaultSelection = (level) => level.equality.map(() => DEFAULT_OPTION_INDEX)
+export const defaultSelection = (level) => ({
+  options: level.equality.map(() => DEFAULT_OPTION_INDEX),
+  tools: NO_TOOLS,
+})
 
 /** Keeps a saved selection only if it still fits the level (the level data may have changed). */
 export function sanitizeSelection(level, selection) {
-  const fits =
-    Array.isArray(selection) &&
-    selection.length === level.equality.length &&
-    selection.every((index, i) => Number.isInteger(index) && index >= 0 && index < level.equality[i].options.length)
-  return fits ? selection : defaultSelection(level)
+  const options = selection?.options
+  const optionsFit =
+    Array.isArray(options) &&
+    options.length === level.equality.length &&
+    options.every((index, i) => Number.isInteger(index) && index >= 0 && index < level.equality[i].options.length)
+
+  return {
+    options: optionsFit ? options : defaultSelection(level).options,
+    tools: sanitizeTools(level, selection?.tools, numberSegments(level.equality).length),
+  }
 }
 
 /** Selection (option indices) → choices (the actual values). */
-export const choicesFor = (level, selection) => level.equality.map((segment, i) => segment.options[selection[i]])
+export const choicesFor = (level, selection) => level.equality.map((segment, i) => segment.options[selection.options[i]])
 
 /**
- * Calculates `start choices[0] choices[1] ...` with normal precedence (× ÷ first, then + −, left to right).
- * Returns { value } or { error: EVAL_ERROR.* }.
+ * The bases (current value, then the numbers) with their powers, and the operators between them.
+ * `bases[0]` is the current value; number n is `bases[n + 1]`, and `ops[n]` sits right before it.
  */
-export function evaluate(start, choices) {
+function toTerms(start, equality, choices, tools) {
+  const numbers = numberSegments(equality).map((i) => choices[i])
+  const powers = new Map(tools.powers.map((p) => [p.number, p.exponent]))
+  const bases = [
+    { base: start, power: null },
+    ...numbers.map((base, n) => ({ base, power: powers.get(n) ?? null })),
+  ]
+  const ops = equality.flatMap((segment, i) => (segment.type === SEGMENT.OP ? [choices[i]] : []))
+  return { bases, ops }
+}
+
+function termValue({ base, power }) {
+  if (power === null) return { value: base }
+  const value = base ** power
+  // Too big to calculate exactly; such a number is far outside VALUE_RANGE anyway.
+  return Number.isSafeInteger(value) ? { value } : { error: EVAL_ERROR.TOO_LARGE }
+}
+
+function squareRoot(value) {
+  const root = Math.round(Math.sqrt(Math.max(value, 0)))
+  return root * root === value ? { value: root } : { error: EVAL_ERROR.NOT_SQUARE }
+}
+
+/** `values[0] ops[0] values[1] ...` with normal precedence (× ÷ first, then + −, left to right). */
+function calculateFlat(values, ops) {
   // Flatten into [number, op, number, op, number, ...]
-  const tokens = [start, ...choices]
+  const tokens = values.flatMap((value, i) => (i === 0 ? [value] : [ops[i - 1], value]))
 
   // Repeatedly apply the highest-precedence operator, leftmost first.
   while (tokens.length > 1) {
@@ -71,19 +109,61 @@ export function evaluate(start, choices) {
     if ('error' in result) return result
     tokens.splice(opIndex - 1, 3, result.value)
   }
-
-  const value = tokens[0]
-  if (value < VALUE_RANGE.min) return { error: EVAL_ERROR.TOO_SMALL }
-  if (value > VALUE_RANGE.max) return { error: EVAL_ERROR.TOO_LARGE }
-  return { value }
+  return { value: tokens[0] }
 }
 
-/** A saved step → "6 + 4 = 10" */
-export const formatStep = (step) => `${[step.from, ...step.choices].join(' ')} = ${step.result}`
+/**
+ * Calculates `start choices...` with the applied `tools` (see tools.js).
+ * Order: powers, then each root's expression, then everything with normal precedence.
+ * Returns { value } or { error: EVAL_ERROR.* }.
+ */
+export function evaluate(start, level, choices, tools = NO_TOOLS) {
+  const { bases, ops } = toTerms(start, level.equality, choices, tools)
 
-/** A saved step → LaTeX for KaTeX: "6 \times 4 = 24". Operators come from OPERATIONS[op].tex. */
-export const stepToTex = (step) => {
-  // choices alternate op, number, op, number...
-  const parts = step.choices.map((choice, i) => (i % 2 === 0 ? OPERATIONS[choice]?.tex ?? choice : choice))
-  return `${[step.from, ...parts].join(' ')} = ${step.result}`
+  const values = []
+  for (const term of bases) {
+    const result = termValue(term)
+    if ('error' in result) return result
+    values.push(result.value)
+  }
+
+  // Right to left, so the positions of the roots still to do don't shift.
+  const roots = [...tools.roots].sort((a, b) => b.from - a.from)
+  for (const { from, to } of roots) {
+    // Number n is values[n + 1]; ops[n] sits right before it, so the ops inside are ops[from + 1..to].
+    const first = from + 1
+    const count = to - from + 1
+    const inner = calculateFlat(values.slice(first, first + count), ops.slice(first, first + count - 1))
+    if ('error' in inner) return inner
+    const root = squareRoot(inner.value)
+    if ('error' in root) return root
+    values.splice(first, count, root.value)
+    ops.splice(first, count - 1)
+  }
+
+  const result = calculateFlat(values, ops)
+  if ('error' in result) return result
+  if (result.value < VALUE_RANGE.min) return { error: EVAL_ERROR.TOO_SMALL }
+  if (result.value > VALUE_RANGE.max) return { error: EVAL_ERROR.TOO_LARGE }
+  return result
 }
+
+/** The left side of a saved step of `level`, as LaTeX for KaTeX: "6 \times 4^{2}", "2 + \sqrt{7 + 9}". */
+export function stepExpressionTex(step, level) {
+  const tools = step.tools ?? NO_TOOLS
+  const { bases, ops } = toTerms(step.from, level.equality, step.choices, tools)
+  const opens = new Set(tools.roots.map((root) => root.from))
+  const closes = new Set(tools.roots.map((root) => root.to))
+
+  const parts = bases.map(({ base, power }, i) => {
+    const term = power === null ? `${base}` : `${base}^{${power}}`
+    if (i === 0) return term
+    const n = i - 1
+    const op = OPERATIONS[ops[n]]?.tex ?? ops[n]
+    return `${op} ${opens.has(n) ? '\\sqrt{' : ''}${term}${closes.has(n) ? '}' : ''}`
+  })
+  return parts.join(' ')
+}
+
+/** A saved step of `level` → LaTeX for KaTeX: "6 \times 4^{2} = 96", "2 + \sqrt{7 + 9} = 6". */
+export const stepToTex = (step, level) => `${stepExpressionTex(step, level)} = ${step.result}`

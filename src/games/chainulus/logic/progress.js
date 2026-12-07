@@ -16,7 +16,7 @@ import { createLevelRoutes } from './routes.js'
  *     levels: { [levelId]: { bestSteps: number } },
  *     routes: { [levelId]: levelRoutes }   // see routes.js
  *   }
- * A level is "solved" when it has a record. Points are always derived from this state, never stored.
+ * A level is "solved" when it has a record. Coins are always derived from this state, never stored.
  */
 export const EMPTY_PROGRESS = { levels: {}, routes: {} }
 
@@ -65,14 +65,37 @@ export function isLevelUnlocked(progress, level) {
   return isSolved(progress, prevLevel.id)
 }
 
-export function levelPoints(progress, level) {
+export function levelCoins(progress, level) {
   if (!isSolved(progress, level.id)) return 0
-  const bonus = isPerfect(progress, level) ? level.bonusPoints : 0
-  return level.points + bonus
+  const bonus = isPerfect(progress, level) ? level.bonusCoins : 0
+  return level.coins + bonus
 }
 
-export const totalPoints = (progress, worlds) =>
-  worlds.reduce((sum, world) => sum + world.levels.reduce((s, level) => s + levelPoints(progress, level), 0), 0)
+export const totalCoins = (progress, worlds) =>
+  worlds.reduce((sum, world) => sum + world.levels.reduce((s, level) => s + levelCoins(progress, level), 0), 0)
+
+/**
+ * What a solve changed, for the Worlds page to celebrate once:
+ *   newStars          [{ levelId, from }]  levels that gained stars, and how many they had before
+ *   unlockedLevelIds  levels that just opened (not counting the first level of a world that just opened)
+ *   unlockedWorldNos  worlds that just opened
+ */
+export function describeSolve(before, after, worlds) {
+  const unlockedWorldNos = worlds
+    .filter((world) => !isWorldUnlocked(before, world) && isWorldUnlocked(after, world))
+    .map((world) => world.worldNo)
+  const levels = worlds.flatMap((world) => world.levels)
+  return {
+    newStars: levels
+      .filter((level) => levelStars(after, level) > levelStars(before, level))
+      .map((level) => ({ levelId: level.id, from: levelStars(before, level) })),
+    unlockedLevelIds: levels
+      .filter((level) => !unlockedWorldNos.includes(level.worldNo))
+      .filter((level) => !isLevelUnlocked(before, level) && isLevelUnlocked(after, level))
+      .map((level) => level.id),
+    unlockedWorldNos,
+  }
+}
 
 /** Returns a NEW progress state with this solve recorded (keeps the best step count). */
 export function recordSolve(progress, levelId, steps) {

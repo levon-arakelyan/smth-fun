@@ -6,7 +6,8 @@ import { defaultSelection } from './equality.js'
  * A level's routes (the player's attempts), as saved:
  *   { activeId, nextNo, list: [route] }
  * route:
- *   { id, no, name, selection: [optionIndex per segment], steps: [{ from, choices, result }] }
+ *   { id, no, name, selection: { options: [optionIndex per segment], tools }, steps: [{ from, choices, tools, result }] }
+ * (selection `tools` = the placed tools, step `tools` = the tools it used: see tools.js)
  *
  * All functions are pure: they return a NEW object and never change the one passed in.
  * Rules enforced here (not only in the UI):
