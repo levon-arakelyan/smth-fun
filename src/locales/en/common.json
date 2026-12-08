@@ -1,0 +1,24 @@
+{
+  "language": {
+    "name": "English",
+    "flag": "gb"
+  },
+  "settings": {
+    "button": "Settings",
+    "theme": "Theme",
+    "language": "Language"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "hints": {
+      "light": "Bright background",
+      "dark": "Easy on the eyes in the dark"
+    }
+  },
+  "modal": {
+    "close": "Close",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  }
+}

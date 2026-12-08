@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { animate } from '../../../shared/animate.js'
 import { EASING } from '../../../shared/constants/motion.js'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { POWER_POP } from '../constants/motion.js'
 import ChipPicker from './ChipPicker.jsx'
@@ -20,6 +21,7 @@ import ChipPicker from './ChipPicker.jsx'
  *   animateIn      it was just placed: pop in
  */
 export default function PowerBadge({ exponents, exponentIndex, onChange, onRemove, interactive, animateIn }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const badgeRef = useRef(null)
   const exponent = exponents[exponentIndex]
 
@@ -41,15 +43,15 @@ export default function PowerBadge({ exponents, exponentIndex, onChange, onRemov
           options={exponents}
           selectedIndex={exponentIndex}
           onSelect={onChange}
-          label={MESSAGES.CHANGE_EXPONENT(exponent)}
-          listLabel={MESSAGES.EXPONENT_LIST}
-          optionLabel={MESSAGES.POWER_LABEL}
+          label={t('equation.changeExponent', { value: exponent })}
+          listLabel={t('equation.exponentList')}
+          optionLabel={(value) => t('equation.power', { value })}
           extra={(close) => (
             <button
               type="button"
               className="popover-corner-x"
-              aria-label={MESSAGES.REMOVE_POWER}
-              title={MESSAGES.REMOVE_POWER}
+              aria-label={t('tools.removePower')}
+              title={t('tools.removePower')}
               onClick={() => {
                 close()
                 onRemove()
@@ -60,7 +62,7 @@ export default function PowerBadge({ exponents, exponentIndex, onChange, onRemov
           )}
         />
       ) : (
-        <span className="chip pow-btn is-fixed" aria-label={MESSAGES.POWER_LABEL(exponent)}>
+        <span className="chip pow-btn is-fixed" aria-label={t('equation.power', { value: exponent })}>
           <span>{exponent}</span>
         </span>
       )}

@@ -300,19 +300,20 @@
 
 .toolbox {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--s1) var(--s2);
 }
 
+/* Its own line above the buttons (a translated name can be longer than a button is tall) */
 .toolbox-label {
-  flex: none;
+  flex: 1 0 100%;
+  margin: 0 2px;
   color: var(--ink-3);
   font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
 }
 
 .tool-btn {
@@ -456,9 +457,8 @@
   }
 
   .toolbox-label {
-    margin: 0 2px 2px;
-    writing-mode: horizontal-tb;
-    transform: none;
+    flex: none;
+    margin-bottom: 2px;
   }
 }
 

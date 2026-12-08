@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ICONS } from '../constants/icons.js'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
 import { APP_ROOT_ID } from '../constants/app.js'
 import { DURATION, EASING, MODAL_ENTER_OFFSET, MODAL_ENTER_SCALE, MODAL_EXIT_DURATION } from '../constants/motion.js'
 import { animate } from '../animate.js'
@@ -25,6 +25,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabin
  *   children   content. An element with `data-autofocus` gets the focus first.
  */
 export default function Modal({ open, onClose, title, icon, label, className = '', children }) {
+  const { t } = useTranslation()
   const titleId = useId()
   const layerRef = useRef(null)
   const dialogRef = useRef(null)
@@ -98,7 +99,7 @@ export default function Modal({ open, onClose, title, icon, label, className = '
   if (!mounted) return null
 
   const closeButton = (
-    <button type="button" className="btn btn-ghost icon-btn modal-close" onClick={onClose} aria-label={MESSAGES.MODAL_CLOSE}>
+    <button type="button" className="btn btn-ghost icon-btn modal-close" onClick={onClose} aria-label={t('modal.close')}>
       <FontAwesomeIcon icon={ICONS.CLOSE} />
     </button>
   )

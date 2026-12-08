@@ -1,42 +1,70 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ICONS } from '../constants/icons.js'
-import { MESSAGES } from '../constants/messages.js'
-import { THEME_ORDER, setTheme, useThemeChoice } from '../theme.js'
+import { THEME_ORDER, setTheme, useTheme } from '../theme.js'
+import { LANGUAGES, setLanguage, useLanguage } from '../i18n.js'
 import ChoiceModal from './ChoiceModal.jsx'
 import Menu from './Menu.jsx'
 
-const THEME_OPTIONS = THEME_ORDER.map((theme) => ({
-  value: theme,
-  label: MESSAGES.THEME_NAMES[theme],
-  hint: MESSAGES.THEME_HINTS[theme],
-  icon: ICONS.THEME[theme],
-}))
+/** The pickers the menu's items open. */
+const PICKER = {
+  THEME: 'theme',
+  LANGUAGE: 'language',
+}
 
-/** The settings gear for the top bar: a menu whose items open a picker modal (just the theme, for now). */
+/** The settings gear for the top bar: a menu whose items (theme, language) each open a picker modal. */
 export default function SettingsMenu() {
-  const theme = useThemeChoice()
-  const [themeOpen, setThemeOpen] = useState(false)
+  const { t } = useTranslation()
+  const theme = useTheme()
+  const language = useLanguage()
+  const [picker, setPicker] = useState(null)
+  const closePicker = () => setPicker(null)
+
+  const themeOptions = THEME_ORDER.map((value) => ({
+    value,
+    label: t(`theme.${value}`),
+    hint: t(`theme.hints.${value}`),
+    icon: ICONS.THEME[value],
+  }))
+  // Each language in its own name, so a player can find theirs whatever language is shown now.
+  const languageOptions = LANGUAGES.map(({ code, name, flag }) => ({ value: code, label: name, image: flag, lang: code }))
+  const current = LANGUAGES.find(({ code }) => code === language)
 
   const items = [
     {
-      id: 'theme',
-      label: MESSAGES.THEME_TITLE,
+      id: PICKER.THEME,
+      label: t('settings.theme'),
       icon: ICONS.THEME[theme],
-      value: MESSAGES.THEME_NAMES[theme],
-      onSelect: () => setThemeOpen(true),
+      value: t(`theme.${theme}`),
+      onSelect: () => setPicker(PICKER.THEME),
+    },
+    {
+      id: PICKER.LANGUAGE,
+      label: t('settings.language'),
+      icon: ICONS.LANGUAGE,
+      value: current?.name,
+      onSelect: () => setPicker(PICKER.LANGUAGE),
     },
   ]
 
   return (
     <>
-      <Menu icon={ICONS.SETTINGS} label={MESSAGES.SETTINGS} items={items} />
+      <Menu icon={ICONS.SETTINGS} label={t('settings.button')} items={items} />
       <ChoiceModal
-        open={themeOpen}
-        onClose={() => setThemeOpen(false)}
-        title={MESSAGES.THEME_TITLE}
-        options={THEME_OPTIONS}
+        open={picker === PICKER.THEME}
+        onClose={closePicker}
+        title={t('settings.theme')}
+        options={themeOptions}
         value={theme}
         onChange={setTheme}
+      />
+      <ChoiceModal
+        open={picker === PICKER.LANGUAGE}
+        onClose={closePicker}
+        title={t('settings.language')}
+        options={languageOptions}
+        value={language}
+        onChange={setLanguage}
       />
     </>
   )

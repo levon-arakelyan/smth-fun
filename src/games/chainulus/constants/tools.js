@@ -1,5 +1,5 @@
 // Tools the player can put on the equation's numbers (never on the current value).
-// A level lists the tools it offers in `tools`; texts are in messages.js.
+// A level lists the tools it offers in `tools`; texts: "tools.*" in src/locales/<language>/chainulus.json.
 
 /** Tool ids, as used in a level's `tools` config. */
 export const TOOL = {

@@ -1,5 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { TOOL_SYMBOL } from '../constants/tools.js'
 import { levelToolIds } from '../logic/tools.js'
@@ -25,17 +26,18 @@ function pipStates(total, spent, placed) {
  *   disabled   the route is completed: tools can't be used
  */
 export default function Toolbox({ level, usesLeft, placed, targets, placing, onToggle, disabled }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const ids = levelToolIds(level)
   if (ids.length === 0) return null
 
   return (
     <div className="tools-wrap">
-      <div className="toolbox" role="group" aria-label={MESSAGES.TOOLBOX_TITLE}>
+      <div className="toolbox" role="group" aria-label={t('tools.title')}>
         <span className="toolbox-label" aria-hidden="true">
-          {MESSAGES.TOOLBOX_TITLE}
+          {t('tools.title')}
         </span>
         {ids.map((id) => {
-          const name = MESSAGES.TOOL_NAMES[id]
+          const name = t(`tools.names.${id}`)
           const total = level.tools[id].uses
           const left = usesLeft[id]
           const active = placing === id
@@ -48,7 +50,7 @@ export default function Toolbox({ level, usesLeft, placed, targets, placing, onT
               onClick={() => onToggle(id)}
               disabled={disabled || (unusable && !active)}
               aria-pressed={active}
-              aria-label={MESSAGES.TOOL_BUTTON_LABEL(name, left)}
+              aria-label={t('tools.buttonLabel', { name, count: left })}
             >
               <span className="tool-symbol" aria-hidden="true">
                 {TOOL_SYMBOL[id]}
@@ -60,25 +62,26 @@ export default function Toolbox({ level, usesLeft, placed, targets, placing, onT
                     <i key={i} className={state} />
                   ))}
                 </span>
-                {MESSAGES.TOOL_USES_LEFT(left)}
+                {t('tools.left', { count: left })}
               </span>
             </button>
           )
         })}
       </div>
-      {placing && <PlacingHint text={MESSAGES.PLACE_HINTS[placing]} onCancel={() => onToggle(placing)} />}
+      {placing && <PlacingHint text={t(`tools.placeHint.${placing}`)} onCancel={() => onToggle(placing)} />}
     </div>
   )
 }
 
 /** What to tap next while placing a tool, with a Cancel button. */
 function PlacingHint({ text, onCancel }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   return (
     <div className="placing-hint" role="status">
       <FontAwesomeIcon icon={ICONS.PLACE_HINT} className="placing-hint-hand" />
       <span>{text}</span>
       <button type="button" className="btn btn-sm" onClick={onCancel}>
-        {MESSAGES.CANCEL_PLACING}
+        {t('tools.cancel')}
       </button>
     </div>
   )

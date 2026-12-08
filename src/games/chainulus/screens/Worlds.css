@@ -12,18 +12,13 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--s3);
   padding: 0 var(--s4) 14px;
 }
 
 .page-head .page-title {
   margin: 0;
-}
-
-.page-sub {
-  color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 600;
 }
 
 /* Total coins */
@@ -99,16 +94,9 @@
 }
 
 .world-meta h2 {
-  margin: 2px 0 3px;
+  margin: 2px 0 0;
   font: 800 var(--fs-d3) / 1.1 var(--font-display);
   letter-spacing: -0.015em;
-}
-
-.world-meta p:last-child {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 13.5px;
-  line-height: 1.4;
 }
 
 /* Solved count, at the right of the title row */
@@ -139,7 +127,7 @@
 }
 
 .chain-link + .chain-link {
-  margin-left: var(--s1);
+  margin-left: 1px;
 }
 
 .chain-rest {
@@ -160,7 +148,7 @@
 /* Level tiles */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--s2);
 }
 
@@ -285,8 +273,7 @@ a.tile:active {
   color: var(--ink-3);
 }
 
-.world-card.is-locked .world-meta h2,
-.world-card.is-locked .world-meta p:last-child {
+.world-card.is-locked .world-meta h2 {
   color: var(--ink-3);
 }
 

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { animate } from '../../../shared/animate.js'
 import { EASING } from '../../../shared/constants/motion.js'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import {
   GRIP_BOUNCE,
@@ -68,6 +69,7 @@ function roofGeometry(layout, from, to, barEnd) {
  *   animateIn     it was just placed: draw it in
  */
 export default function RootRoof({ rowRef, layout, from, to, limit, onResize, onRemove, onDropTarget, interactive, animateIn }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const pathRef = useRef(null)
   const gripRef = useRef(null)
   const removeRef = useRef(null)
@@ -149,8 +151,8 @@ export default function RootRoof({ rowRef, layout, from, to, limit, onResize, on
             className="root-x"
             style={{ left: geometry.remove.x, top: geometry.remove.y }}
             onClick={onRemove}
-            aria-label={MESSAGES.REMOVE_ROOT}
-            title={MESSAGES.REMOVE_ROOT}
+            aria-label={t('tools.removeRoot')}
+            title={t('tools.removeRoot')}
           >
             <FontAwesomeIcon icon={ICONS.REMOVE_TOOL} />
           </button>
@@ -160,11 +162,11 @@ export default function RootRoof({ rowRef, layout, from, to, limit, onResize, on
             className={`grip ${state}`}
             style={{ left: geometry.grip.x, top: geometry.grip.y }}
             role="slider"
-            aria-label={MESSAGES.RESIZE_ROOT}
+            aria-label={t('tools.resizeRoot')}
             aria-valuemin={from + 1}
             aria-valuemax={limit + 1}
             aria-valuenow={to + 1}
-            aria-valuetext={MESSAGES.ROOT_END_TEXT(to + 1)}
+            aria-valuetext={t('tools.rootEnd', { no: to + 1 })}
             onPointerDown={handlePointerDown}
             onPointerMove={(e) => drag && dragTo(e.clientX, e.clientY)}
             onPointerUp={() => finishDrag(true)}
@@ -180,7 +182,7 @@ export default function RootRoof({ rowRef, layout, from, to, limit, onResize, on
               className="grip-tip"
               style={{ left: clamp(geometry.grip.x, ROOF_TIP_EDGE, layout.width - ROOF_TIP_EDGE), top: geometry.grip.y - ROOF_TIP_ABOVE }}
             >
-              {drag.nowhere ? MESSAGES.RESIZE_ROOT_NOWHERE : MESSAGES.RESIZE_ROOT}
+              {drag.nowhere ? t('tools.resizeNowhere') : t('tools.resizeRoot')}
             </span>
           )}
         </>

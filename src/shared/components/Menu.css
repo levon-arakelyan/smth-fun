@@ -51,3 +51,14 @@
   color: var(--ink-3);
   font-size: var(--fs-sm);
 }
+
+/* Phones show only the icon (the button keeps its name as aria-label): translated names can be long */
+.menu-button-label {
+  display: none;
+}
+
+@container app (min-width: 400px) {
+  .menu-button-label {
+    display: inline;
+  }
+}

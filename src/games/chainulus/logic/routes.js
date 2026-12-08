@@ -1,12 +1,11 @@
 import { FIRST_ROUTE_NO, ROUTE_ID_PREFIX, ROUTE_NAME_MAX_LENGTH } from '../constants/game.js'
-import { MESSAGES } from '../constants/messages.js'
 import { defaultSelection } from './equality.js'
 
 /*
  * A level's routes (the player's attempts), as saved:
  *   { activeId, nextNo, list: [route] }
  * route:
- *   { id, no, name, selection: { options: [optionIndex per segment], tools }, steps: [{ from, choices, tools, result }] }
+ *   { id, no, name (null: not named, shown as "Route <no>" in the player's language), selection: { options: [optionIndex per segment], tools }, steps: [{ from, choices, tools, result }] }
  * (selection `tools` = the placed tools, step `tools` = the tools it used: see tools.js)
  *
  * All functions are pure: they return a NEW object and never change the one passed in.
@@ -17,8 +16,8 @@ import { defaultSelection } from './equality.js'
 
 const makeRoute = (level, no) => ({
   id: `${ROUTE_ID_PREFIX}${no}`,
-  no, // kept so an emptied name can fall back to "Route N"
-  name: MESSAGES.ROUTE_DEFAULT_NAME(no),
+  no,
+  name: null,
   selection: defaultSelection(level),
   steps: [],
 })
@@ -64,10 +63,10 @@ export function setActiveRoute(levelRoutes, id) {
   return levelRoutes.list.some((route) => route.id === id) ? { ...levelRoutes, activeId: id } : levelRoutes
 }
 
-/** Trimmed, at most ROUTE_NAME_MAX_LENGTH characters; an empty name goes back to "Route N". */
+/** Trimmed, at most ROUTE_NAME_MAX_LENGTH characters; an empty name goes back to none ("Route N"). */
 export function renameRoute(levelRoutes, level, id, name) {
   const clean = name.trim().slice(0, ROUTE_NAME_MAX_LENGTH)
-  return updateRoute(levelRoutes, level, id, (route) => ({ name: clean || MESSAGES.ROUTE_DEFAULT_NAME(route.no) }), true)
+  return updateRoute(levelRoutes, level, id, () => ({ name: clean || null }), true)
 }
 
 export const canDeleteRoute = (levelRoutes, level, route) =>

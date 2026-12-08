@@ -227,7 +227,7 @@
 /* How it works */
 .how {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s2);
   margin: 0;
   padding: 0;
@@ -243,6 +243,9 @@
   color: var(--ink-2);
   font-size: 12.5px;
   line-height: 1.35;
+  /* Long words (Armenian, Russian) wrap inside the narrow phone cards */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .how b {

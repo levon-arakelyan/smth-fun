@@ -9,8 +9,8 @@ const { ADD, SUB, MUL, DIV } = OP
  * ✏️  Chainulus content: edit this file to add or change worlds and levels.
  *
  * World:
- *   name          shown to the player
- *   description   one short line under the name
+ *   key           names the world's texts: its name is in
+ *                 src/locales/<language>/chainulus.json under "worldTexts.<key>" (add them for every language)
  *   unlockPercent optional: % of this world's levels to solve before the NEXT world opens (default 70)
  *   levels        the world's levels, in order. The number of levels = length of this array.
  *
@@ -45,8 +45,7 @@ const { ADD, SUB, MUL, DIV } = OP
 
 export const WORLDS = [
   {
-    name: 'Addition',
-    description: 'Climb to the goal one sum at a time.',
+    key: 'addition',
     levels: [
       { start: 1, goal: 11, equality: [op(ADD), num(3, 5)], minSteps: 2, difficulty: EASY },
       { start: 1, goal: 14, equality: [op(ADD), num(3, 5)], minSteps: 3, difficulty: EASY },
@@ -58,8 +57,7 @@ export const WORLDS = [
     ],
   },
   {
-    name: 'Multiplication',
-    description: 'Numbers grow fast. Pick your factors wisely.',
+    key: 'multiplication',
     levels: [
       { start: 1, goal: 24, equality: [op(MUL), num(2, 3)], minSteps: 4, difficulty: EASY },
       { start: 3, goal: 54, equality: [op(MUL, ADD), num(2, 3)], minSteps: 3, difficulty: EASY },
@@ -71,8 +69,7 @@ export const WORLDS = [
     ],
   },
   {
-    name: 'Subtraction & Division',
-    description: 'Work your way down. Division must come out whole.',
+    key: 'subtractionDivision',
     levels: [
       { start: 50, goal: 5, equality: [op(SUB, DIV), num(5)], minSteps: 2, difficulty: EASY },
       { start: 96, goal: 3, equality: [op(DIV, SUB), num(2, 4)], minSteps: 3, difficulty: EASY },
@@ -84,8 +81,7 @@ export const WORLDS = [
     ],
   },
   {
-    name: 'Power & Square root',
-    description: 'Use your tools: raise a number to a power, or put numbers under a square root.',
+    key: 'powerRoot',
     levels: [
       {
         start: 1, goal: 34, equality: [op(ADD), num(3, 5)], minSteps: 3, difficulty: EASY,

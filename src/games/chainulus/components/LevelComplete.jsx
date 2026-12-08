@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { BASE_PATH } from '../constants/routes.js'
 import { STARS_PERFECT, STARS_SOLVED } from '../constants/game.js'
@@ -36,6 +37,7 @@ export default function LevelComplete({
   nextPath,
   onTryAgain,
 }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const badgeRef = useRef(null)
   const sheenRef = useRef(null)
   const starsRef = useRef(null)
@@ -60,44 +62,44 @@ export default function LevelComplete({
         <FontAwesomeIcon icon={perfect ? ICONS.PERFECT : ICONS.SOLVED} />
         {perfect && <span ref={sheenRef} className="win-sheen" />}
       </div>
-      <div ref={starsRef} className="win-stars" role="img" aria-label={MESSAGES.LEVEL_STARS(earnedStars)}>
+      <div ref={starsRef} className="win-stars" role="img" aria-label={t('level.stars', { count: earnedStars, max: STARS_PERFECT })}>
         {Array.from({ length: STARS_PERFECT }, (_, i) => (
           <FontAwesomeIcon key={i} icon={ICONS.STAR} className={i < earnedStars ? 'is-on' : ''} />
         ))}
       </div>
-      <h2 className="modal-title">{MESSAGES.RESULT_TITLE}</h2>
-      <p>{perfect ? MESSAGES.RESULT_PERFECT(steps) : MESSAGES.RESULT_SOLVED(steps)}</p>
+      <h2 className="modal-title">{t('result.title')}</h2>
+      <p>{perfect ? t('result.perfect', { count: steps }) : t('result.solved', { count: steps })}</p>
 
       {(bonusEarned || coinsEarned > 0) && (
         <div ref={chipsRef} className="win-chips">
           {coinsEarned > 0 && (
             <span className="win-chip">
-              <FontAwesomeIcon icon={ICONS.COINS} /> {MESSAGES.RESULT_COINS(coinsEarned)}
+              <FontAwesomeIcon icon={ICONS.COINS} /> {t('result.coins', { count: coinsEarned })}
             </span>
           )}
           {bonusEarned && (
             <span className="win-chip is-bonus">
-              <FontAwesomeIcon icon={ICONS.BONUS} /> {MESSAGES.RESULT_BONUS(bonusCoins)}
+              <FontAwesomeIcon icon={ICONS.BONUS} /> {t('result.bonus', { count: bonusCoins })}
             </span>
           )}
         </div>
       )}
-      {!perfect && bonusAvailable && <p className="win-hint">{MESSAGES.RESULT_TRY_AGAIN_HINT(bonusCoins)}</p>}
-      <p className="win-record">{MESSAGES.LEVEL_RECORD(bestSteps, minSteps)}</p>
+      {!perfect && bonusAvailable && <p className="win-hint">{t('result.tryAgainHint', { bonus: t('result.bonus', { count: bonusCoins }) })}</p>}
+      <p className="win-record">{t('result.record', { best: bestSteps, min: minSteps })}</p>
 
       <div className="modal-actions">
         {!perfect && (
           <button type="button" className="btn" onClick={onTryAgain}>
-            <FontAwesomeIcon icon={ICONS.TRY_AGAIN} /> {MESSAGES.TRY_AGAIN}
+            <FontAwesomeIcon icon={ICONS.TRY_AGAIN} /> {t('result.newRoute')}
           </button>
         )}
         {nextPath ? (
           <Link to={nextPath} className="btn btn-primary" data-autofocus>
-            {MESSAGES.NEXT_LEVEL} <FontAwesomeIcon icon={ICONS.NEXT} />
+            {t('level.next')} <FontAwesomeIcon icon={ICONS.NEXT} />
           </Link>
         ) : (
           <Link to={BASE_PATH} className="btn btn-primary" data-autofocus>
-            <FontAwesomeIcon icon={ICONS.BACK} /> {MESSAGES.BACK_TO_WORLDS_LONG}
+            <FontAwesomeIcon icon={ICONS.BACK} /> {t('level.backLong')}
           </Link>
         )}
       </div>

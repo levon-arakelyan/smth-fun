@@ -3,7 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Popover from '../../../shared/components/Popover.jsx'
 import ConfirmModal from '../../../shared/components/ConfirmModal.jsx'
 import { POPOVER_ALIGN } from '../../../shared/constants/popover.js'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { ROUTE_NAME_MAX_LENGTH } from '../constants/game.js'
 
@@ -11,9 +12,10 @@ const RENAME_KEYS = { SAVE: 'Enter', CANCEL: 'Escape' }
 
 /** "✓ 4 steps" / "2 steps" */
 function RouteMeta({ route, completed }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   return (
     <span className="route-meta">
-      {completed && <FontAwesomeIcon icon={ICONS.SOLVED} className="route-done" />} {MESSAGES.ROUTE_STEPS(route.steps.length)}
+      {completed && <FontAwesomeIcon icon={ICONS.SOLVED} className="route-done" />} {t('routes.steps', { count: route.steps.length })}
     </span>
   )
 }
@@ -24,6 +26,7 @@ function RouteMeta({ route, completed }) {
  * `game` is the level game (useLevelGame).
  */
 export default function RouteRow({ game }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const { levelRoutes, activeRoute } = game
   const listId = useId()
   const buttonRef = useRef(null)
@@ -33,6 +36,8 @@ export default function RouteRow({ game }) {
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   const closeDelete = useCallback(() => setDeleteOpen(false), [])
   const completed = game.isRouteCompleted(activeRoute)
+  // A route the player didn't name shows as "Route N" in their language.
+  const nameOf = (route) => route.name ?? t('routes.defaultName', { no: route.no })
 
   function saveRename() {
     game.renameRoute(activeRoute.id, draft)
@@ -68,17 +73,17 @@ export default function RouteRow({ game }) {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleRenameKey}
             onFocus={(e) => e.target.select()}
-            aria-label={MESSAGES.RENAME_ROUTE}
+            aria-label={t('routes.rename')}
             autoFocus
           />
           <span className="rename-counter" aria-hidden="true">
-            {MESSAGES.NAME_COUNTER(draft.length, ROUTE_NAME_MAX_LENGTH)}
+            {t('routes.counter', { length: draft.length, max: ROUTE_NAME_MAX_LENGTH })}
           </span>
         </label>
-        <button type="button" className="btn btn-primary icon-btn" onClick={saveRename} aria-label={MESSAGES.SAVE_NAME}>
+        <button type="button" className="btn btn-primary icon-btn" onClick={saveRename} aria-label={t('routes.saveName')}>
           <FontAwesomeIcon icon={ICONS.SAVE} />
         </button>
-        <button type="button" className="btn icon-btn" onClick={() => setDraft(null)} aria-label={MESSAGES.CANCEL}>
+        <button type="button" className="btn icon-btn" onClick={() => setDraft(null)} aria-label={t('routes.cancel')}>
           <FontAwesomeIcon icon={ICONS.CANCEL} />
         </button>
       </div>
@@ -86,7 +91,7 @@ export default function RouteRow({ game }) {
   }
 
   return (
-    <div className="route-row" role="group" aria-label={MESSAGES.ROUTES_LABEL}>
+    <div className="route-row" role="group" aria-label={t('routes.label')}>
       <button
         ref={buttonRef}
         type="button"
@@ -95,36 +100,36 @@ export default function RouteRow({ game }) {
         aria-haspopup="listbox"
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? listId : undefined}
-        aria-label={MESSAGES.ROUTES_BUTTON_LABEL(activeRoute.name, MESSAGES.ROUTE_STEPS(activeRoute.steps.length), completed)}
+        aria-label={t(completed ? 'routes.buttonCompleted' : 'routes.button', { name: nameOf(activeRoute), steps: t('routes.steps', { count: activeRoute.steps.length }) })}
       >
         <FontAwesomeIcon icon={ICONS.ROUTE} className="route-icon" />
-        <span className="route-name">{activeRoute.name}</span>
+        <span className="route-name">{nameOf(activeRoute)}</span>
         <RouteMeta route={activeRoute} completed={completed} />
         <FontAwesomeIcon icon={ICONS.ROUTE_MENU} className="route-chevron" />
       </button>
       <button
         type="button"
         className="btn icon-btn"
-        onClick={() => setDraft(activeRoute.name)}
-        aria-label={MESSAGES.RENAME_ROUTE}
-        title={MESSAGES.RENAME_ROUTE}
+        onClick={() => setDraft(nameOf(activeRoute))}
+        aria-label={t('routes.rename')}
+        title={t('routes.rename')}
       >
         <FontAwesomeIcon icon={ICONS.RENAME} />
       </button>
       {game.canDeleteRoute(activeRoute) && (
-        <button type="button" className="btn icon-btn" onClick={handleDelete} aria-label={MESSAGES.DELETE_ROUTE} title={MESSAGES.DELETE_ROUTE}>
+        <button type="button" className="btn icon-btn" onClick={handleDelete} aria-label={t('routes.delete')} title={t('routes.delete')}>
           <FontAwesomeIcon icon={ICONS.DELETE} />
         </button>
       )}
-      <button type="button" className="btn icon-btn" onClick={game.newRoute} aria-label={MESSAGES.NEW_ROUTE} title={MESSAGES.NEW_ROUTE}>
+      <button type="button" className="btn icon-btn" onClick={game.newRoute} aria-label={t('routes.new')} title={t('routes.new')}>
         <FontAwesomeIcon icon={ICONS.NEW_ROUTE} />
       </button>
 
       <Popover anchorRef={buttonRef} open={menuOpen} onClose={closeMenu} id={listId} align={POPOVER_ALIGN.START} className="routes-popover">
         <p className="popover-title" aria-hidden="true">
-          {MESSAGES.ROUTES_LABEL}
+          {t('routes.label')}
         </p>
-        <div className="popover-list" role="listbox" aria-label={MESSAGES.ROUTES_LABEL}>
+        <div className="popover-list" role="listbox" aria-label={t('routes.label')}>
           {levelRoutes.list.map((route) => (
             <button
               key={route.id}
@@ -135,7 +140,7 @@ export default function RouteRow({ game }) {
               onClick={() => pick(() => game.switchRoute(route.id))}
             >
               <FontAwesomeIcon icon={ICONS.ROUTE} />
-              <span className="route-name">{route.name}</span>
+              <span className="route-name">{nameOf(route)}</span>
               <RouteMeta route={route} completed={game.isRouteCompleted(route)} />
             </button>
           ))}
@@ -143,15 +148,15 @@ export default function RouteRow({ game }) {
         <hr className="popover-divider" />
         <button type="button" className="popover-option route-add" onClick={() => pick(game.newRoute)}>
           <FontAwesomeIcon icon={ICONS.NEW_ROUTE} />
-          <span className="route-name">{MESSAGES.NEW_ROUTE}</span>
+          <span className="route-name">{t('routes.new')}</span>
         </button>
       </Popover>
 
       <ConfirmModal
         open={deleteOpen}
-        title={MESSAGES.DELETE_ROUTE}
-        message={MESSAGES.CONFIRM_DELETE(activeRoute.name)}
-        confirmLabel={MESSAGES.DELETE_ROUTE}
+        title={t('routes.delete')}
+        message={t('routes.confirmDelete', { name: nameOf(activeRoute) })}
+        confirmLabel={t('routes.delete')}
         icon={ICONS.DELETE}
         danger
         onConfirm={() => {

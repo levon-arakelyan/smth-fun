@@ -171,6 +171,12 @@
   color: var(--on-accent);
 }
 
+/* A flag in the icon's place, the same width */
+.choice .choice-flag {
+  width: var(--tap);
+  border-radius: var(--r-xs);
+}
+
 .choice-text small {
   display: block;
   color: var(--ink-3);

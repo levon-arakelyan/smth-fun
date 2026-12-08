@@ -1,5 +1,7 @@
-@import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource-variable/space-grotesk';
+/* Latin + Cyrillic fonts, and Armenian for the letters they lack (each script's file loads only when it's used) */
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/noto-sans-armenian';
 @import './shared/styles/tokens.css';
 @import './shared/styles/buttons.css';
 
@@ -37,6 +39,16 @@ button {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* A country flag (a language's): same shape for every country, a thin edge so white stripes show on light backgrounds */
+.flag {
+  flex: none;
+  width: 22px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 /* ---------- App container ---------- */

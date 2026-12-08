@@ -6,11 +6,12 @@ import { EASING, PAGE_DEPTH } from '../../../shared/constants/motion.js'
 import { animate } from '../../../shared/animate.js'
 import { usePageEnter } from '../../../shared/usePageEnter.js'
 import SettingsMenu from '../../../shared/components/SettingsMenu.jsx'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { NEW_STARS, WORLDS_ENTER } from '../constants/motion.js'
 import { getWorlds } from '../logic/worlds.js'
-import { solvedCount, totalCoins } from '../logic/progress.js'
+import { totalCoins } from '../logic/progress.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import CoinsBadge from '../components/CoinsBadge.jsx'
 import WorldCard from '../components/WorldCard.jsx'
@@ -65,6 +66,7 @@ function playNewStars(page, newStars) {
 }
 
 export default function Worlds() {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const { progress, lastSolve, clearLastSolve } = useProgress()
   const worlds = getWorlds()
   const pageRef = useRef(null)
@@ -88,23 +90,19 @@ export default function Worlds() {
     setPendingWorlds((nos) => nos.filter((no) => no !== key))
   }
 
-  const total = worlds.reduce((sum, world) => sum + world.levels.length, 0)
-  const solved = worlds.reduce((sum, world) => sum + solvedCount(progress, world), 0)
-
   return (
     <main className="worlds" ref={pageRef}>
       <div className="topbar">
-        <Link to={ROUTES.HOME} className="btn btn-ghost">
-          <FontAwesomeIcon icon={ICONS.BACK} /> {MESSAGES.BACK}
+        <Link to={ROUTES.HOME} className="btn">
+          <FontAwesomeIcon icon={ICONS.BACK} /> {t('worlds.back')}
         </Link>
         <span className="topbar-spacer" />
-        <CoinsBadge coins={totalCoins(progress, worlds)} />
         <SettingsMenu />
       </div>
 
       <div className="page-head">
-        <h1 className="page-title">{MESSAGES.WORLDS_TITLE}</h1>
-        <span className="page-sub">{MESSAGES.WORLDS_SOLVED(solved, total)}</span>
+        <h1 className="page-title">{t('worlds.title')}</h1>
+        <CoinsBadge coins={totalCoins(progress, worlds)} />
       </div>
 
       <div className="world-list">

@@ -4,8 +4,9 @@
  */
 
 :root {
-  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-rounded, system-ui, sans-serif;
-  --font-ui: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Onest / Manrope cover Latin and Cyrillic; Armenian letters fall back to Noto Sans Armenian */
+  --font-display: 'Onest Variable', 'Noto Sans Armenian Variable', system-ui, sans-serif;
+  --font-ui: 'Manrope Variable', 'Noto Sans Armenian Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-math: 'KaTeX_Main', 'Times New Roman', serif;
 
   /* Type scale */

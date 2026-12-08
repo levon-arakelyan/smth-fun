@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { UNLOCK_COVER } from '../constants/motion.js'
 import { getWorld } from '../logic/worlds.js'
@@ -11,7 +12,7 @@ import LevelTile from './LevelTile.jsx'
 import UnlockCover from './UnlockCover.jsx'
 
 /**
- * A world: number, name, description, progress chain, and its level tiles. A locked world shows striped, with
+ * A world: number, name, progress chain, and its level tiles. A locked world shows striped, with
  * what it takes to open it.
  *
  * Props:
@@ -22,8 +23,10 @@ import UnlockCover from './UnlockCover.jsx'
  *   onUnlocked(key)   called when an unlock has played; key is the level id, or the world number for the card
  */
 export default function WorldCard({ world, unlocking = false, unlockingLevelIds = [], delay, onUnlocked }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const { progress } = useProgress()
   const headingId = useId()
+  const name = t(`worldTexts.${world.key}.name`)
   const unlocked = isWorldUnlocked(progress, world)
   const prevWorld = getWorld(world.worldNo - 1)
   const solvedLevels = world.levels.filter((level) => isSolved(progress, level.id))
@@ -35,24 +38,23 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
       className={`world-card ${unlocked ? '' : 'is-locked'}`}
       data-world-no={world.worldNo}
       aria-labelledby={unlocked ? headingId : undefined}
-      aria-label={unlocked ? undefined : MESSAGES.WORLD_REGION_LABEL(world.worldNo, world.name, true)}
+      aria-label={unlocked ? undefined : t('worlds.lockedRegion', { no: world.worldNo, name })}
     >
       <div className="world-top">
         <span className="world-no" aria-hidden="true">
           {world.worldNo}
         </span>
         <div className="world-meta">
-          <p className="world-kicker">{MESSAGES.WORLD_LABEL(world.worldNo)}</p>
-          <h2 id={headingId}>{world.name}</h2>
-          <p>{world.description}</p>
+          <p className="world-kicker">{t('worlds.worldNo', { no: world.worldNo })}</p>
+          <h2 id={headingId}>{name}</h2>
         </div>
         <div className="world-side">
           <span className="world-count" aria-hidden="true">
-            {MESSAGES.WORLD_PROGRESS(solved, total)}
+            {t('worlds.progress', { solved, total })}
           </span>
           {!unlocked && (
             <span className="locked-pill">
-              <FontAwesomeIcon icon={ICONS.LOCK} /> {MESSAGES.LOCKED}
+              <FontAwesomeIcon icon={ICONS.LOCK} /> {t('worlds.locked')}
             </span>
           )}
         </div>
@@ -77,7 +79,7 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
           <span className="lock-message-icon" aria-hidden="true">
             <FontAwesomeIcon icon={ICONS.LOCK} />
           </span>
-          {MESSAGES.WORLD_LOCKED(requiredToUnlock(prevWorld), prevWorld.name)}
+          {t('worlds.lockedHint', { count: requiredToUnlock(prevWorld), world: t(`worldTexts.${prevWorld.key}.name`) })}
         </p>
       )}
 

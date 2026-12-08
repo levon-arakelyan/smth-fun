@@ -3,7 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { animate, wait } from '../../../shared/animate.js'
 import { EASING } from '../../../shared/constants/motion.js'
 import { TILE_UNLOCK, UNLOCK_COVER, WORLD_UNLOCK } from '../constants/motion.js'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 
 const MOTION = {
@@ -21,6 +22,7 @@ const MOTION = {
  *   onDone   called once the cover has lifted
  */
 export default function UnlockCover({ variant, delay = 0, onDone }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const coverRef = useRef(null)
   const lockRef = useRef(null)
   const [opened, setOpened] = useState(false)
@@ -66,7 +68,7 @@ export default function UnlockCover({ variant, delay = 0, onDone }) {
         <span ref={lockRef} className="unlock-cover-lock">
           <FontAwesomeIcon icon={opened ? ICONS.LOCK_OPEN : ICONS.LOCK} />
         </span>
-        {variant === UNLOCK_COVER.WORLD && <span>{MESSAGES.UNLOCKED}</span>}
+        {variant === UNLOCK_COVER.WORLD && <span>{t('worlds.unlocked')}</span>}
       </span>
     </span>
   )

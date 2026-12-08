@@ -3,7 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { prefersReducedMotion } from '../../../shared/animate.js'
 import { EASING } from '../../../shared/constants/motion.js'
 import { COINS_COUNT } from '../constants/motion.js'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 
 /** The total the player last saw, kept across page visits so a new total can count up from it. */
@@ -13,6 +14,7 @@ const easeOutCubic = (k) => 1 - (1 - k) ** 3
 
 /** Total coins pill. When the total grew since the player last saw it, the number counts up and the pill pops. */
 export default function CoinsBadge({ coins }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const badgeRef = useRef(null)
   const valueRef = useRef(null)
   // Read once per mount (also under StrictMode's double effect run), before the effect updates it.
@@ -45,10 +47,10 @@ export default function CoinsBadge({ coins }) {
   }, [from, coins])
 
   return (
-    <span className="coins-badge" ref={badgeRef} role="img" aria-label={MESSAGES.TOTAL_COINS_LABEL(coins)}>
+    <span className="coins-badge" ref={badgeRef} role="img" aria-label={t('coins.total', { count: coins })}>
       <FontAwesomeIcon icon={ICONS.COINS} />
       {/* Starts at `from`; the effect counts it up by writing the text directly, without re-rendering every frame */}
-      <span ref={valueRef}>{from}</span> {MESSAGES.COINS_UNIT}
+      <span ref={valueRef}>{from}</span> {t('coins.unit', { count: coins })}
     </span>
   )
 }

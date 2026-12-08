@@ -1,0 +1,167 @@
+{
+  "worldTexts": {
+    "addition": {
+      "name": "Сложение"
+    },
+    "multiplication": {
+      "name": "Умножение"
+    },
+    "subtractionDivision": {
+      "name": "Вычитание и деление"
+    },
+    "powerRoot": {
+      "name": "Степень и квадратный корень"
+    }
+  },
+  "difficulty": {
+    "easy": "Лёгкий",
+    "medium": "Средний",
+    "hard": "Сложный",
+    "nightmare": "Кошмар"
+  },
+  "coins": {
+    "amount_one": "{{count}} монета",
+    "amount_few": "{{count}} монеты",
+    "amount_many": "{{count}} монет",
+    "amount_other": "{{count}} монеты",
+    "unit_one": "монета",
+    "unit_few": "монеты",
+    "unit_many": "монет",
+    "unit_other": "монеты",
+    "total_one": "Всего {{count}} монета",
+    "total_few": "Всего {{count}} монеты",
+    "total_many": "Всего {{count}} монет",
+    "total_other": "Всего {{count}} монеты"
+  },
+  "worlds": {
+    "title": "Миры",
+    "back": "Назад",
+    "worldNo": "Мир {{no}}",
+    "lockedRegion": "Мир {{no}}: {{name}}, закрыт",
+    "progress": "{{solved}}/{{total}}",
+    "progressLabel": "Прогресс",
+    "progressText": "Решено {{solved}} из {{total}}",
+    "lockedHint_one": "Реши {{count}} уровень в мире «{{world}}», чтобы открыть",
+    "lockedHint_few": "Реши {{count}} уровня в мире «{{world}}», чтобы открыть",
+    "lockedHint_many": "Реши {{count}} уровней в мире «{{world}}», чтобы открыть",
+    "lockedHint_other": "Реши {{count}} уровня в мире «{{world}}», чтобы открыть",
+    "locked": "Закрыт",
+    "unlocked": "Открыто!"
+  },
+  "level": {
+    "label": "Мир {{world}} · Уровень {{level}}",
+    "stars": "{{count}} из {{max}} звёзд",
+    "tileLocked": "Уровень {{level}}, закрыт",
+    "tileOpen": "Уровень {{level}}, {{difficulty}}, {{coins}}, не решён",
+    "tileSolved": "Уровень {{level}}, {{difficulty}}, {{stars}}, {{coins}}",
+    "back": "Миры",
+    "backLong": "К мирам",
+    "next": "Дальше",
+    "goal": "Цель",
+    "completed": "Пройден",
+    "record": "Лучший: {{best}} · Мин.: {{min}}",
+    "difficultyChip": "{{difficulty}} · {{coins}}"
+  },
+  "equation": {
+    "label": "Уравнение",
+    "current": "Текущее значение {{value}}",
+    "result": "Результат {{value}}",
+    "resultUnknown": "Результат неизвестен",
+    "unknown": "?",
+    "confirm": "ГОТОВО!",
+    "operatorList": "Действие",
+    "numberList": "Число",
+    "exponentList": "Степень",
+    "changeOperator": "Действие: {{name}}. Изменить действие",
+    "changeNumber": "Число {{value}}. Изменить число",
+    "changeExponent": "Степень {{value}}. Изменить степень",
+    "power": "в степени {{value}}",
+    "goalReached": "Цель",
+    "goalReachedLabel": "Цель достигнута",
+    "frozen": "Маршрут пройден · только просмотр",
+    "errors": {
+      "notWhole": "Результат должен быть целым числом.",
+      "divZero": "На ноль делить нельзя.",
+      "tooSmall": "Результат не может быть меньше {{min}}.",
+      "tooLarge": "Результат не может быть больше {{max}}.",
+      "notSquare": "Число под корнем должно быть точным квадратом."
+    }
+  },
+  "operators": {
+    "add": "плюс",
+    "sub": "минус",
+    "mul": "умножить на",
+    "div": "разделить на"
+  },
+  "tools": {
+    "title": "Инструменты",
+    "names": {
+      "root": "Квадратный корень",
+      "power": "Степень"
+    },
+    "left": "ещё {{count}}",
+    "buttonLabel": "{{name}}, осталось: {{count}}",
+    "placeOn": {
+      "root": "Поставить корень на {{value}}",
+      "power": "Возвести в степень: {{value}}"
+    },
+    "placeHint": {
+      "root": "Нажми на первое число, которое будет под корнем.",
+      "power": "Нажми на число, которое нужно возвести в степень."
+    },
+    "cancel": "Отмена",
+    "removeRoot": "Убрать корень",
+    "removePower": "Убрать степень",
+    "resizeRoot": "Тяни, чтобы выбрать последнее число под корнем",
+    "resizeNowhere": "Отпусти: без изменений",
+    "rootEnd": "Заканчивается на числе {{no}}"
+  },
+  "history": {
+    "title": "История",
+    "steps": "Шаги: {{count}}",
+    "empty": "Шагов пока нет. Выбери числа и нажми {{confirm}}",
+    "undo": "Отменить",
+    "clear": "Очистить",
+    "clearRoute": "Очистить маршрут",
+    "confirmClear": "Удалить все шаги этого маршрута?"
+  },
+  "routes": {
+    "label": "Маршруты",
+    "defaultName": "Маршрут {{no}}",
+    "steps_one": "{{count}} шаг",
+    "steps_few": "{{count}} шага",
+    "steps_many": "{{count}} шагов",
+    "steps_other": "{{count}} шага",
+    "button": "Маршруты: {{name}}, {{steps}}",
+    "buttonCompleted": "Маршруты: {{name}}, {{steps}}, пройден",
+    "saveName": "Сохранить название",
+    "cancel": "Отмена",
+    "counter": "{{length}}/{{max}}",
+    "new": "Новый маршрут",
+    "rename": "Переименовать маршрут",
+    "delete": "Удалить маршрут",
+    "confirmDelete": "Удалить «{{name}}»?"
+  },
+  "result": {
+    "title": "Уровень пройден!",
+    "perfect_one": "Идеально! Всего {{count}} шаг — меньше уже никак.",
+    "perfect_few": "Идеально! Всего {{count}} шага — меньше уже никак.",
+    "perfect_many": "Идеально! Всего {{count}} шагов — меньше уже никак.",
+    "perfect_other": "Идеально! Всего {{count}} шага — меньше уже никак.",
+    "solved_one": "Решено за {{count}} шаг.",
+    "solved_few": "Решено за {{count}} шага.",
+    "solved_many": "Решено за {{count}} шагов.",
+    "solved_other": "Решено за {{count}} шага.",
+    "coins_one": "+{{count}} монета",
+    "coins_few": "+{{count}} монеты",
+    "coins_many": "+{{count}} монет",
+    "coins_other": "+{{count}} монеты",
+    "bonus_one": "+{{count}} бонусная монета",
+    "bonus_few": "+{{count}} бонусные монеты",
+    "bonus_many": "+{{count}} бонусных монет",
+    "bonus_other": "+{{count}} бонусной монеты",
+    "tryAgainHint": "Можно и за меньшее число шагов. Попробуй ещё раз и получи бонус: {{bonus}}.",
+    "record": "Твой лучший: {{best}} · Минимум: {{min}}",
+    "newRoute": "Новый маршрут"
+  }
+}

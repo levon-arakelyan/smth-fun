@@ -1,0 +1,149 @@
+{
+  "worldTexts": {
+    "addition": {
+      "name": "Գումարում"
+    },
+    "multiplication": {
+      "name": "Արտադրյալ"
+    },
+    "subtractionDivision": {
+      "name": "Հանում և բաժանում"
+    },
+    "powerRoot": {
+      "name": "Աստիճան և արմատ"
+    }
+  },
+  "difficulty": {
+    "easy": "Հեշտ",
+    "medium": "Միջին",
+    "hard": "Բարդ",
+    "nightmare": "Ահավոր"
+  },
+  "coins": {
+    "amount_one": "{{count}} դրամ",
+    "amount_other": "{{count}} դրամ",
+    "unit_one": "դրամ",
+    "unit_other": "դրամ",
+    "total_one": "Ընդամենը {{count}} դրամ",
+    "total_other": "Ընդամենը {{count}} դրամ"
+  },
+  "worlds": {
+    "title": "Աշխարհներ",
+    "back": "Հետ",
+    "worldNo": "Աշխարհ {{no}}",
+    "lockedRegion": "Աշխարհ {{no}}՝ {{name}}, փակ է",
+    "progress": "{{solved}}/{{total}}",
+    "progressLabel": "Պրոգրես",
+    "progressText": "Լուծված է {{total}}-ից {{solved}}-ը",
+    "lockedHint_one": "Լուծիր {{count}} մակարդակ «{{world}}» աշխարհում՝ բացելու համար",
+    "lockedHint_other": "Լուծիր {{count}} մակարդակ «{{world}}» աշխարհում՝ բացելու համար",
+    "locked": "Փակ է",
+    "unlocked": "Բացվեց"
+  },
+  "level": {
+    "label": "Աշխարհ {{world}} · Մակարդակ {{level}}",
+    "stars": "{{count}} աստղ {{max}}-ից",
+    "tileLocked": "Մակարդակ {{level}}, փակ է",
+    "tileOpen": "Մակարդակ {{level}}, {{difficulty}}, {{coins}}, լուծված չէ",
+    "tileSolved": "Մակարդակ {{level}}, {{difficulty}}, {{stars}}, {{coins}}",
+    "back": "Աշխարհներ",
+    "backLong": "Դեպի աշխարհներ",
+    "next": "Հաջորդը",
+    "goal": "Նպատակ",
+    "completed": "Ավարտված",
+    "record": "Լավագույնը՝ {{best}} · Նվազագույնը՝ {{min}}",
+    "difficultyChip": "{{difficulty}} · {{coins}}"
+  },
+  "equation": {
+    "label": "Հավասարում",
+    "current": "Ընթացիկ արժեքը՝ {{value}}",
+    "result": "Արդյունքը՝ {{value}}",
+    "resultUnknown": "Արդյունքն անհայտ է",
+    "unknown": "?",
+    "confirm": "ՀԱՍՏԱՏԵԼ",
+    "operatorList": "Գործողություն",
+    "numberList": "Թիվ",
+    "exponentList": "Աստիճան",
+    "changeOperator": "Գործողություն՝ {{name}}։ Փոխել գործողությունը",
+    "changeNumber": "Թիվ՝ {{value}}։ Փոխել թիվը",
+    "changeExponent": "Աստիճան՝ {{value}}։ Փոխել աստիճանը",
+    "power": "{{value}} աստիճան",
+    "goalReached": "Նպատակ",
+    "goalReachedLabel": "Նպատակը նվաճված է",
+    "frozen": "Ուղին ավարտված է · միայն դիտում",
+    "errors": {
+      "notWhole": "Արդյունքը պետք է լինի ամբողջ թիվ։",
+      "divZero": "Զրոյի վրա բաժանել չի կարելի։",
+      "tooSmall": "Արդյունքը չի կարող լինել {{min}}-ից փոքր։",
+      "tooLarge": "Արդյունքը չի կարող լինել {{max}}-ից մեծ։",
+      "notSquare": "Արմատի տակ թիվը պետք է լինի լրիվ քառակուսի։"
+    }
+  },
+  "operators": {
+    "add": "գումարած",
+    "sub": "հանած",
+    "mul": "բազմապատկած",
+    "div": "բաժանած"
+  },
+  "tools": {
+    "title": "Գործիքներ",
+    "names": {
+      "root": "Արմատ",
+      "power": "Աստիճան"
+    },
+    "left": "մնաց {{count}}",
+    "buttonLabel": "{{name}}, մնաց՝ {{count}}",
+    "placeOn": {
+      "root": "Արմատ դնել {{value}}-ի վրա",
+      "power": "Բարձրացնել {{value}} աստիճան"
+    },
+    "placeHint": {
+      "root": "Հպիր առաջին թվին, որը պետք է լինի արմատի տակ։",
+      "power": "Հպիր այն թվին, որը պետք է աստիճան բարձրացնել։"
+    },
+    "cancel": "Չեղարկել",
+    "removeRoot": "Հեռացնել արմատը",
+    "removePower": "Հեռացնել աստիճանը",
+    "resizeRoot": "Շարժիր՝ արմատի տակի վերջին թիվն ընտրելու համար",
+    "resizeNowhere": "Բաց թող",
+    "rootEnd": "Ավարտվում է {{no}}-րդ թվի վրա"
+  },
+  "history": {
+    "title": "Պատմություն",
+    "steps": "{{count}} քայլ",
+    "empty": "Քայլեր դեռ չկան։ Ընտրիր թվերը և սեղմիր {{confirm}}։",
+    "undo": "Հետարկել",
+    "clear": "Մաքրել",
+    "clearRoute": "Մաքրել ուղին",
+    "confirmClear": "Ջնջե՞լ այս ուղու բոլոր քայլերը"
+  },
+  "routes": {
+    "label": "Ուղիներ",
+    "defaultName": "Ուղի {{no}}",
+    "steps_one": "{{count}} քայլ",
+    "steps_other": "{{count}} քայլ",
+    "button": "Ուղիներ՝ {{name}}, {{steps}}",
+    "buttonCompleted": "Ուղիներ՝ {{name}}, {{steps}}, անցված",
+    "saveName": "Պահպանել անունը",
+    "cancel": "Չեղարկել",
+    "counter": "{{length}}/{{max}}",
+    "new": "Նոր ուղի",
+    "rename": "Վերանվանել ուղին",
+    "delete": "Ջնջել ուղին",
+    "confirmDelete": "Ջնջե՞լ «{{name}}»-ը"
+  },
+  "result": {
+    "title": "Մակարդակն ավարտված է!",
+    "perfect_one": "Հիասքանչ է։ Լուծված է նվազագույն հնարավոր {{count}} քայլով։",
+    "perfect_other": "Հիասքանչ է։ Լուծված է նվազագույն հնարավոր {{count}} քայլով։",
+    "solved_one": "Լուծված է {{count}} քայլով։",
+    "solved_other": "Լուծված է {{count}} քայլով։",
+    "coins_one": "+{{count}} դրամ",
+    "coins_other": "+{{count}} դրամ",
+    "bonus_one": "+{{count}} բոնուսային դրամ",
+    "bonus_other": "+{{count}} բոնուսային դրամ",
+    "tryAgainHint": "Կարելի է լուծել ավելի քիչ քայլերով։ Փորձիր նորից և ստացիր {{bonus}} դրամ բոնուս։",
+    "record": "Քո լավագույնը՝ {{best}} · Նվազագույնը՝ {{min}}",
+    "newRoute": "Նոր ուղի"
+  }
+}

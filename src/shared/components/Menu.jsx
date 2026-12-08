@@ -79,13 +79,14 @@ export default function Menu({ icon, label, items }) {
       <button
         ref={buttonRef}
         type="button"
-        className="btn btn-sm"
+        className="btn btn-sm menu-button"
+        aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        {label}
+        <span className="menu-button-label">{label}</span>
         <FontAwesomeIcon icon={icon} />
       </button>
       {open && (

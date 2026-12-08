@@ -1,0 +1,149 @@
+{
+  "worldTexts": {
+    "addition": {
+      "name": "Addition"
+    },
+    "multiplication": {
+      "name": "Multiplication"
+    },
+    "subtractionDivision": {
+      "name": "Subtraction & Division"
+    },
+    "powerRoot": {
+      "name": "Power & Square root"
+    }
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "nightmare": "Nightmare"
+  },
+  "coins": {
+    "amount_one": "{{count}} coin",
+    "amount_other": "{{count}} coins",
+    "unit_one": "coin",
+    "unit_other": "coins",
+    "total_one": "{{count}} coin total",
+    "total_other": "{{count}} coins total"
+  },
+  "worlds": {
+    "title": "Worlds",
+    "back": "Back",
+    "worldNo": "World {{no}}",
+    "lockedRegion": "World {{no}}: {{name}}, locked",
+    "progress": "{{solved}}/{{total}}",
+    "progressLabel": "Progress",
+    "progressText": "{{solved}} of {{total}} solved",
+    "lockedHint_one": "Solve {{count}} level in {{world}} to unlock",
+    "lockedHint_other": "Solve {{count}} levels in {{world}} to unlock",
+    "locked": "Locked",
+    "unlocked": "Unlocked!"
+  },
+  "level": {
+    "label": "World {{world}} · Level {{level}}",
+    "stars": "{{count}} of {{max}} stars",
+    "tileLocked": "Level {{level}}, locked",
+    "tileOpen": "Level {{level}}, {{difficulty}}, {{coins}}, not solved",
+    "tileSolved": "Level {{level}}, {{difficulty}}, {{stars}}, {{coins}}",
+    "back": "Worlds",
+    "backLong": "Back to worlds",
+    "next": "Next level",
+    "goal": "Goal",
+    "completed": "Completed",
+    "record": "Best: {{best}} · Min: {{min}}",
+    "difficultyChip": "{{difficulty}} · {{coins}}"
+  },
+  "equation": {
+    "label": "Equation",
+    "current": "Current value {{value}}",
+    "result": "Result {{value}}",
+    "resultUnknown": "Result unknown",
+    "unknown": "?",
+    "confirm": "CONFIRM!",
+    "operatorList": "Operator",
+    "numberList": "Number",
+    "exponentList": "Exponent",
+    "changeOperator": "Operator {{name}}. Change operator",
+    "changeNumber": "Number {{value}}. Change number",
+    "changeExponent": "Exponent {{value}}. Change exponent",
+    "power": "to the power of {{value}}",
+    "goalReached": "Goal",
+    "goalReachedLabel": "Goal reached",
+    "frozen": "Route completed · view only",
+    "errors": {
+      "notWhole": "The result must be a whole number.",
+      "divZero": "You can’t divide by zero.",
+      "tooSmall": "The result can’t be below {{min}}.",
+      "tooLarge": "The result can’t be above {{max}}.",
+      "notSquare": "The number under the square root must be a perfect square."
+    }
+  },
+  "operators": {
+    "add": "plus",
+    "sub": "minus",
+    "mul": "times",
+    "div": "divided by"
+  },
+  "tools": {
+    "title": "Tools",
+    "names": {
+      "root": "Square root",
+      "power": "Power"
+    },
+    "left": "{{count}} left",
+    "buttonLabel": "{{name}}, {{count}} left",
+    "placeOn": {
+      "root": "Put a square root on {{value}}",
+      "power": "Raise to a power: {{value}}"
+    },
+    "placeHint": {
+      "root": "Tap the first number to put under the square root.",
+      "power": "Tap the number to raise to a power."
+    },
+    "cancel": "Cancel",
+    "removeRoot": "Remove square root",
+    "removePower": "Remove power",
+    "resizeRoot": "Drag to choose the last number under the square root",
+    "resizeNowhere": "Release: no change",
+    "rootEnd": "Ends on number {{no}}"
+  },
+  "history": {
+    "title": "History",
+    "steps": "Steps: {{count}}",
+    "empty": "No steps yet. Pick your numbers and press {{confirm}}",
+    "undo": "Undo",
+    "clear": "Clear",
+    "clearRoute": "Clear route",
+    "confirmClear": "Clear all steps of this route?"
+  },
+  "routes": {
+    "label": "Routes",
+    "defaultName": "Route {{no}}",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "button": "Routes: {{name}}, {{steps}}",
+    "buttonCompleted": "Routes: {{name}}, {{steps}}, completed",
+    "saveName": "Save name",
+    "cancel": "Cancel",
+    "counter": "{{length}}/{{max}}",
+    "new": "New route",
+    "rename": "Rename route",
+    "delete": "Delete route",
+    "confirmDelete": "Delete “{{name}}”?"
+  },
+  "result": {
+    "title": "Level complete!",
+    "perfect_one": "Perfect! You solved it in the minimum {{count}} step.",
+    "perfect_other": "Perfect! You solved it in the minimum {{count}} steps.",
+    "solved_one": "Solved in {{count}} step.",
+    "solved_other": "Solved in {{count}} steps.",
+    "coins_one": "+{{count}} coin",
+    "coins_other": "+{{count}} coins",
+    "bonus_one": "+{{count}} bonus coin",
+    "bonus_other": "+{{count}} bonus coins",
+    "tryAgainHint": "It can be done in fewer steps. Try again to earn {{bonus}}.",
+    "record": "Your best: {{best}} · Minimum: {{min}}",
+    "newRoute": "New route"
+  }
+}

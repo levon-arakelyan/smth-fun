@@ -1,5 +1,5 @@
 import Modal from './Modal.jsx'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
 
 /**
  * A yes/no question in the shared modal (replaces window.confirm).
@@ -18,11 +18,12 @@ export default function ConfirmModal({
   message,
   icon,
   danger = false,
-  confirmLabel = MESSAGES.CONFIRM,
-  cancelLabel = MESSAGES.CANCEL,
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   onCancel,
 }) {
+  const { t } = useTranslation()
   return (
     <Modal
       open={open}
@@ -35,10 +36,10 @@ export default function ConfirmModal({
       <p className="confirm-message">{message}</p>
       <div className="modal-actions">
         <button type="button" className="btn" onClick={onCancel}>
-          {cancelLabel}
+          {cancelLabel ?? t('modal.cancel')}
         </button>
         <button type="button" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm} data-autofocus>
-          {confirmLabel}
+          {confirmLabel ?? t('modal.confirm')}
         </button>
       </div>
     </Modal>

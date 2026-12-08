@@ -1,8 +1,11 @@
 import { Fragment, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { TOOL } from '../constants/tools.js'
+import { OP_ID } from '../constants/operations.js'
+import { VALUE_RANGE } from '../constants/equality.js'
 import { VALUE_ROLL } from '../constants/motion.js'
 import { collapseInto, flipIn, rollValue, shakeError } from '../motion/levelMotion.js'
 import { numberSegments } from '../logic/equality.js'
@@ -14,11 +17,6 @@ import RootRoof from './RootRoof.jsx'
 const CAN_PLACE = {
   [TOOL.ROOT]: canPlaceRoot,
   [TOOL.POWER]: canPlacePower,
-}
-
-const PLACE_LABEL = {
-  [TOOL.ROOT]: MESSAGES.PLACE_ROOT_ON,
-  [TOOL.POWER]: MESSAGES.PLACE_POWER_ON,
 }
 
 /**
@@ -72,6 +70,8 @@ const FOLDING_PARTS = '.eq-op, .op-chip, .num, .eq-eq, .roof-layer'
  *   ref        see "Motion" above
  */
 export default function Equation({ level, game, placing, onPlaced, onConfirm, ref }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
+  const operatorName = (symbol) => t(`operators.${OP_ID[symbol]}`)
   const { currentValue, selection, preview, completed, steps } = game
   const routeId = game.activeRoute.id
   const { tools } = selection
@@ -89,7 +89,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   const curRef = useRef(null)
   const resRef = useRef(null)
   const messageRef = useRef(null)
-  const resultText = hasError ? MESSAGES.UNKNOWN_RESULT : String(preview.value)
+  const resultText = hasError ? t('equation.unknown') : String(preview.value)
 
   useImperativeHandle(ref, () => ({
     async collapse() {
@@ -144,19 +144,19 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
 
   if (completed) {
     return (
-      <section className="eq-card" aria-label={MESSAGES.EQUATION_LABEL}>
-        <div className="eq-row is-frozen" role="group" aria-label={MESSAGES.TARGET_REACHED_LABEL}>
-          <span ref={curRef} className="eq-cur" aria-label={MESSAGES.CURRENT_VALUE_LABEL(currentValue)}>
+      <section className="eq-card" aria-label={t('equation.label')}>
+        <div className="eq-row is-frozen" role="group" aria-label={t('equation.goalReachedLabel')}>
+          <span ref={curRef} className="eq-cur" aria-label={t('equation.current', { value: currentValue })}>
             <span>{currentValue}</span>
           </span>
           <span className="eq-eq">=</span>
           <span className="goal-reached">
-            <FontAwesomeIcon icon={ICONS.TARGET} /> {MESSAGES.TARGET_REACHED}
+            <FontAwesomeIcon icon={ICONS.TARGET} /> {t('equation.goalReached')}
           </span>
         </div>
         <div className="eq-foot">
           <p className="frozen-note">
-            <FontAwesomeIcon icon={ICONS.FROZEN} /> {MESSAGES.ROUTE_FROZEN}
+            <FontAwesomeIcon icon={ICONS.FROZEN} /> {t('equation.frozen')}
           </p>
         </div>
       </section>
@@ -166,10 +166,10 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   const win = !hasError && preview.value === level.goal
 
   return (
-    <section className="eq-card" aria-label={MESSAGES.EQUATION_LABEL}>
+    <section className="eq-card" aria-label={t('equation.label')}>
       {/* A new row for each step: CONFIRM! folds the old one away */}
-      <div key={steps.length} ref={rowRef} className="eq-row" role="group" aria-label={MESSAGES.EQUATION_LABEL}>
-        <span ref={curRef} className={`eq-cur ${placing ? 'is-dim' : ''}`} aria-label={MESSAGES.CURRENT_VALUE_LABEL(currentValue)}>
+      <div key={steps.length} ref={rowRef} className="eq-row" role="group" aria-label={t('equation.label')}>
+        <span ref={curRef} className={`eq-cur ${placing ? 'is-dim' : ''}`} aria-label={t('equation.current', { value: currentValue })}>
           <span>{currentValue}</span>
         </span>
 
@@ -187,7 +187,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
           let chip
           if (placing) {
             chip = isTarget ? (
-              <button type="button" className={`chip ${multi ? 'is-pick' : ''}`} onClick={() => place(n)} aria-label={PLACE_LABEL[placing](value)}>
+              <button type="button" className={`chip ${multi ? 'is-pick' : ''}`} onClick={() => place(n)} aria-label={t(`tools.placeOn.${placing}`, { value })}>
                 <span>{value}</span>
               </button>
             ) : (
@@ -201,8 +201,8 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
                 options={numberSegment.options}
                 selectedIndex={selection.options[segmentIndex]}
                 onSelect={(index) => game.select(segmentIndex, index)}
-                label={MESSAGES.CHANGE_NUMBER(value)}
-                listLabel={MESSAGES.NUMBER_LIST}
+                label={t('equation.changeNumber', { value })}
+                listLabel={t('equation.numberList')}
               />
             )
           } else {
@@ -226,7 +226,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
           return (
             <Fragment key={n}>
               {opSegment.options.length === 1 ? (
-                <span className="eq-op" aria-label={MESSAGES.OPERATOR_NAMES[op]}>
+                <span className="eq-op" aria-label={operatorName(op)}>
                   {op}
                 </span>
               ) : interactive ? (
@@ -235,12 +235,12 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
                   options={opSegment.options}
                   selectedIndex={opIndex}
                   onSelect={(index) => game.select(segmentIndex - 1, index)}
-                  label={MESSAGES.CHANGE_OPERATOR(MESSAGES.OPERATOR_NAMES[op])}
-                  listLabel={MESSAGES.OPERATOR_LIST}
-                  optionLabel={(symbol) => MESSAGES.OPERATOR_NAMES[symbol]}
+                  label={t('equation.changeOperator', { name: operatorName(op) })}
+                  listLabel={t('equation.operatorList')}
+                  optionLabel={operatorName}
                 />
               ) : (
-                <span className="chip is-pick op-chip is-dim" aria-label={MESSAGES.OPERATOR_NAMES[op]}>
+                <span className="chip is-pick op-chip is-dim" aria-label={operatorName(op)}>
                   <span>{op}</span>
                 </span>
               )}
@@ -265,7 +265,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
         <span
           ref={resRef}
           className={`eq-res ${hasError ? 'is-error' : ''} ${win ? 'is-win' : ''}`}
-          aria-label={hasError ? MESSAGES.RESULT_UNKNOWN_LABEL : MESSAGES.RESULT_LABEL(preview.value)}
+          aria-label={hasError ? t('equation.resultUnknown') : t('equation.result', { value: preview.value })}
         >
           <span>{resultText}</span>
         </span>
@@ -294,14 +294,14 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
       <div ref={messageRef} className="eq-message" aria-live="polite">
         {hasError && (
           <p className="eq-error">
-            <FontAwesomeIcon icon={ICONS.ERROR} /> {MESSAGES.EVAL_ERRORS[preview.error]}
+            <FontAwesomeIcon icon={ICONS.ERROR} /> {t(`equation.errors.${preview.error}`, VALUE_RANGE)}
           </p>
         )}
       </div>
 
       <div className="eq-foot">
         <button type="button" className="btn btn-primary btn-confirm" onClick={onConfirm} disabled={!game.canCalculate}>
-          <FontAwesomeIcon icon={ICONS.CONFIRM} /> {MESSAGES.CALCULATE}
+          <FontAwesomeIcon icon={ICONS.CONFIRM} /> {t('equation.confirm')}
         </button>
       </div>
     </section>

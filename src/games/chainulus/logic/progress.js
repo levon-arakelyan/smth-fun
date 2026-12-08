@@ -1,6 +1,7 @@
 import {
   FIRST_LEVEL,
   FIRST_WORLD,
+  LEGACY_ROUTE_NAME,
   PERCENT,
   STARS_NONE,
   STARS_PERFECT,
@@ -20,8 +21,20 @@ import { createLevelRoutes } from './routes.js'
  */
 export const EMPTY_PROGRESS = { levels: {}, routes: {} }
 
-/** Saved progress from older versions may lack newer keys: fill them in. */
-export const normalizeProgress = (saved) => ({ ...EMPTY_PROGRESS, ...saved })
+/** An unnamed route saved by an older version, with its English default name. */
+const unnameLegacy = (route) => (route.name === LEGACY_ROUTE_NAME(route.no) ? { ...route, name: null } : route)
+
+/**
+ * Saved progress from older versions may lack newer keys: fill them in. Unnamed routes used to be saved as
+ * "Route N" in English; they become unnamed, so they show in the player's language.
+ */
+export function normalizeProgress(saved) {
+  const progress = { ...EMPTY_PROGRESS, ...saved }
+  const routes = Object.fromEntries(
+    Object.entries(progress.routes).map(([levelId, levelRoutes]) => [levelId, { ...levelRoutes, list: levelRoutes.list.map(unnameLegacy) }]),
+  )
+  return { ...progress, routes }
+}
 
 /** The level's saved routes, or a fresh "Route 1" if the player never played it. */
 export const getLevelRoutes = (progress, level) => progress.routes[level.id] ?? createLevelRoutes(level)

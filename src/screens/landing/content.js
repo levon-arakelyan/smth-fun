@@ -1,4 +1,4 @@
-// Landing page content and its chain demo's animation timings.
+// Landing page icons, demo chain and its animation timings. Its texts are in src/locales/<language>/landing.json.
 import {
   faFloppyDisk,
   faLink,
@@ -21,22 +21,6 @@ export const LANDING_ICONS = {
   CURRENT_GAME: faLink,
 }
 
-export const LANDING_TEXT = {
-  HUB_NOTE: '1 game · more soon',
-  EYEBROW: 'A chain-math puzzle',
-  TAGLINE: 'Start from a number. Chain equations. Reach the goal.',
-  PLAY: 'Play',
-  SAVE_NOTE: 'No account needed. Progress saves automatically.',
-  DEMO_TITLE: 'Example chain',
-  DEMO_GOAL: (goal) => `Goal ${goal}`,
-  DEMO_LABEL: 'Example chain: 2 + 4 = 6, 6 + 4 = 10, 10 + 5 = 15, goal reached',
-  DEMO_FOOT: 'Each result becomes the start of the next equation.',
-  HOW_LABEL: 'How it works',
-  GAMES_TITLE: 'All Games',
-  PLAYING_NOW: 'Playing now',
-  COMING_SOON: 'Coming soon',
-}
-
 /** Where the game's title is split: the part from here on gets the highlighter underline ("Chain" + "ulus"). */
 export const TITLE_HIGHLIGHT_FROM = 'Chain'.length
 
@@ -48,9 +32,6 @@ export const DEMO_CHAIN = [
 ]
 
 export const DEMO_GOAL = DEMO_CHAIN.at(-1).to
-
-/** "How it works" steps. */
-export const HOW_IT_WORKS = ['Pick the operators and numbers', 'Confirm to chain the result', 'Hit the target in the fewest steps']
 
 /** Placeholder slots for games to come, next to the current game. */
 export const COMING_SOON_ICONS = [faShapes, faTableCells, faWandMagicSparkles]

@@ -9,7 +9,8 @@ import { usePageEnter } from '../../../shared/usePageEnter.js'
 import { wait } from '../../../shared/animate.js'
 import { PAGE_DEPTH } from '../../../shared/constants/motion.js'
 import { BASE_PATH, LEVEL_ID_PARAM, levelPath, parseLevelId } from '../constants/routes.js'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { CANCEL_PLACING_KEY, TOOL } from '../constants/tools.js'
 import { CONFIRM_MOTION } from '../constants/motion.js'
@@ -55,6 +56,7 @@ function toolTargets(tools, numberCount) {
  * the level-complete pop-up celebrates.
  */
 function LevelView({ level }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const { progress } = useProgress()
   const game = useLevelGame(level)
   const pageRef = useRef(null)
@@ -129,18 +131,18 @@ function LevelView({ level }) {
     <main className="level" ref={pageRef}>
       <div className="topbar">
         <Link to={BASE_PATH} className="btn btn-ghost">
-          <FontAwesomeIcon icon={ICONS.BACK} /> {MESSAGES.BACK_TO_WORLDS}
+          <FontAwesomeIcon icon={ICONS.BACK} /> {t('level.back')}
         </Link>
         <span className="topbar-spacer" />
         {/* Once the level is solved (on any route), the next level is one tap away */}
         {record && nextPath && (
           <Link to={nextPath} className="btn btn-sm btn-primary">
-            {MESSAGES.NEXT_LEVEL} <FontAwesomeIcon icon={ICONS.NEXT} />
+            {t('level.next')} <FontAwesomeIcon icon={ICONS.NEXT} />
           </Link>
         )}
         <SettingsMenu />
       </div>
-      <h1 className="sr-only">{MESSAGES.LEVEL_LABEL(level.worldNo, level.levelNo)}</h1>
+      <h1 className="sr-only">{t('level.label', { world: level.worldNo, level: level.levelNo })}</h1>
 
       <div className="level-body">
         <div className="level-side">
@@ -173,9 +175,9 @@ function LevelView({ level }) {
 
       <ConfirmModal
         open={clearOpen}
-        title={MESSAGES.CLEAR_ROUTE}
-        message={MESSAGES.CONFIRM_CLEAR}
-        confirmLabel={MESSAGES.CLEAR}
+        title={t('history.clearRoute')}
+        message={t('history.confirmClear')}
+        confirmLabel={t('history.clear')}
         icon={ICONS.CLEAR}
         danger
         onConfirm={() => {
@@ -186,7 +188,7 @@ function LevelView({ level }) {
       />
 
       {/* Its title sits under the celebration badge, so the modal itself has none */}
-      <Modal open={resultOpen && game.completed} onClose={closeResult} label={MESSAGES.RESULT_TITLE} className="modal-win">
+      <Modal open={resultOpen && game.completed} onClose={closeResult} label={t('result.title')} className="modal-win">
         <LevelComplete
           steps={game.steps.length}
           perfect={game.steps.length <= level.minSteps}

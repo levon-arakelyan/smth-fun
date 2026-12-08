@@ -1,4 +1,5 @@
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 
 /**
  * A world's progress bar: one link per solved level (in level order, tinted by that level's difficulty, with a
@@ -9,6 +10,7 @@ import { MESSAGES } from '../constants/messages.js'
  *   total         how many levels the world has
  */
 export default function ChainProgress({ solvedLevels, total }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const solved = solvedLevels.length
   const rest = total - solved
   return (
@@ -18,8 +20,8 @@ export default function ChainProgress({ solvedLevels, total }) {
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={solved}
-      aria-label={MESSAGES.PROGRESS_LABEL}
-      aria-valuetext={MESSAGES.WORLD_PROGRESS_LABEL(solved, total)}
+      aria-label={t('worlds.progressLabel')}
+      aria-valuetext={t('worlds.progressText', { solved, total })}
     >
       {solvedLevels.map((level) => (
         <span key={level.id} className={`chain-link difficulty-${level.difficulty.id}`} />

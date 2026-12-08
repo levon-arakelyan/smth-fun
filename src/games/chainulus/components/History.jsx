@@ -1,7 +1,8 @@
 import { useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import MathFormula from '../../../shared/components/MathFormula.jsx'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { STEP_RESULT_CLASS } from '../constants/game.js'
 import { stepExpressionTex } from '../logic/equality.js'
@@ -29,6 +30,7 @@ function EmptyChain() {
  *   slideOutLast()  Undo: slides the newest step out; resolves when done
  */
 export default function History({ level, steps, canUndo, canClear, onUndo, onClear, ref }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const listRef = useRef(null)
 
   useImperativeHandle(ref, () => ({
@@ -45,18 +47,18 @@ export default function History({ level, steps, canUndo, canClear, onUndo, onCle
   const lastIndex = steps.length - 1
 
   return (
-    <section className="history" aria-label={MESSAGES.HISTORY_TITLE}>
+    <section className="history" aria-label={t('history.title')}>
       <header className="history-head">
         <h2>
-          <FontAwesomeIcon icon={ICONS.HISTORY} /> {MESSAGES.HISTORY_TITLE}
+          <FontAwesomeIcon icon={ICONS.HISTORY} /> {t('history.title')}
         </h2>
-        <span className="history-count">{MESSAGES.STEPS(steps.length)}</span>
+        <span className="history-count">{t('history.steps', { count: steps.length })}</span>
       </header>
 
       {steps.length === 0 ? (
         <div className="history-empty">
           <EmptyChain />
-          {MESSAGES.HISTORY_EMPTY}
+          {t('history.empty', { confirm: t('equation.confirm') })}
         </div>
       ) : (
         <ol className="history-list" ref={listRef}>
@@ -75,10 +77,10 @@ export default function History({ level, steps, canUndo, canClear, onUndo, onCle
 
       <footer className="history-foot">
         <button type="button" className="btn btn-sm" onClick={onClear} disabled={!canClear}>
-          <FontAwesomeIcon icon={ICONS.CLEAR} /> {MESSAGES.CLEAR}
+          <FontAwesomeIcon icon={ICONS.CLEAR} /> {t('history.clear')}
         </button>
         <button type="button" className="btn btn-sm" onClick={onUndo} disabled={!canUndo}>
-          <FontAwesomeIcon icon={ICONS.UNDO} /> {MESSAGES.UNDO}
+          <FontAwesomeIcon icon={ICONS.UNDO} /> {t('history.undo')}
         </button>
       </footer>
     </section>

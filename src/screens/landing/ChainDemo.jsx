@@ -1,10 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import { animate, prefersReducedMotion, wait } from '../../shared/animate.js'
 import { EASING } from '../../shared/constants/motion.js'
-import { CHAIN_DEMO, DEMO_CHAIN, DEMO_GOAL, LANDING_ICONS, LANDING_TEXT } from './content.js'
+import { NAMESPACES } from '../../shared/constants/i18n.js'
+import { CHAIN_DEMO, DEMO_CHAIN, DEMO_GOAL, LANDING_ICONS } from './content.js'
 
 const LAST_ROW = DEMO_CHAIN.length - 1
+
+/** The chain as text, for screen readers: "2 + 4 = 6, 6 + 4 = 10, …". */
+const CHAIN_TEXT = DEMO_CHAIN.map(({ from, op, n, to }) => `${from} ${op} ${n} = ${to}`).join(', ')
 
 /** Dotted connector from each row's result down to the next row's start, relative to `box`. */
 function connectorPaths(box, rows) {
@@ -25,6 +30,7 @@ function connectorPaths(box, rows) {
  * start, the goal pulses, then it all fades and starts over. With reduced motion it's shown complete and still.
  */
 export default function ChainDemo() {
+  const { t } = useTranslation(NAMESPACES.LANDING)
   const boxRef = useRef(null)
   const rowRefs = useRef([])
   const pathRefs = useRef([])
@@ -96,11 +102,11 @@ export default function ChainDemo() {
   }, [still])
 
   return (
-    <div className="demo-card" role="img" aria-label={LANDING_TEXT.DEMO_LABEL}>
+    <div className="demo-card" role="img" aria-label={t('demo.label', { steps: CHAIN_TEXT })}>
       <div className="demo-head" aria-hidden="true">
-        <span>{LANDING_TEXT.DEMO_TITLE}</span>
+        <span>{t('demo.title')}</span>
         <b>
-          <FontAwesomeIcon icon={LANDING_ICONS.GOAL} /> {LANDING_TEXT.DEMO_GOAL(DEMO_GOAL)}
+          <FontAwesomeIcon icon={LANDING_ICONS.GOAL} /> {t('demo.goal', { goal: DEMO_GOAL })}
         </b>
       </div>
       <div className="chain-rows" ref={boxRef} aria-hidden="true">
@@ -123,7 +129,7 @@ export default function ChainDemo() {
       </div>
       <div className="demo-foot" aria-hidden="true">
         <FontAwesomeIcon icon={LANDING_ICONS.INFO} />
-        {LANDING_TEXT.DEMO_FOOT}
+        {t('demo.foot')}
       </div>
     </div>
   )

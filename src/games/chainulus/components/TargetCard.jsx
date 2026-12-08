@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { MESSAGES } from '../constants/messages.js'
+import { useTranslation } from 'react-i18next'
+import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { DIFFICULTY_ICONS, ICONS } from '../constants/icons.js'
 import { popBadge } from '../motion/levelMotion.js'
 
@@ -14,6 +15,7 @@ import { popBadge } from '../motion/levelMotion.js'
  *   solveCount  goes up with each solve on this screen: the "Completed" badge pops
  */
 export default function TargetCard({ level, record, solveCount }) {
+  const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const difficulty = level.difficulty
   const badgeRef = useRef(null)
 
@@ -25,24 +27,24 @@ export default function TargetCard({ level, record, solveCount }) {
     <section className={`target-card difficulty-${difficulty.id}`}>
       {record && (
         <span ref={badgeRef} className="completed-badge">
-          <FontAwesomeIcon icon={ICONS.SOLVED} /> {MESSAGES.LEVEL_COMPLETED}
+          <FontAwesomeIcon icon={ICONS.SOLVED} /> {t('level.completed')}
         </span>
       )}
       <div className="target-info">
-        <span className="target-where">{MESSAGES.LEVEL_LABEL(level.worldNo, level.levelNo)}</span>
+        <span className="target-where">{t('level.label', { world: level.worldNo, level: level.levelNo })}</span>
         <span className="difficulty-chip">
-          <FontAwesomeIcon icon={DIFFICULTY_ICONS[difficulty.id]} /> {MESSAGES.DIFFICULTY_CHIP(difficulty.label, level.coins)}
+          <FontAwesomeIcon icon={DIFFICULTY_ICONS[difficulty.id]} /> {t('level.difficultyChip', { difficulty: t(`difficulty.${difficulty.id}`), coins: t('coins.amount', { count: level.coins }) })}
         </span>
         {/* The minimum is only revealed once the level has been solved */}
         {record && (
           <span className="target-record">
-            <FontAwesomeIcon icon={ICONS.RECORD} /> {MESSAGES.TARGET_RECORD(record.bestSteps, level.minSteps)}
+            <FontAwesomeIcon icon={ICONS.RECORD} /> {t('level.record', { best: record.bestSteps, min: level.minSteps })}
           </span>
         )}
       </div>
       <div className="target-goal">
         <span className="target-goal-label">
-          <FontAwesomeIcon icon={ICONS.TARGET} /> {MESSAGES.TARGET_LABEL}
+          <FontAwesomeIcon icon={ICONS.TARGET} /> {t('level.goal')}
         </span>
         <span className="target-goal-value">{level.goal}</span>
       </div>

@@ -12,7 +12,7 @@ export const DEFAULT_OPTION_INDEX = 0
 /** Every result must be a whole number inside this range. */
 export const VALUE_RANGE = { min: 0, max: 999 }
 
-/** Why an equation can't be calculated. Texts are in messages.js. */
+/** Why an equation can't be calculated. Texts: "equation.errors.<id>" in src/locales/<language>/chainulus.json. */
 export const EVAL_ERROR = {
   NOT_WHOLE: 'notWhole',
   DIV_ZERO: 'divZero',
