@@ -15,21 +15,38 @@ import { createLevelRoutes } from './routes.js'
  * Progress state shape (this is what gets saved):
  *   {
  *     levels: { [levelId]: { bestSteps: number } },
- *     routes: { [levelId]: levelRoutes }   // see routes.js
+ *     routes: { [levelId]: levelRoutes },              // see routes.js
+ *     coinsSpent: number,                              // everything bought so far (see shop.js)
+ *     extraUses: { [levelId]: { [toolId]: number } },  // bought tool uses, on every route of the level
+ *     minRevealed: { [levelId]: true },                // bought a look at the minimum before solving
+ *     boughtLevels: { [levelId]: true },               // opened with coins
+ *     boughtWorlds: { [worldNo]: true },               // opened with coins
  *   }
- * A level is "solved" when it has a record. Coins are always derived from this state, never stored.
+ * A level is "solved" when it has a record. Earned coins are always derived from this state, never stored;
+ * the player's balance is that minus `coinsSpent`.
  */
-export const EMPTY_PROGRESS = { levels: {}, routes: {} }
+export const EMPTY_PROGRESS = {
+  levels: {},
+  routes: {},
+  coinsSpent: 0,
+  extraUses: {},
+  minRevealed: {},
+  boughtLevels: {},
+  boughtWorlds: {},
+}
 
 /** An unnamed route saved by an older version, with its English default name. */
 const unnameLegacy = (route) => (route.name === LEGACY_ROUTE_NAME(route.no) ? { ...route, name: null } : route)
 
 /**
  * Saved progress from older versions may lack newer keys: fill them in. Unnamed routes used to be saved as
- * "Route N" in English; they become unnamed, so they show in the player's language.
+ * "Route N" in English; they become unnamed, so they show in the player's language. A key no longer used
+ * (`assisted`: help once cost a level its bonus) is dropped.
  */
 export function normalizeProgress(saved) {
-  const progress = { ...EMPTY_PROGRESS, ...saved }
+  const current = { ...saved }
+  delete current.assisted
+  const progress = { ...EMPTY_PROGRESS, ...current }
   const routes = Object.fromEntries(
     Object.entries(progress.routes).map(([levelId, levelRoutes]) => [levelId, { ...levelRoutes, list: levelRoutes.list.map(unnameLegacy) }]),
   )
@@ -49,6 +66,12 @@ export const isPerfect = (progress, level) => {
   return record !== null && record.bestSteps <= level.minSteps
 }
 
+/** The player may see the level's minimum: it's solved, or they bought a look. */
+export const isMinKnown = (progress, level) => isSolved(progress, level.id) || progress.minRevealed[level.id] === true
+
+/** Tool uses of `toolId` bought on this level (for every route). */
+export const extraUsesOf = (progress, levelId, toolId) => progress.extraUses[levelId]?.[toolId] ?? 0
+
 /** 0 = unsolved, 1 = solved, 2 = solved in the minimum number of steps. */
 export function levelStars(progress, level) {
   if (isPerfect(progress, level)) return STARS_PERFECT
@@ -61,19 +84,22 @@ export const solvedCount = (progress, world) =>
 /** How many levels of `world` must be solved to open the next world. */
 export const requiredToUnlock = (world) => Math.ceil((world.levels.length * world.unlockPercent) / PERCENT)
 
+/** The first world is open; a later one opens when bought, or when enough of the one before it is solved. */
 export function isWorldUnlocked(progress, world) {
   if (UNLOCK_ALL) return true
   if (world.worldNo === FIRST_WORLD) return true
+  if (progress.boughtWorlds[world.worldNo]) return true
   const prev = getWorld(world.worldNo - 1)
   return isWorldUnlocked(progress, prev) && solvedCount(progress, prev) >= requiredToUnlock(prev)
 }
 
-/** Levels open one by one: level N needs level N-1 solved. */
+/** Levels open one by one: level N needs level N-1 solved (or bought). */
 export function isLevelUnlocked(progress, level) {
   if (UNLOCK_ALL) return true
   const world = getWorld(level.worldNo)
   if (!isWorldUnlocked(progress, world)) return false
   if (level.levelNo === FIRST_LEVEL) return true
+  if (progress.boughtLevels[level.id]) return true
   const prevLevel = world.levels[level.levelNo - FIRST_LEVEL - 1]
   return isSolved(progress, prevLevel.id)
 }
@@ -84,8 +110,12 @@ export function levelCoins(progress, level) {
   return level.coins + bonus
 }
 
+/** Every coin earned so far (spent ones included). */
 export const totalCoins = (progress, worlds) =>
   worlds.reduce((sum, world) => sum + world.levels.reduce((s, level) => s + levelCoins(progress, level), 0), 0)
+
+/** Coins the player can still spend. */
+export const coinsBalance = (progress, worlds) => totalCoins(progress, worlds) - progress.coinsSpent
 
 /**
  * What a solve changed, for the Worlds page to celebrate once:

@@ -14,18 +14,27 @@ import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { CANCEL_PLACING_KEY, TOOL } from '../constants/tools.js'
 import { CONFIRM_MOTION } from '../constants/motion.js'
+import { PRICE, PURCHASE } from '../constants/shop.js'
+import { AUTO_STEP_PLAN } from '../constants/solver.js'
+import { ACTION_GROUP } from '../constants/actions.js'
 import { travelToChain } from '../motion/levelMotion.js'
-import { getLevel, getNextLevel } from '../logic/worlds.js'
-import { getRecord, isLevelUnlocked, isPerfect } from '../logic/progress.js'
-import { canPlacePower, canPlaceRoot } from '../logic/tools.js'
+import { getLevel, getNextLevel, getWorlds } from '../logic/worlds.js'
+import { coinsBalance, getRecord, isLevelUnlocked, isPerfect } from '../logic/progress.js'
+import { canPlacePower, canPlaceRoot, levelToolIds } from '../logic/tools.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import { useLevelGame } from '../logic/useLevelGame.js'
+import CoinsBadge from '../components/CoinsBadge.jsx'
 import TargetCard from '../components/TargetCard.jsx'
 import RouteRow from '../components/RouteRow.jsx'
 import Toolbox from '../components/Toolbox.jsx'
 import Equation from '../components/Equation.jsx'
 import History from '../components/History.jsx'
 import LevelComplete from '../components/LevelComplete.jsx'
+import HelpRow from '../components/HelpRow.jsx'
+import ActionsMenu from '../components/ActionsMenu.jsx'
+import ToolOptions from '../components/ToolOptions.jsx'
+import HelpOptions, { availableHelpCount, hasUsableHelp } from '../components/HelpOptions.jsx'
+import PurchaseModal from '../components/PurchaseModal.jsx'
 import './Level.css'
 
 /** Route guard: only real, valid, unlocked levels get through; everything else goes back to the worlds page. */
@@ -48,12 +57,16 @@ function toolTargets(tools, numberCount) {
 }
 
 /**
- * The level screen. Phone: one column (target, route, tools, equation, history). From 760px: a side column
- * (target, route, tools) next to the main one (equation, history). History fills the rest of the screen's height.
+ * The level screen. Phone: one column (target, route, actions, equation, history); the Actions dropdown lists the
+ * groups (tools, help), each opening a modal with its options. From 760px: a side column (target, route, tools, help) next to the main one (equation, history).
+ * Both the Actions button and the Tools / Help dropdowns are rendered; CSS shows the one that fits the width. History fills the rest of the screen's height.
  *
  * CONFIRM! plays in order: the equation folds into its result, the step is added, the result travels into the
  * current value while the step flies into History, and, if the goal was reached, the "Completed" badge pops and
  * the level-complete pop-up celebrates.
+ *
+ * Paid help (tool uses, the minimum, auto step) asks first in a PurchaseModal. A bought auto step puts its move
+ * in the equation (on a new route if the goal can't be reached from the current value) and plays CONFIRM!.
  */
 function LevelView({ level }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
@@ -76,6 +89,13 @@ function LevelView({ level }) {
   const [placingState, setPlacing] = useState(null)
   const placing = game.completed ? null : placingState
   const stopPlacing = useCallback(() => setPlacing(null), [])
+  // The purchase being asked about: { kind, icon, message, affordable, toolId?, plan? }, or null.
+  const [purchase, setPurchase] = useState(null)
+  const closePurchase = useCallback(() => setPurchase(null), [])
+  // The last auto step found no way to the goal.
+  const [hintUnavailable, setHintUnavailable] = useState(false)
+  // A bought auto step's move is in the equation: CONFIRM! it once the screen shows it.
+  const [autoConfirm, setAutoConfirm] = useState(false)
 
   // Escape cancels placing a tool.
   useEffect(() => {
@@ -125,13 +145,86 @@ function LevelView({ level }) {
     setResultOpen(false)
   }
 
+  // Runs after the render that shows the bought move, so CONFIRM! calculates it.
+  useEffect(() => {
+    if (!autoConfirm) return
+    setAutoConfirm(false)
+    handleConfirm()
+  })
+
+  /** Asks about buying `kind` (for a tool use, of `toolId`). */
+  function askPurchase(kind, toolId = null) {
+    if (busyRef.current) return
+    const price = t('coins.amount', { count: PRICE[kind] })
+    const request = { kind, affordable: game.canAfford(kind) }
+    if (kind === PURCHASE.TOOL_USE) {
+      setPurchase({ ...request, toolId, icon: ICONS.BUY_USE, message: t('shop.toolUse.confirm', { tool: t(`tools.names.${toolId}`), price }) })
+    } else if (kind === PURCHASE.REVEAL_MIN) {
+      setPurchase({ ...request, icon: ICONS.REVEAL_MIN, message: t('shop.revealMin.confirm', { price }) })
+    } else if (kind === PURCHASE.AUTO_STEP) {
+      const plan = game.planAutoStep()
+      setHintUnavailable(plan.type === AUTO_STEP_PLAN.NONE)
+      if (plan.type === AUTO_STEP_PLAN.NONE) return
+      const key = plan.type === AUTO_STEP_PLAN.NEW_ROUTE ? 'shop.autoStep.confirmNewRoute' : 'shop.autoStep.confirm'
+      setPurchase({ ...request, plan, icon: ICONS.AUTO_STEP, message: t(key, { price }) })
+    }
+  }
+
+  function confirmPurchase() {
+    const { kind, toolId, plan } = purchase
+    setPurchase(null)
+    if (kind === PURCHASE.TOOL_USE) game.buyToolUse(toolId)
+    if (kind === PURCHASE.REVEAL_MIN) game.buyRevealMin()
+    if (kind === PURCHASE.AUTO_STEP && game.buyAutoStep(plan)) {
+      setPlacing(null)
+      setResultOpen(false)
+      setAutoConfirm(true)
+    }
+  }
+
   const { tools } = game.selection
+  const targets = toolTargets(tools, game.numberCount)
+  const togglePlacing = (id) => setPlacing((current) => (current === id ? null : id))
+  const canBuyUse = game.canAfford(PURCHASE.TOOL_USE)
+  const buyUse = (id) => askPurchase(PURCHASE.TOOL_USE, id)
+  const toolIds = levelToolIds(level)
+
+  // Small screens: the groups of the Actions dropdown (see ActionsMenu), each opening a modal with its options.
+  const actionGroups = [
+    toolIds.length > 0 && {
+      id: ACTION_GROUP.TOOLS,
+      icon: ICONS.TOOLS,
+      label: t('tools.title'),
+      meta: t('tools.left', { count: toolIds.reduce((sum, id) => sum + game.usesLeft[id], 0) }),
+      disabled: game.completed,
+      render: (pick) => (
+        <ToolOptions
+          level={level}
+          usesLeft={game.usesLeft}
+          targets={targets}
+          placing={placing}
+          canBuy={canBuyUse}
+          onPick={pick(togglePlacing)}
+          onBuyUse={pick(buyUse)}
+        />
+      ),
+    },
+    {
+      id: ACTION_GROUP.HELP,
+      icon: ICONS.HELP,
+      label: t('shop.helpLabel'),
+      meta: t('shop.available', { count: availableHelpCount(game) }),
+      disabled: !hasUsableHelp(game),
+      render: (pick) => <HelpOptions game={game} onPick={pick(askPurchase)} />,
+    },
+  ].filter(Boolean)
 
   return (
     <main className="level" ref={pageRef}>
       <div className="topbar">
-        <Link to={BASE_PATH} className="btn btn-ghost">
-          <FontAwesomeIcon icon={ICONS.BACK} /> {t('level.back')}
+        {/* Small screens hide the label (CSS), so the link keeps its name through aria-label */}
+        <Link to={BASE_PATH} className="btn btn-ghost" aria-label={t('level.back')}>
+          <FontAwesomeIcon icon={ICONS.BACK} /> <span className="topbar-back-label">{t('level.back')}</span>
         </Link>
         <span className="topbar-spacer" />
         {/* Once the level is solved (on any route), the next level is one tap away */}
@@ -140,23 +233,37 @@ function LevelView({ level }) {
             {t('level.next')} <FontAwesomeIcon icon={ICONS.NEXT} />
           </Link>
         )}
+        <CoinsBadge coins={coinsBalance(progress, getWorlds())} />
         <SettingsMenu />
       </div>
       <h1 className="sr-only">{t('level.label', { world: level.worldNo, level: level.levelNo })}</h1>
 
       <div className="level-body">
         <div className="level-side">
-          <TargetCard level={level} record={record} solveCount={solveCount} />
+          <TargetCard level={level} record={record} solveCount={solveCount} minKnown={game.minKnown} />
           <RouteRow game={game} />
-          <Toolbox
-            level={level}
-            usesLeft={game.usesLeft}
-            placed={{ [TOOL.ROOT]: tools.roots.length, [TOOL.POWER]: tools.powers.length }}
-            targets={toolTargets(tools, game.numberCount)}
-            placing={placing}
-            onToggle={(id) => setPlacing((current) => (current === id ? null : id))}
-            disabled={game.completed}
-          />
+          <div className="side-controls is-wide">
+            <Toolbox
+              level={level}
+              usesLeft={game.usesLeft}
+              targets={targets}
+              placing={placing}
+              onToggle={togglePlacing}
+              disabled={game.completed}
+              canBuy={canBuyUse}
+              onBuyUse={buyUse}
+            />
+            <HelpRow game={game} unavailable={hintUnavailable} onBuy={askPurchase} />
+          </div>
+          <div className="side-controls is-narrow">
+            <ActionsMenu
+              groups={actionGroups}
+              placing={placing}
+              placingLeft={placing ? game.usesLeft[placing] : 0}
+              unavailable={hintUnavailable}
+              onCancelPlacing={() => setPlacing(null)}
+            />
+          </div>
         </div>
 
         <div className="level-main">
@@ -186,6 +293,8 @@ function LevelView({ level }) {
         }}
         onCancel={closeClear}
       />
+
+      <PurchaseModal request={purchase} onConfirm={confirmPurchase} onCancel={closePurchase} />
 
       {/* Its title sits under the celebration badge, so the modal itself has none */}
       <Modal open={resultOpen && game.completed} onClose={closeResult} label={t('result.title')} className="modal-win">

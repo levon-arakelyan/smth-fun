@@ -31,7 +31,8 @@
     "total_one": "Всего {{count}} монета",
     "total_few": "Всего {{count}} монеты",
     "total_many": "Всего {{count}} монет",
-    "total_other": "Всего {{count}} монеты"
+    "total_other": "Всего {{count}} монеты",
+    "spent": "−{{count}}"
   },
   "worlds": {
     "title": "Миры",
@@ -60,6 +61,7 @@
     "goal": "Цель",
     "completed": "Пройден",
     "record": "Лучший: {{best}} · Мин.: {{min}}",
+    "minimum": "Минимум: {{min}}",
     "difficultyChip": "{{difficulty}} · {{coins}}"
   },
   "equation": {
@@ -164,5 +166,46 @@
     "tryAgainHint": "Можно и за меньшее число шагов. Попробуй ещё раз и получи бонус: {{bonus}}.",
     "record": "Твой лучший: {{best}} · Минимум: {{min}}",
     "newRoute": "Новый маршрут"
+  },
+  "shop": {
+    "helpLabel": "Помощь",
+    "helpButtonLabel": "Помощь, {{available}}",
+    "available_one": "Доступно: {{count}}",
+    "available_few": "Доступно: {{count}}",
+    "available_many": "Доступно: {{count}}",
+    "available_other": "Доступно: {{count}}",
+    "buy": "Купить за {{price}}",
+    "withPrice": "{{action}}, {{price}}",
+    "notEnough": "Не хватает монет.",
+    "toolUse": {
+      "title": "Ещё одно использование",
+      "button": "+1 {{tool}}",
+      "confirm": "Добавить ещё одно использование инструмента «{{tool}}» на все маршруты этого уровня за {{price}}?"
+    },
+    "revealMin": {
+      "title": "Показать минимум",
+      "button": "Показать минимум",
+      "confirm": "Узнать наименьшее число шагов для этого уровня за {{price}}?"
+    },
+    "autoStep": {
+      "title": "Автошаг",
+      "button": "Автошаг",
+      "confirm": "Сделать следующий шаг самого короткого пути к цели за {{price}}?",
+      "confirmNewRoute": "От текущего значения цель уже не достичь. Начать новый маршрут с первого шага самого короткого пути за {{price}}?",
+      "unavailable": "Для этого уровня подсказка недоступна."
+    },
+    "unlockLevel": {
+      "title": "Открыть уровень",
+      "button": "Уровень {{level}}, закрыт. Открыть за {{price}}",
+      "confirm": "Открыть мир {{world}} · уровень {{level}} сейчас за {{price}}?"
+    },
+    "unlockWorld": {
+      "title": "Открыть мир",
+      "button": "Открыть сейчас",
+      "confirm": "Открыть мир {{no}}: {{name}} сейчас за {{price}}? Его первый уровень откроется вместе с ним."
+    }
+  },
+  "actions": {
+    "title": "Действия"
   }
 }

@@ -38,8 +38,11 @@ export function ProgressProvider({ children }) {
     [],
   )
 
+  /** Applies a purchase: `buy(progress, ...args)`, one of the `buy*` functions in shop.js. */
+  const purchase = useCallback((buy, ...args) => setProgress((p) => buy(p, ...args)), [])
+
   return (
-    <ProgressContext.Provider value={{ progress, solveLevel, updateLevelRoutes, lastSolve, clearLastSolve }}>
+    <ProgressContext.Provider value={{ progress, solveLevel, updateLevelRoutes, purchase, lastSolve, clearLastSolve }}>
       {children}
     </ProgressContext.Provider>
   )

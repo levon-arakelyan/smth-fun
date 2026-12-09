@@ -14,9 +14,10 @@ export const WORLDS_ENTER = {
   TILE_START_SCALE: 0.8,
 }
 
-/** The total coins badge counts up from the last total the player saw. */
+/** The coins badge counts up from the last total the player saw (and down, right away, when coins are spent). */
 export const COINS_COUNT = {
   DELAY: 500,
+  SPEND_DELAY: 0,
   DURATION: 700,
   POP_DELAY: 1000,
   POP_DURATION: 500,

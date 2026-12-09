@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { animate } from '../../../shared/animate.js'
 import { EASING } from '../../../shared/constants/motion.js'
@@ -73,7 +74,7 @@ export default function RootRoof({ rowRef, layout, from, to, limit, onResize, on
   const pathRef = useRef(null)
   const gripRef = useRef(null)
   const removeRef = useRef(null)
-  // While dragging: { target, x, nowhere }.
+  // While dragging: { target, x, nowhere, rowLeft, rowTop } (the row's place on screen, for the tip).
   const [drag, setDrag] = useState(null)
 
   useEffect(() => {
@@ -107,7 +108,13 @@ export default function RootRoof({ rowRef, layout, from, to, limit, onResize, on
     chips.forEach((chip, i) => {
       if (x >= chip.left + (chip.right - chip.left) * ROOF_TARGET_SHARE) target = from + i
     })
-    setDrag({ target, nowhere, x: clamp(x, firstLeft + ROOF_GRIP_MIN_INSET, lastRight + ROOF_GRIP_MAX_REACH) })
+    setDrag({
+      target,
+      nowhere,
+      x: clamp(x, firstLeft + ROOF_GRIP_MIN_INSET, lastRight + ROOF_GRIP_MAX_REACH),
+      rowLeft: row.left,
+      rowTop: row.top,
+    })
     onDropTarget(nowhere ? null : target)
   }
 
@@ -177,14 +184,20 @@ export default function RootRoof({ rowRef, layout, from, to, limit, onResize, on
               <FontAwesomeIcon icon={ICONS.ROOF_GRIP} />
             </span>
           </button>
-          {drag && (
-            <span
-              className="grip-tip"
-              style={{ left: clamp(geometry.grip.x, ROOF_TIP_EDGE, layout.width - ROOF_TIP_EDGE), top: geometry.grip.y - ROOF_TIP_ABOVE }}
-            >
-              {drag.nowhere ? t('tools.resizeNowhere') : t('tools.resizeRoot')}
-            </span>
-          )}
+          {/* On the page, not in the row: the equation's sideways scroll would clip it above the card */}
+          {drag &&
+            createPortal(
+              <span
+                className="grip-tip"
+                style={{
+                  left: clamp(drag.rowLeft + geometry.grip.x, ROOF_TIP_EDGE, window.innerWidth - ROOF_TIP_EDGE),
+                  top: drag.rowTop + geometry.grip.y - ROOF_TIP_ABOVE,
+                }}
+              >
+                {drag.nowhere ? t('tools.resizeNowhere') : t('tools.resizeRoot')}
+              </span>,
+              document.body,
+            )}
         </>
       )}
     </>

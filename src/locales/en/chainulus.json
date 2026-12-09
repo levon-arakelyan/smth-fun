@@ -25,7 +25,8 @@
     "unit_one": "coin",
     "unit_other": "coins",
     "total_one": "{{count}} coin total",
-    "total_other": "{{count}} coins total"
+    "total_other": "{{count}} coins total",
+    "spent": "−{{count}}"
   },
   "worlds": {
     "title": "Worlds",
@@ -52,6 +53,7 @@
     "goal": "Goal",
     "completed": "Completed",
     "record": "Best: {{best}} · Min: {{min}}",
+    "minimum": "Min: {{min}}",
     "difficultyChip": "{{difficulty}} · {{coins}}"
   },
   "equation": {
@@ -146,5 +148,44 @@
     "tryAgainHint": "It can be done in fewer steps. Try again to earn {{bonus}}.",
     "record": "Your best: {{best}} · Minimum: {{min}}",
     "newRoute": "New route"
+  },
+  "shop": {
+    "helpLabel": "Help",
+    "helpButtonLabel": "Help, {{available}}",
+    "available_one": "{{count}} available",
+    "available_other": "{{count}} available",
+    "buy": "Buy for {{price}}",
+    "withPrice": "{{action}}, {{price}}",
+    "notEnough": "You don't have enough coins.",
+    "toolUse": {
+      "title": "Extra tool use",
+      "button": "+1 {{tool}}",
+      "confirm": "Add one more {{tool}} use to every route of this level for {{price}}?"
+    },
+    "revealMin": {
+      "title": "Show minimum",
+      "button": "Show minimum",
+      "confirm": "See the fewest steps this level can be solved in, for {{price}}?"
+    },
+    "autoStep": {
+      "title": "Auto step",
+      "button": "Auto step",
+      "confirm": "Play the next step of a shortest way to the goal for {{price}}?",
+      "confirmNewRoute": "The goal can't be reached from your current value. Start a new route with the first step of a shortest way, for {{price}}?",
+      "unavailable": "No hint is available for this level."
+    },
+    "unlockLevel": {
+      "title": "Unlock level",
+      "button": "Level {{level}}, locked. Unlock for {{price}}",
+      "confirm": "Open World {{world}} · Level {{level}} now for {{price}}?"
+    },
+    "unlockWorld": {
+      "title": "Unlock world",
+      "button": "Unlock now",
+      "confirm": "Open World {{no}}: {{name}} now for {{price}}? Its first level opens with it."
+    }
+  },
+  "actions": {
+    "title": "Actions"
   }
 }

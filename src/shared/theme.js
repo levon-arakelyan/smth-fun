@@ -3,7 +3,7 @@ import { loadJSON, saveJSON } from './storage.js'
 import { THEME_STORAGE_KEY } from './constants/storage.js'
 
 /*
- * The theme: light or dark. Until the player picks one, it follows the device's setting (and its changes).
+ * The theme: light or dark. Until the player picks one, it's DEFAULT_THEME.
  * It's set on <html data-theme="light|dark">, which the tokens in styles/tokens.css read.
  */
 
@@ -15,15 +15,15 @@ export const THEME = {
 /** Order the theme options are listed in. */
 export const THEME_ORDER = [THEME.LIGHT, THEME.DARK]
 
-const DARK_QUERY = '(prefers-color-scheme: dark)'
+/** The theme used until the player picks one. */
+export const DEFAULT_THEME = THEME.DARK
 
 const listeners = new Set()
 const saved = loadJSON(THEME_STORAGE_KEY, null)
-// The player's pick, or null to follow the device (older saves may hold a value that no longer exists).
+// The player's pick, or null for the default (older saves may hold a value that no longer exists).
 let picked = THEME_ORDER.includes(saved) ? saved : null
 
-const deviceTheme = () => (window.matchMedia(DARK_QUERY).matches ? THEME.DARK : THEME.LIGHT)
-const currentTheme = () => picked ?? deviceTheme()
+const currentTheme = () => picked ?? DEFAULT_THEME
 
 function applyTheme() {
   document.documentElement.dataset.theme = currentTheme()
@@ -33,7 +33,6 @@ function applyTheme() {
 /** Call once before the first render, so the page never flashes the wrong theme. */
 export function initTheme() {
   applyTheme()
-  window.matchMedia(DARK_QUERY).addEventListener('change', applyTheme)
 }
 
 export function setTheme(next) {

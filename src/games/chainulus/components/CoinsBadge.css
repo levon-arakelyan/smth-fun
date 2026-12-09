@@ -1,0 +1,29 @@
+/* Total coins pill (see CoinsBadge.jsx) */
+.coins-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--goal-soft);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--goal) 45%, transparent) inset;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.coins-badge svg {
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .coins-badge svg {
+  color: var(--goal);
+}
+
+/* Small screens: just the icon and the number, so the top bar fits */
+@container app (max-width: 759px) {
+  .coins-badge-unit {
+    display: none;
+  }
+}

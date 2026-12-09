@@ -7,14 +7,16 @@ import { popBadge } from '../motion/levelMotion.js'
 
 /**
  * The level's card, tinted by its difficulty: where it is, the difficulty and its coins, the target number,
- * and, once solved, a "Completed" badge and the player's best against the minimum.
+ * and, once solved, a "Completed" badge and the player's best against the minimum (before that, the minimum alone
+ * if the player bought a look at it).
  *
  * Props:
  *   level       the level
  *   record      the player's record on it ({ bestSteps }), or null if not solved yet
  *   solveCount  goes up with each solve on this screen: the "Completed" badge pops
+ *   minKnown    the player may see the minimum (solved, or bought)
  */
-export default function TargetCard({ level, record, solveCount }) {
+export default function TargetCard({ level, record, solveCount, minKnown }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const difficulty = level.difficulty
   const badgeRef = useRef(null)
@@ -24,7 +26,7 @@ export default function TargetCard({ level, record, solveCount }) {
   }, [solveCount])
 
   return (
-    <section className={`target-card difficulty-${difficulty.id}`}>
+    <section className={`target-card difficulty-${difficulty.id} ${record ? 'is-completed' : ''}`}>
       {record && (
         <span ref={badgeRef} className="completed-badge">
           <FontAwesomeIcon icon={ICONS.SOLVED} /> {t('level.completed')}
@@ -35,11 +37,17 @@ export default function TargetCard({ level, record, solveCount }) {
         <span className="difficulty-chip">
           <FontAwesomeIcon icon={DIFFICULTY_ICONS[difficulty.id]} /> {t('level.difficultyChip', { difficulty: t(`difficulty.${difficulty.id}`), coins: t('coins.amount', { count: level.coins }) })}
         </span>
-        {/* The minimum is only revealed once the level has been solved */}
-        {record && (
+        {/* The minimum is only revealed once the level has been solved, or bought */}
+        {record ? (
           <span className="target-record">
             <FontAwesomeIcon icon={ICONS.RECORD} /> {t('level.record', { best: record.bestSteps, min: level.minSteps })}
           </span>
+        ) : (
+          minKnown && (
+            <span className="target-record">
+              <FontAwesomeIcon icon={ICONS.REVEAL_MIN} /> {t('level.minimum', { min: level.minSteps })}
+            </span>
+          )
         )}
       </div>
       <div className="target-goal">

@@ -1,0 +1,16 @@
+/* Purchase confirmation (see PurchaseModal.jsx) */
+.modal-purchase .modal-icon {
+  background: var(--goal-soft);
+  color: var(--goal-deep);
+}
+
+.purchase-short {
+  margin-top: var(--s2);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+[data-theme='dark'] .modal-purchase .modal-icon {
+  color: var(--goal);
+}

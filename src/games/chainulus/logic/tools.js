@@ -10,7 +10,7 @@ import { MIN_POWER, MIN_TOOL_USES, TOOL, TOOL_ORDER } from '../constants/tools.j
  * A calculated step saves the tools it used with the actual exponents ("applied" tools):
  *   { roots: [{ from, to }], powers: [{ number, exponent }] }
  *
- * Every tool has a number of uses per route (level `tools.<tool>.uses`). Each placed root / power spends one
+ * Every tool has a number of uses per route (level `tools.<tool>.uses`, plus any bought: see shop.js). Each placed root / power spends one
  * when the step is calculated; undo and clear give them back (uses are counted from the route's steps).
  *
  * All functions are pure: they return a NEW object and never change the one passed in.
@@ -24,9 +24,12 @@ export const levelToolIds = (level) => TOOL_ORDER.filter((id) => level.tools?.[i
 /** How many of `tool` a tools object holds (placed or applied). */
 const countOf = (tools, id) => (id === TOOL.ROOT ? tools.roots.length : tools.powers.length)
 
-/** Uses of `id` left on the route: the level's uses, minus the calculated steps' and the currently placed ones. */
-export function usesLeft(level, steps, placed, id) {
-  const total = level.tools?.[id]?.uses ?? 0
+/**
+ * Uses of `id` left on the route: the level's uses plus `extra` (bought for every route of the level), minus the
+ * calculated steps' and the currently placed ones.
+ */
+export function usesLeft(level, steps, placed, id, extra = 0) {
+  const total = (level.tools?.[id]?.uses ?? 0) + extra
   const spent = steps.reduce((sum, step) => sum + countOf(step.tools ?? NO_TOOLS, id), 0)
   return total - spent - countOf(placed, id)
 }

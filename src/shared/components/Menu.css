@@ -57,7 +57,7 @@
   display: none;
 }
 
-@container app (min-width: 400px) {
+@container app (min-width: 760px) {
   .menu-button-label {
     display: inline;
   }

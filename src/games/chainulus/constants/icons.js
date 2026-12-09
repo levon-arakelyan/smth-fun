@@ -7,12 +7,15 @@ import {
   faCheck,
   faChevronDown,
   faClockRotateLeft,
+  faCirclePlus,
   faCoins,
   faEraser,
+  faEye,
   faFire,
   faFlagCheckered,
   faHandPointer,
   faLeaf,
+  faLightbulb,
   faLink,
   faLock,
   faLockOpen,
@@ -22,11 +25,13 @@ import {
   faRotateLeft,
   faRoute,
   faSkull,
+  faSliders,
   faStar,
   faToolbox,
   faTrashCan,
   faTriangleExclamation,
   faTrophy,
+  faWandMagicSparkles,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { DIFFICULTY } from './difficulty.js'
@@ -65,6 +70,14 @@ export const ICONS = {
   STEP_LINK: faLink,
   UNDO: faRotateLeft,
   CLEAR: faEraser,
+  /** Shop: help on the level screen, buying a tool use, revealing the minimum, the auto step. */
+  HELP: faLightbulb,
+  BUY_USE: faCirclePlus,
+  REVEAL_MIN: faEye,
+  AUTO_STEP: faWandMagicSparkles,
+  UNLOCK: faLockOpen,
+  /** Small screens: the one button holding the tools and help. */
+  ACTIONS: faSliders,
 }
 
 /** Each difficulty's icon, by difficulty id (see constants/difficulty.js). */

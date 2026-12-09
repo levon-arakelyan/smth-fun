@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ROUTES } from '../../../shared/constants/routes.js'
@@ -11,10 +11,13 @@ import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { NEW_STARS, WORLDS_ENTER } from '../constants/motion.js'
 import { getWorlds } from '../logic/worlds.js'
-import { totalCoins } from '../logic/progress.js'
+import { PRICE, PURCHASE } from '../constants/shop.js'
+import { coinsBalance } from '../logic/progress.js'
+import { buyLevel, buyWorld, canAfford } from '../logic/shop.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import CoinsBadge from '../components/CoinsBadge.jsx'
 import WorldCard from '../components/WorldCard.jsx'
+import PurchaseModal from '../components/PurchaseModal.jsx'
 import './Worlds.css'
 
 const NO_SOLVE = { newStars: [], unlockedLevelIds: [], unlockedWorldNos: [] }
@@ -67,7 +70,7 @@ function playNewStars(page, newStars) {
 
 export default function Worlds() {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
-  const { progress, lastSolve, clearLastSolve } = useProgress()
+  const { progress, lastSolve, clearLastSolve, purchase } = useProgress()
   const worlds = getWorlds()
   const pageRef = useRef(null)
   usePageEnter(pageRef, PAGE_DEPTH.GAME_HOME)
@@ -90,6 +93,32 @@ export default function Worlds() {
     setPendingWorlds((nos) => nos.filter((no) => no !== key))
   }
 
+  // The unlock being asked about: { kind, icon, message, affordable, level?, world? }, or null.
+  const [request, setRequest] = useState(null)
+  const closeRequest = useCallback(() => setRequest(null), [])
+  const ask = (kind, extra, message) =>
+    setRequest({ kind, icon: ICONS.UNLOCK, message, affordable: canAfford(progress, kind), ...extra })
+  const priceText = (kind) => t('coins.amount', { count: PRICE[kind] })
+
+  const askLevel = (level) =>
+    ask(PURCHASE.UNLOCK_LEVEL, { level }, t('shop.unlockLevel.confirm', { world: level.worldNo, level: level.levelNo, price: priceText(PURCHASE.UNLOCK_LEVEL) }))
+  const askWorld = (world) =>
+    ask(PURCHASE.UNLOCK_WORLD, { world }, t('shop.unlockWorld.confirm', { no: world.worldNo, name: t(`worldTexts.${world.key}.name`), price: priceText(PURCHASE.UNLOCK_WORLD) }))
+
+  /** Buys it, and plays the unlock over what opened, as after a solve. */
+  function confirmRequest() {
+    const { kind, level, world } = request
+    setRequest(null)
+    if (kind === PURCHASE.UNLOCK_LEVEL) {
+      purchase(buyLevel, level)
+      setPendingLevels((ids) => [...ids, level.id])
+    }
+    if (kind === PURCHASE.UNLOCK_WORLD) {
+      purchase(buyWorld, world)
+      setPendingWorlds((nos) => [...nos, world.worldNo])
+    }
+  }
+
   return (
     <main className="worlds" ref={pageRef}>
       <div className="topbar">
@@ -102,7 +131,7 @@ export default function Worlds() {
 
       <div className="page-head">
         <h1 className="page-title">{t('worlds.title')}</h1>
-        <CoinsBadge coins={totalCoins(progress, worlds)} />
+        <CoinsBadge coins={coinsBalance(progress, worlds)} />
       </div>
 
       <div className="world-list">
@@ -114,9 +143,13 @@ export default function Worlds() {
             unlockingLevelIds={pendingLevels}
             delay={WORLDS_ENTER.START_DELAY}
             onUnlocked={handleUnlocked}
+            onBuyLevel={askLevel}
+            onBuyWorld={askWorld}
           />
         ))}
       </div>
+
+      <PurchaseModal request={request} onConfirm={confirmRequest} onCancel={closeRequest} />
     </main>
   )
 }

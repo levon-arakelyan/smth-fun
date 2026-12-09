@@ -15,6 +15,13 @@
   background: none;
 }
 
+/* Small screens: the back button is just its arrow, so the top bar fits */
+@container app (max-width: 759px) {
+  .topbar-back-label {
+    display: none;
+  }
+}
+
 .level-body {
   display: flex;
   flex: 1;
@@ -64,8 +71,6 @@
 /* ---------- Target card ---------- */
 .target-card {
   position: relative;
-  /* Room for the "Completed" badge above it */
-  margin-top: var(--s3);
   display: flex;
   align-items: center;
   gap: var(--s3);
@@ -191,6 +196,11 @@
     align-items: stretch;
     padding: 22px var(--s5);
   }
+}
+
+/* Completed: room for the "Completed" badge, which sits over the card's top edge */
+.target-card.is-completed {
+  margin-top: var(--s3);
 }
 
 /* ---------- Routes ---------- */
@@ -370,68 +380,30 @@
 }
 
 .tool-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   font-size: var(--fs-xs);
   white-space: nowrap;
   opacity: 0.75;
 }
 
-.tool-pips {
-  display: inline-flex;
-  gap: 3px;
-}
-
-.tool-pips i {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.tool-pips i.is-used {
-  background: var(--line-2);
-}
-
-.tool-pips i.is-pending {
-  background: transparent;
-  box-shadow: 0 0 0 1.5px var(--accent) inset;
-}
-
 /* The tools list (a popover) */
-.tools-popover .popover-option {
+:is(.tools-popover, .actions-modal) .popover-option {
   justify-content: flex-start;
   font-size: 14.5px;
   font-weight: 600;
   text-align: left;
 }
 
-.tools-popover .popover-option:disabled {
+:is(.tools-popover, .actions-modal) .popover-option:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.tools-popover .popover-option:disabled:hover {
+:is(.tools-popover, .actions-modal) .popover-option:disabled:hover {
   background: transparent;
 }
 
-.tools-popover [aria-selected='true'] .tool-symbol {
+:is(.tools-popover, .actions-modal) [aria-selected='true'] .tool-symbol {
   color: inherit;
-}
-
-.tools-popover [aria-selected='true'] .tool-pips i {
-  background: var(--on-accent);
-}
-
-.tools-popover [aria-selected='true'] .tool-pips i.is-used {
-  opacity: 0.35;
-}
-
-.tools-popover [aria-selected='true'] .tool-pips i.is-pending {
-  background: transparent;
-  box-shadow: 0 0 0 1.5px var(--on-accent) inset;
 }
 
 .placing-hint {
@@ -899,8 +871,9 @@ button.chip.pow-btn:hover {
   color: var(--ink-3);
 }
 
+/* Rendered on the page (see RootRoof.jsx), placed in screen coordinates */
 .grip-tip {
-  position: absolute;
+  position: fixed;
   z-index: 6;
   width: max-content;
   max-width: 200px;
@@ -1209,6 +1182,13 @@ button.chip.pow-btn:hover {
   }
 }
 
+/* Small screens: no room to spare, so the empty history is just its text */
+@container app (max-width: 759px) {
+  .history-empty-art {
+    display: none;
+  }
+}
+
 .history-foot {
   display: flex;
   flex: none;
@@ -1382,4 +1362,52 @@ button.chip.pow-btn:hover {
   position: absolute;
   border: 4px solid var(--goal);
   border-radius: 50%;
+}
+
+/* Buying one more use of a tool (under the tools list; its icon uses .help-symbol below) */
+:is(.tools-popover, .actions-modal) .tool-buy {
+  color: var(--accent-ink);
+}
+
+/* ---------- Paid help (see HelpRow.jsx): a dropdown styled like the tools one ---------- */
+.help-symbol {
+  font-size: 17px;
+}
+
+.help-note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+/* ---------- Small screens: one Actions button (see ActionsMenu.jsx) instead of the Tools and Help dropdowns ---------- */
+/* Both are rendered; the breakpoint is the layout's own (760px, as above: container queries can't use variables). */
+.side-controls {
+  display: contents;
+}
+
+.side-controls.is-wide {
+  display: none;
+}
+
+@container app (min-width: 760px) {
+  .side-controls.is-wide {
+    display: contents;
+  }
+
+  .side-controls.is-narrow {
+    display: none;
+  }
+}
+
+.actions-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--s3);
+}
+
+.actions-section .popover-title {
+  margin-left: var(--s3);
 }

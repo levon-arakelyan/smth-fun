@@ -31,7 +31,7 @@ export const ROOF_SIGN_POINTS = [
   [1, ROOF_HEIGHT.TOP, 0],
 ]
 
-/** While dragging, the tip floats this far above the bar, and stays this far from the row's sides. */
+/** While dragging, the tip floats this far above the bar, and its center stays this far from the screen's sides. */
 export const ROOF_TIP_ABOVE = 16
 export const ROOF_TIP_EDGE = 104
 

@@ -1,4 +1,4 @@
-/* Worlds page: coins badge, world cards, progress chain, level tiles, unlock covers. */
+/* Worlds page: world cards, progress chain, level tiles, unlock covers. */
 .worlds {
   padding-bottom: var(--s8);
 }
@@ -21,27 +21,11 @@
   margin: 0;
 }
 
-/* Total coins */
-.coins-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 14px 0 10px;
-  border-radius: var(--r-pill);
-  background: var(--goal-soft);
-  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--goal) 45%, transparent) inset;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.coins-badge svg {
-  color: var(--goal-deep);
-}
-
-[data-theme='dark'] .coins-badge svg {
-  color: var(--goal);
+/* Narrow screens: a smaller title, so it fits beside the coins badge */
+@container app (max-width: 499px) {
+  .page-head .page-title {
+    font-size: var(--fs-d2);
+  }
 }
 
 /* World cards */
@@ -198,8 +182,53 @@ a.tile:active {
   font: 800 var(--fs-d3) / 1 var(--font-display);
 }
 
-.tile-label,
-.tile-coins {
+/* Solved: a big mark (check, or trophy when perfect) with the level number */
+.tile-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--fs-d2);
+  line-height: 1;
+}
+
+/* The level number before the mark: smaller, so two digits and the mark still fit a narrow tile */
+.tile-mark-no {
+  font: 800 0.7em / 1 var(--font-display);
+}
+
+/* The trophy is wider than the check: it stays a bit smaller */
+.tile.is-perfect .tile-mark {
+  --trophy-size: 26px;
+  color: var(--goal-deep);
+  font-size: var(--trophy-size);
+  margin-bottom: var(--s1);
+}
+
+[data-theme='dark'] .tile.is-perfect .tile-mark {
+  color: var(--goal);
+}
+
+/* Perfect: the number sits inside the trophy's cup instead of before it */
+.tile.is-perfect .tile-mark {
+  --cup-no-size: 0.55em;
+  --cup-no-lift: -0.14em;
+  display: grid;
+  place-items: center;
+}
+
+.tile.is-perfect .tile-mark > * {
+  grid-area: 1 / 1;
+}
+
+.tile.is-perfect .tile-mark-no {
+  position: relative;
+  z-index: 1;
+  color: var(--on-goal);
+  font-size: var(--cup-no-size);
+  transform: translateY(var(--cup-no-lift));
+}
+
+.tile-label {
   font-size: 10px;
   font-weight: 700;
 }
@@ -238,9 +267,33 @@ a.tile:active {
   font-size: 15px;
 }
 
+/* A locked level that can be bought open (see LevelTile.jsx) */
+.tile.is-buyable {
+  gap: 4px;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
 
-/* All stars: a slow shine sweeps across */
-.tile.is-perfect::after {
+.tile.is-buyable:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--goal) 70%, transparent) inset;
+}
+
+.tile.is-buyable:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.tile.is-buyable .price-tag {
+  padding: 0;
+  background: none;
+  font-size: 10px;
+}
+
+
+/* Every unlocked level (a link; locked tiles aren't): a slow shine sweeps across */
+a.tile::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -290,6 +343,7 @@ a.tile:active {
 
 .lock-message {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s3);
   margin: 0;
@@ -300,6 +354,16 @@ a.tile:active {
   color: var(--ink-2);
   font-size: var(--fs-sm);
   font-weight: 600;
+}
+
+.lock-message-text {
+  flex: 1;
+}
+
+/* Buying the next world open (see WorldCard.jsx) */
+.world-buy {
+  flex: none;
+  gap: 6px;
 }
 
 .lock-message-icon {

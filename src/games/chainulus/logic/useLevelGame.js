@@ -1,17 +1,21 @@
 import { useState } from 'react'
 import { useProgress } from './ProgressContext.jsx'
-import { getLevelRoutes, getRecord, isPerfect } from './progress.js'
+import { extraUsesOf, getLevelRoutes, getRecord, isMinKnown, isPerfect } from './progress.js'
 import { choicesFor, evaluate, numberSegments, sanitizeSelection } from './equality.js'
 import * as Tools from './tools.js'
 import * as RouteLogic from './routes.js'
+import * as Shop from './shop.js'
+import { findNextMove } from './solver.js'
 import { TOOL } from '../constants/tools.js'
+import { AUTO_STEP_PLAN, SOLVER_GAVE_UP } from '../constants/solver.js'
+import { PURCHASE } from '../constants/shop.js'
 
 /**
  * Everything the level screen needs: the active route's state plus all player actions.
  * State lives in the progress context, so every change is saved immediately.
  */
 export function useLevelGame(level) {
-  const { progress, solveLevel, updateLevelRoutes } = useProgress()
+  const { progress, solveLevel, updateLevelRoutes, purchase } = useProgress()
   // Set only for the solve that just happened (to show what it earned once, not when revisiting a route).
   const [justSolved, setJustSolved] = useState(null)
 
@@ -38,9 +42,37 @@ export function useLevelGame(level) {
     update((lr) => RouteLogic.setSelection(lr, level, { ...selection, tools: change(selection.tools) }))
   }
 
-  const usesLeft = Object.fromEntries(
-    Tools.levelToolIds(level).map((id) => [id, Tools.usesLeft(level, steps, selection.tools, id)]),
-  )
+  const toolIds = Tools.levelToolIds(level)
+  /** Uses of each tool left on the route, not counting the ones placed now unless `placed` is given. */
+  const usesLeftWith = (routeSteps, placed) =>
+    Object.fromEntries(toolIds.map((id) => [id, Tools.usesLeft(level, routeSteps, placed, id, extraUsesOf(progress, level.id, id))]))
+  const usesLeft = usesLeftWith(steps, selection.tools)
+
+  /**
+   * What an auto step would do now: { type: AUTO_STEP_PLAN.*, move } (move: the selection to calculate).
+   * From the current value if the goal can still be reached from it (with the tool uses left), else from the
+   * start on a new route.
+   */
+  function planAutoStep() {
+    const solverUses = (left) => ({ root: left[TOOL.ROOT] ?? 0, power: left[TOOL.POWER] ?? 0 })
+    const here = findNextMove(level, currentValue, solverUses(usesLeftWith(steps, Tools.NO_TOOLS)))
+    if (here === SOLVER_GAVE_UP) return { type: AUTO_STEP_PLAN.NONE }
+    if (here !== null) return { type: AUTO_STEP_PLAN.NEXT, move: here.move }
+    const fresh = findNextMove(level, level.start, solverUses(usesLeftWith([], Tools.NO_TOOLS)))
+    if (fresh === SOLVER_GAVE_UP || fresh === null) return { type: AUTO_STEP_PLAN.NONE }
+    return { type: AUTO_STEP_PLAN.NEW_ROUTE, move: fresh.move }
+  }
+
+  /** Pays for the auto step and puts its move in the equation (on a new route if planned so); CONFIRM! follows. */
+  function buyAutoStep(plan) {
+    if (completed || plan.type === AUTO_STEP_PLAN.NONE || !Shop.canAfford(progress, PURCHASE.AUTO_STEP)) return false
+    purchase(Shop.buyAutoStep)
+    update((lr) => {
+      const routes = plan.type === AUTO_STEP_PLAN.NEW_ROUTE ? RouteLogic.addRoute(lr, level) : lr
+      return RouteLogic.setSelection(routes, level, plan.move)
+    })
+    return true
+  }
 
   /** Applies the current equation as a new step. Returns true if this step solved the level. */
   function calculate() {
@@ -75,6 +107,13 @@ export function useLevelGame(level) {
 
     select,
     usesLeft,
+    minKnown: isMinKnown(progress, level),
+    canAfford: (kind) => Shop.canAfford(progress, kind),
+    canRevealMin: Shop.canRevealMin(progress, level),
+    buyToolUse: (id) => purchase(Shop.buyToolUse, level, id),
+    buyRevealMin: () => purchase(Shop.buyRevealMin, level),
+    planAutoStep,
+    buyAutoStep,
     numberCount,
     placeRoot: (number) => usesLeft[TOOL.ROOT] > 0 && changeTools((t) => Tools.placeRoot(t, number)),
     resizeRoot: (from, to) => changeTools((t) => Tools.resizeRoot(t, from, to, numberCount)),

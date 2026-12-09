@@ -5,15 +5,18 @@ import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
 import { UNLOCK_COVER } from '../constants/motion.js'
 import { getWorld } from '../logic/worlds.js'
+import { PRICE, PURCHASE } from '../constants/shop.js'
 import { isSolved, isWorldUnlocked, requiredToUnlock } from '../logic/progress.js'
+import { canAfford, canBuyWorld } from '../logic/shop.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
+import PriceTag from './PriceTag.jsx'
 import ChainProgress from './ChainProgress.jsx'
 import LevelTile from './LevelTile.jsx'
 import UnlockCover from './UnlockCover.jsx'
 
 /**
  * A world: number, name, progress chain, and its level tiles. A locked world shows striped, with
- * what it takes to open it.
+ * what it takes to open it; the next locked world can also be bought open.
  *
  * Props:
  *   world             the world
@@ -21,8 +24,10 @@ import UnlockCover from './UnlockCover.jsx'
  *   unlockingLevelIds levels in it that just opened
  *   delay             when the unlocks start (ms)
  *   onUnlocked(key)   called when an unlock has played; key is the level id, or the world number for the card
+ *   onBuyLevel(level) the player wants to buy a locked level of this world open
+ *   onBuyWorld(world) the player wants to buy this world open
  */
-export default function WorldCard({ world, unlocking = false, unlockingLevelIds = [], delay, onUnlocked }) {
+export default function WorldCard({ world, unlocking = false, unlockingLevelIds = [], delay, onUnlocked, onBuyLevel, onBuyWorld }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const { progress } = useProgress()
   const headingId = useId()
@@ -71,6 +76,7 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
               unlocking={unlockingLevelIds.includes(level.id)}
               delay={delay}
               onUnlocked={() => onUnlocked(level.id)}
+              onBuy={onBuyLevel}
             />
           ))}
         </div>
@@ -79,7 +85,20 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
           <span className="lock-message-icon" aria-hidden="true">
             <FontAwesomeIcon icon={ICONS.LOCK} />
           </span>
-          {t('worlds.lockedHint', { count: requiredToUnlock(prevWorld), world: t(`worldTexts.${prevWorld.key}.name`) })}
+          <span className="lock-message-text">
+            {t('worlds.lockedHint', { count: requiredToUnlock(prevWorld), world: t(`worldTexts.${prevWorld.key}.name`) })}
+          </span>
+          {canBuyWorld(progress, world) && (
+            <button
+              type="button"
+              className="btn btn-sm world-buy"
+              onClick={() => onBuyWorld(world)}
+              disabled={!canAfford(progress, PURCHASE.UNLOCK_WORLD)}
+              aria-label={t('shop.withPrice', { action: t('shop.unlockWorld.button'), price: t('coins.amount', { count: PRICE[PURCHASE.UNLOCK_WORLD] }) })}
+            >
+              <FontAwesomeIcon icon={ICONS.UNLOCK} /> {t('shop.unlockWorld.button')} <PriceTag price={PRICE[PURCHASE.UNLOCK_WORLD]} />
+            </button>
+          )}
         </p>
       )}
 
