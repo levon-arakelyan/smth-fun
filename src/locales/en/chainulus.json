@@ -93,6 +93,7 @@
     },
     "left": "{{count}} left",
     "buttonLabel": "{{name}}, {{count}} left",
+    "nameWithExponents": "{{name}} ({{exponents}})",
     "placeOn": {
       "root": "Put a square root on {{value}}",
       "power": "Raise to a power: {{value}}"

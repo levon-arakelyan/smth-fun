@@ -107,6 +107,15 @@ export const WORLDS = [
         start: 7, goal: 300, equality: [op(ADD, SUB), num(2, 6), op(ADD), num(3)], minSteps: 7, difficulty: NIGHTMARE,
         tools: { root: { uses: 2 }, power: { uses: 2, exponents: [2, 3] } },
       },
+      // TEMP: a long equation for checking the sideways scroll. Remove when done.
+      {
+        start: 1, goal: 240, minSteps: 3, difficulty: HARD,
+        equality: [
+          op(ADD), num(4, 9), op(MUL), num(2), op(ADD), num(16), op(SUB), num(3, 5),
+          op(ADD), num(25), op(MUL), num(1), op(ADD), num(36), op(SUB), num(7, 8),
+        ],
+        tools: { root: { uses: 2 }, power: { uses: 2, exponents: [2, 3] } },
+      },
     ],
   },
 ]

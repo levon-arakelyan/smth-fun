@@ -101,6 +101,7 @@
     },
     "left": "ещё {{count}}",
     "buttonLabel": "{{name}}, осталось: {{count}}",
+    "nameWithExponents": "{{name}} ({{exponents}})",
     "placeOn": {
       "root": "Поставить корень на {{value}}",
       "power": "Возвести в степень: {{value}}"

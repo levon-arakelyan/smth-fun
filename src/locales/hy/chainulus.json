@@ -88,11 +88,12 @@
   "tools": {
     "title": "Գործիքներ",
     "names": {
-      "root": "Արմատ",
+      "root": "Քառակուսի արմատ",
       "power": "Աստիճան"
     },
     "left": "մնաց {{count}}",
     "buttonLabel": "{{name}}, մնաց՝ {{count}}",
+    "nameWithExponents": "{{name}} ({{exponents}})",
     "placeOn": {
       "root": "Արմատ դնել {{value}}-ի վրա",
       "power": "Բարձրացնել {{value}} աստիճան"

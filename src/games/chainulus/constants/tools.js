@@ -16,6 +16,9 @@ export const TOOL_SYMBOL = {
   [TOOL.POWER]: 'xⁿ',
 }
 
+/** Between the power tool's exponents after its name in the tools list: "Power (2, 3)". */
+export const EXPONENT_LIST_SEPARATOR = ', '
+
 /** Smallest allowed exponent: a negative one would give fractions. */
 export const MIN_POWER = 0
 

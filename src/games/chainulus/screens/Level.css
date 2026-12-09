@@ -34,10 +34,11 @@
 
 .level-main {
   flex: 1;
+  min-width: 0;
   min-height: 0;
 }
 
-@container app (min-width: 760px) {
+@container app (min-width: 1080px) {
   /* Same content width as the other pages; the history scrolls inside the screen's height */
   .level {
     max-width: 1280px;
@@ -47,7 +48,8 @@
 
   .level-body {
     display: grid;
-    grid-template-columns: minmax(300px, 360px) 1fr;
+    /* minmax(0, …): a long equation scrolls inside its card instead of widening the column */
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     grid-template-rows: 1fr;
     gap: 18px;
     padding: 0 var(--s6) var(--s6);
@@ -151,13 +153,8 @@
   text-transform: uppercase;
 }
 
+/* Big screens: the goal on top, big, then the rest under it */
 @container app (min-width: 760px) {
-  .target-card {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 22px var(--s5);
-  }
-
   .target-goal {
     order: -1;
     align-items: flex-start;
@@ -167,6 +164,32 @@
 
   .target-goal-value {
     font-size: 84px;
+  }
+}
+
+/* Full-width card (before the two-column layout): every item centered in the card */
+@container app (760px <= width < 1080px) {
+  .target-card {
+    display: grid;
+    justify-items: center;
+  }
+
+  .target-goal,
+  .target-info {
+    align-items: center;
+    text-align: center;
+  }
+
+  .difficulty-chip {
+    align-self: center;
+  }
+}
+
+@container app (min-width: 1080px) {
+  .target-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px var(--s5);
   }
 }
 
@@ -249,7 +272,8 @@
 }
 
 /* The routes list (a popover) */
-.routes-popover {
+.routes-popover,
+.tools-popover {
   min-width: 240px;
   max-width: min(320px, calc(100vw - 2 * var(--s3)));
 }
@@ -291,55 +315,56 @@
   }
 }
 
-/* ---------- Toolbox ---------- */
+/* ---------- Toolbox (a dropdown like the routes one) ---------- */
 .tools-wrap {
   display: flex;
   flex-direction: column;
   gap: var(--s2);
 }
 
-.toolbox {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s1) var(--s2);
-}
-
-/* Its own line above the buttons (a translated name can be longer than a button is tall) */
-.toolbox-label {
-  flex: 1 0 100%;
-  margin: 0 2px;
-  color: var(--ink-3);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.tool-btn {
-  flex: 1;
+.tools-btn {
   justify-content: flex-start;
   gap: 10px;
   min-width: 0;
-  min-height: 52px;
-  padding: 0 10px 0 6px;
+  padding: 0 var(--s3);
+}
+
+.tools-icon {
+  color: var(--accent-ink);
+}
+
+/* While a tool is being placed, the button shows it, in the accent color */
+.tools-btn.is-placing {
+  background: var(--accent);
+  box-shadow: 0 4px 0 var(--accent-deep);
+  color: var(--on-accent);
+}
+
+.tools-btn.is-placing .tool-symbol,
+.tools-btn.is-placing .route-meta,
+.tools-btn.is-placing .route-chevron {
+  color: inherit;
+}
+
+.tools-btn .tool-symbol {
+  width: auto;
+  height: auto;
+  font-size: 17px;
 }
 
 .tool-symbol {
   display: grid;
   place-items: center;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   color: var(--accent-ink);
-  font: 700 20px var(--font-math);
+  font: 700 19px var(--font-math);
 }
 
 .tool-name {
-  display: none;
+  flex: 1;
   overflow: hidden;
-  font-size: var(--fs-sm);
-  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -348,11 +373,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-left: auto;
-  color: var(--ink-2);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: var(--fs-xs);
   white-space: nowrap;
+  opacity: 0.75;
 }
 
 .tool-pips {
@@ -377,26 +400,38 @@
   box-shadow: 0 0 0 1.5px var(--accent) inset;
 }
 
-.tool-btn[aria-pressed='true'] {
-  background: var(--accent);
-  box-shadow: 0 4px 0 var(--accent-deep);
-  color: var(--on-accent);
+/* The tools list (a popover) */
+.tools-popover .popover-option {
+  justify-content: flex-start;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: left;
 }
 
-.tool-btn[aria-pressed='true'] .tool-symbol {
+.tools-popover .popover-option:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tools-popover .popover-option:disabled:hover {
+  background: transparent;
+}
+
+.tools-popover [aria-selected='true'] .tool-symbol {
   color: inherit;
 }
 
-.tool-btn[aria-pressed='true'] .tool-left {
-  color: inherit;
-}
-
-.tool-btn[aria-pressed='true'] .tool-pips i {
+.tools-popover [aria-selected='true'] .tool-pips i {
   background: var(--on-accent);
 }
 
-.tool-btn[aria-pressed='true'] .tool-pips i.is-used {
+.tools-popover [aria-selected='true'] .tool-pips i.is-used {
   opacity: 0.35;
+}
+
+.tools-popover [aria-selected='true'] .tool-pips i.is-pending {
+  background: transparent;
+  box-shadow: 0 0 0 1.5px var(--on-accent) inset;
 }
 
 .placing-hint {
@@ -439,29 +474,6 @@
   }
 }
 
-@container app (min-width: 400px) {
-  .tool-name {
-    display: inline;
-  }
-}
-
-@container app (min-width: 760px) {
-  .toolbox {
-    flex-direction: column;
-    align-items: stretch;
-    padding: var(--s3);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--r-xl);
-    box-shadow: var(--sh-1);
-  }
-
-  .toolbox-label {
-    flex: none;
-    margin-bottom: 2px;
-  }
-}
-
 /* ---------- Equation card ---------- */
 .eq-card {
   position: relative;
@@ -476,6 +488,16 @@
   box-shadow: var(--sh-2);
 }
 
+/* Scrolls the row sideways when the equation is wider than the card */
+.eq-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+/* As wide as its content (at least the card), so the roofs, measured over the whole row, scroll with it.
+   Centered while it fits; when it doesn't, it starts at the left edge, so nothing is cut off. */
 .eq-row {
   --eq-font: clamp(15px, 5.3cqi, 30px);
   position: relative;
@@ -484,7 +506,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.16em;
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   padding: 34px var(--s1) 6px;
   font-size: var(--eq-font);
   font-weight: 600;
@@ -1004,7 +1027,7 @@ button.chip.pow-btn:hover {
   font-size: 0.7em;
 }
 
-@container app (min-width: 760px) {
+@container app (min-width: 1080px) {
   .eq-card {
     padding: 10px var(--s5) 22px;
   }
@@ -1062,7 +1085,8 @@ button.chip.pow-btn:hover {
 .history-list {
   display: grid;
   flex: 1;
-  grid-template-columns: 1fr;
+  /* minmax(0, …): a long step scrolls inside itself instead of widening the list */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 6px;
   min-height: 0;
@@ -1107,11 +1131,7 @@ button.chip.pow-btn:hover {
   overflow-y: hidden;
   color: var(--ink);
   font-size: 17px;
-  scrollbar-width: none;
-}
-
-.step-math::-webkit-scrollbar {
-  display: none;
+  scrollbar-width: thin;
 }
 
 .step-math .katex {
@@ -1200,7 +1220,7 @@ button.chip.pow-btn:hover {
 
 @container app (min-width: 760px) {
   .history-list {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .step-link {
@@ -1210,7 +1230,7 @@ button.chip.pow-btn:hover {
 
 @container app (min-width: 1080px) {
   .history-list {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

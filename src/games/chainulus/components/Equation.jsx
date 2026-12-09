@@ -167,128 +167,130 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
 
   return (
     <section className="eq-card" aria-label={t('equation.label')}>
-      {/* A new row for each step: CONFIRM! folds the old one away */}
-      <div key={steps.length} ref={rowRef} className="eq-row" role="group" aria-label={t('equation.label')}>
-        <span ref={curRef} className={`eq-cur ${placing ? 'is-dim' : ''}`} aria-label={t('equation.current', { value: currentValue })}>
-          <span>{currentValue}</span>
-        </span>
+      {/* Scrolls sideways when the equation is wider than the card. A new row for each step: CONFIRM! folds the old one away */}
+      <div className="eq-scroll">
+        <div key={steps.length} ref={rowRef} className="eq-row" role="group" aria-label={t('equation.label')}>
+          <span ref={curRef} className={`eq-cur ${placing ? 'is-dim' : ''}`} aria-label={t('equation.current', { value: currentValue })}>
+            <span>{currentValue}</span>
+          </span>
 
-        {numbers.map((segmentIndex, n) => {
-          const opSegment = level.equality[segmentIndex - 1]
-          const opIndex = selection.options[segmentIndex - 1]
-          const op = opSegment.options[opIndex]
-          const numberSegment = level.equality[segmentIndex]
-          const value = numberSegment.options[selection.options[segmentIndex]]
-          const power = powerOf(tools, n)
-          const startsRoot = tools.roots.some((root) => root.from === n)
-          const isTarget = placing && CAN_PLACE[placing](tools, n)
-          const multi = numberSegment.options.length > 1
+          {numbers.map((segmentIndex, n) => {
+            const opSegment = level.equality[segmentIndex - 1]
+            const opIndex = selection.options[segmentIndex - 1]
+            const op = opSegment.options[opIndex]
+            const numberSegment = level.equality[segmentIndex]
+            const value = numberSegment.options[selection.options[segmentIndex]]
+            const power = powerOf(tools, n)
+            const startsRoot = tools.roots.some((root) => root.from === n)
+            const isTarget = placing && CAN_PLACE[placing](tools, n)
+            const multi = numberSegment.options.length > 1
 
-          let chip
-          if (placing) {
-            chip = isTarget ? (
-              <button type="button" className={`chip ${multi ? 'is-pick' : ''}`} onClick={() => place(n)} aria-label={t(`tools.placeOn.${placing}`, { value })}>
-                <span>{value}</span>
-              </button>
-            ) : (
-              <span className={`chip ${multi ? 'is-pick' : ''}`}>
-                <span>{value}</span>
-              </span>
-            )
-          } else if (multi) {
-            chip = (
-              <ChipPicker
-                options={numberSegment.options}
-                selectedIndex={selection.options[segmentIndex]}
-                onSelect={(index) => game.select(segmentIndex, index)}
-                label={t('equation.changeNumber', { value })}
-                listLabel={t('equation.numberList')}
-              />
-            )
-          } else {
-            chip = (
-              <span className="chip">
-                <span>{value}</span>
-              </span>
-            )
-          }
-
-          const numberClass = [
-            'num',
-            startsRoot && 'is-root-start',
-            power && 'has-pow',
-            placing && (isTarget ? 'is-target' : 'is-not-target'),
-            dropTarget === n && 'is-drop',
-          ]
-            .filter(Boolean)
-            .join(' ')
-
-          return (
-            <Fragment key={n}>
-              {opSegment.options.length === 1 ? (
-                <span className="eq-op" aria-label={operatorName(op)}>
-                  {op}
-                </span>
-              ) : interactive ? (
-                <ChipPicker
-                  className="op-chip"
-                  options={opSegment.options}
-                  selectedIndex={opIndex}
-                  onSelect={(index) => game.select(segmentIndex - 1, index)}
-                  label={t('equation.changeOperator', { name: operatorName(op) })}
-                  listLabel={t('equation.operatorList')}
-                  optionLabel={operatorName}
-                />
+            let chip
+            if (placing) {
+              chip = isTarget ? (
+                <button type="button" className={`chip ${multi ? 'is-pick' : ''}`} onClick={() => place(n)} aria-label={t(`tools.placeOn.${placing}`, { value })}>
+                  <span>{value}</span>
+                </button>
               ) : (
-                <span className="chip is-pick op-chip is-dim" aria-label={operatorName(op)}>
-                  <span>{op}</span>
+                <span className={`chip ${multi ? 'is-pick' : ''}`}>
+                  <span>{value}</span>
                 </span>
-              )}
-              <span ref={(el) => (numberRefs.current[n] = el)} className={numberClass}>
-                {chip}
-                {power && (
-                  <PowerBadge
-                    exponents={exponents}
-                    exponentIndex={power.exponentIndex}
-                    onChange={(index) => game.setPowerExponent(n, index)}
-                    onRemove={() => game.removePower(n)}
-                    interactive={interactive}
-                    animateIn={justPlaced?.tool === TOOL.POWER && justPlaced.n === n}
+              )
+            } else if (multi) {
+              chip = (
+                <ChipPicker
+                  options={numberSegment.options}
+                  selectedIndex={selection.options[segmentIndex]}
+                  onSelect={(index) => game.select(segmentIndex, index)}
+                  label={t('equation.changeNumber', { value })}
+                  listLabel={t('equation.numberList')}
+                />
+              )
+            } else {
+              chip = (
+                <span className="chip">
+                  <span>{value}</span>
+                </span>
+              )
+            }
+
+            const numberClass = [
+              'num',
+              startsRoot && 'is-root-start',
+              power && 'has-pow',
+              placing && (isTarget ? 'is-target' : 'is-not-target'),
+              dropTarget === n && 'is-drop',
+            ]
+              .filter(Boolean)
+              .join(' ')
+
+            return (
+              <Fragment key={n}>
+                {opSegment.options.length === 1 ? (
+                  <span className="eq-op" aria-label={operatorName(op)}>
+                    {op}
+                  </span>
+                ) : interactive ? (
+                  <ChipPicker
+                    className="op-chip"
+                    options={opSegment.options}
+                    selectedIndex={opIndex}
+                    onSelect={(index) => game.select(segmentIndex - 1, index)}
+                    label={t('equation.changeOperator', { name: operatorName(op) })}
+                    listLabel={t('equation.operatorList')}
+                    optionLabel={operatorName}
                   />
+                ) : (
+                  <span className="chip is-pick op-chip is-dim" aria-label={operatorName(op)}>
+                    <span>{op}</span>
+                  </span>
                 )}
-              </span>
-            </Fragment>
-          )
-        })}
+                <span ref={(el) => (numberRefs.current[n] = el)} className={numberClass}>
+                  {chip}
+                  {power && (
+                    <PowerBadge
+                      exponents={exponents}
+                      exponentIndex={power.exponentIndex}
+                      onChange={(index) => game.setPowerExponent(n, index)}
+                      onRemove={() => game.removePower(n)}
+                      interactive={interactive}
+                      animateIn={justPlaced?.tool === TOOL.POWER && justPlaced.n === n}
+                    />
+                  )}
+                </span>
+              </Fragment>
+            )
+          })}
 
-        <span className="eq-eq">=</span>
-        <span
-          ref={resRef}
-          className={`eq-res ${hasError ? 'is-error' : ''} ${win ? 'is-win' : ''}`}
-          aria-label={hasError ? t('equation.resultUnknown') : t('equation.result', { value: preview.value })}
-        >
-          <span>{resultText}</span>
-        </span>
+          <span className="eq-eq">=</span>
+          <span
+            ref={resRef}
+            className={`eq-res ${hasError ? 'is-error' : ''} ${win ? 'is-win' : ''}`}
+            aria-label={hasError ? t('equation.resultUnknown') : t('equation.result', { value: preview.value })}
+          >
+            <span>{resultText}</span>
+          </span>
 
-        {layout && tools.roots.length > 0 && (
-          <div className="roof-layer">
-            {tools.roots.map((root) => (
-              <RootRoof
-                key={root.from}
-                rowRef={rowRef}
-                layout={layout}
-                from={root.from}
-                to={root.to}
-                limit={rootEndLimit(tools, root.from, numbers.length)}
-                onResize={(to) => game.resizeRoot(root.from, to)}
-                onRemove={() => game.removeRoot(root.from)}
-                onDropTarget={setDropTarget}
-                interactive={interactive}
-                animateIn={justPlaced?.tool === TOOL.ROOT && justPlaced.n === root.from}
-              />
-            ))}
-          </div>
-        )}
+          {layout && tools.roots.length > 0 && (
+            <div className="roof-layer">
+              {tools.roots.map((root) => (
+                <RootRoof
+                  key={root.from}
+                  rowRef={rowRef}
+                  layout={layout}
+                  from={root.from}
+                  to={root.to}
+                  limit={rootEndLimit(tools, root.from, numbers.length)}
+                  onResize={(to) => game.resizeRoot(root.from, to)}
+                  onRemove={() => game.removeRoot(root.from)}
+                  onDropTarget={setDropTarget}
+                  interactive={interactive}
+                  animateIn={justPlaced?.tool === TOOL.ROOT && justPlaced.n === root.from}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div ref={messageRef} className="eq-message" aria-live="polite">

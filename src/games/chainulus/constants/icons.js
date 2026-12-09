@@ -23,6 +23,7 @@ import {
   faRoute,
   faSkull,
   faStar,
+  faToolbox,
   faTrashCan,
   faTriangleExclamation,
   faTrophy,
@@ -51,6 +52,8 @@ export const ICONS = {
   DELETE: faTrashCan,
   SAVE: faCheck,
   CANCEL: faXmark,
+  TOOLS: faToolbox,
+  TOOLS_MENU: faChevronDown,
   PLACE_HINT: faHandPointer,
   REMOVE_TOOL: faXmark,
   /** On the grip at the end of a square root's bar: drag it left / right to cover fewer / more numbers. */
