@@ -6,6 +6,7 @@ import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { DIFFICULTY_ICONS, ICONS } from '../constants/icons.js'
 import { GUIDE_TARGET } from '../constants/guides.js'
 import { popBadge } from '../motion/levelMotion.js'
+import { formatNumber } from '../logic/equality.js'
 
 /**
  * The level's card, tinted by its difficulty: where it is, the difficulty and its coins, the target number,
@@ -56,7 +57,7 @@ export default function TargetCard({ level, record, solveCount, minKnown }) {
         <span className="target-goal-label">
           <FontAwesomeIcon icon={ICONS.TARGET} /> {t('level.goal')}
         </span>
-        <span className="target-goal-value">{level.goal}</span>
+        <span className="target-goal-value">{formatNumber(level.goal)}</span>
       </div>
     </section>
   )

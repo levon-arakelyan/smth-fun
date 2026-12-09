@@ -63,7 +63,7 @@ export function useLevelGame(level) {
     return { type: AUTO_STEP_PLAN.NEW_ROUTE, move: fresh.move }
   }
 
-  /** Pays for the auto step and puts its move in the equation (on a new route if planned so); CONFIRM! follows. */
+  /** Pays for the auto step and puts its move in the equation (on a new route if planned so); CONFIRM follows. */
   function buyAutoStep(plan) {
     if (completed || plan.type === AUTO_STEP_PLAN.NONE || !Shop.canAfford(progress, PURCHASE.AUTO_STEP)) return false
     purchase(Shop.buyAutoStep)

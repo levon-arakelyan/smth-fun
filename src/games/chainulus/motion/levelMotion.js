@@ -14,7 +14,7 @@ function placeGhost(ghost, rect) {
 }
 
 /**
- * CONFIRM!, part 1: `parts` (the operators, numbers, "=" and roofs) slide toward `result` while they shrink and
+ * CONFIRM, part 1: `parts` (the operators, numbers, "=" and roofs) slide toward `result` while they shrink and
  * fade, and the result pulses. The parts stay hidden: the caller re-renders the row afterwards.
  */
 export function collapseInto(parts, result) {
@@ -35,7 +35,7 @@ export function collapseInto(parts, result) {
 }
 
 /**
- * CONFIRM!, part 2 (after the step was added): the value travels on an arc from where the result was (`from`,
+ * CONFIRM, part 2 (after the step was added): the value travels on an arc from where the result was (`from`,
  * a rect, in the row's `fontSize`) into `currentBox`, while a copy of `stepEl` flies from the equation
  * (`rowRect`) to its place in History. Then the value snaps in and the step settles.
  */

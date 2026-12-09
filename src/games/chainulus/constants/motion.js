@@ -79,7 +79,7 @@ export const POWER_POP = {
 // ---------- Level screen ----------
 
 /**
- * CONFIRM!: the equation folds into its result (which pulses), then the result travels on an arc into the
+ * CONFIRM: the equation folds into its result (which pulses), then the result travels on an arc into the
  * current value box while the new step flies from the equation into History. The value snaps in with a pulse
  * ring, the step settles with a small pop.
  */

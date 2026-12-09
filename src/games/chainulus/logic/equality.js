@@ -1,4 +1,12 @@
-import { DEFAULT_OPTION_INDEX, EVAL_ERROR, SEGMENT, VALUE_RANGE } from '../constants/equality.js'
+import {
+  DEFAULT_OPTION_INDEX,
+  EVAL_ERROR,
+  NEGATIVE_BRACKETS,
+  NEGATIVE_BRACKETS_TEX,
+  SEGMENT,
+  VALUE_RANGE,
+} from '../constants/equality.js'
+import { OP } from '../constants/operations.js'
 import { OPERATIONS, isKnownOp } from './operations.js'
 import { NO_TOOLS, sanitizeTools, validateTools } from './tools.js'
 
@@ -90,7 +98,8 @@ function termValue({ base, power }) {
 }
 
 function squareRoot(value) {
-  const root = Math.round(Math.sqrt(Math.max(value, 0)))
+  if (value < 0) return { error: EVAL_ERROR.NEGATIVE_ROOT }
+  const root = Math.round(Math.sqrt(value))
   return root * root === value ? { value: root } : { error: EVAL_ERROR.NOT_SQUARE }
 }
 
@@ -145,7 +154,22 @@ export function evaluate(start, level, choices, tools = NO_TOOLS) {
   if ('error' in result) return result
   if (result.value < VALUE_RANGE.min) return { error: EVAL_ERROR.TOO_SMALL }
   if (result.value > VALUE_RANGE.max) return { error: EVAL_ERROR.TOO_LARGE }
-  return result
+  // 0 × −3 gives −0 in JavaScript; keep it a plain 0.
+  return { value: result.value + 0 }
+}
+
+const bracketNegative = (value, { open, close }) => (value < 0 ? `${open}${value}${close}` : `${value}`)
+
+/** A number as shown in the equation: negative ones with the minus operator's sign ("−3"). */
+export const formatNumber = (value) => (value < 0 ? `${OP.SUB}${-value}` : `${value}`)
+
+/**
+ * A number that follows an operator, as shown in the equation. With `bracketed`, a negative one is put in
+ * brackets ("(−3)"); a picker chip leaves them out, since its options don't all need them.
+ */
+export const formatOperand = (value, bracketed) => {
+  const shown = formatNumber(value)
+  return bracketed && value < 0 ? `${NEGATIVE_BRACKETS.open}${shown}${NEGATIVE_BRACKETS.close}` : shown
 }
 
 /** The left side of a saved step of `level`, as LaTeX for KaTeX: "6 \times 4^{2}", "2 + \sqrt{7 + 9}". */
@@ -156,8 +180,10 @@ export function stepExpressionTex(step, level) {
   const closes = new Set(tools.roots.map((root) => root.to))
 
   const parts = bases.map(({ base, power }, i) => {
-    const term = power === null ? `${base}` : `${base}^{${power}}`
-    if (i === 0) return term
+    // The current value (i = 0) never follows an operator nor carries a power, so it needs no brackets.
+    if (i === 0) return `${base}`
+    const shown = bracketNegative(base, NEGATIVE_BRACKETS_TEX)
+    const term = power === null ? shown : `${shown}^{${power}}`
     const n = i - 1
     const op = OPERATIONS[ops[n]]?.tex ?? ops[n]
     return `${op} ${opens.has(n) ? '\\sqrt{' : ''}${term}${closes.has(n) ? '}' : ''}`

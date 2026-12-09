@@ -10,7 +10,13 @@ export const SEGMENT = {
 export const DEFAULT_OPTION_INDEX = 0
 
 /** Every result must be a whole number inside this range. */
-export const VALUE_RANGE = { min: 0, max: 999 }
+export const VALUE_RANGE = { min: -999, max: 999 }
+
+/** Brackets around a negative number that follows an operator: "6 − (−3)", "(−3)²". */
+export const NEGATIVE_BRACKETS = { open: '(', close: ')' }
+
+/** The same brackets in LaTeX (for KaTeX), sized to what they hold. */
+export const NEGATIVE_BRACKETS_TEX = { open: '\\left(', close: '\\right)' }
 
 /** Why an equation can't be calculated. Texts: "equation.errors.<id>" in src/locales/<language>/chainulus.json. */
 export const EVAL_ERROR = {
@@ -19,6 +25,7 @@ export const EVAL_ERROR = {
   TOO_SMALL: 'tooSmall',
   TOO_LARGE: 'tooLarge',
   NOT_SQUARE: 'notSquare',
+  NEGATIVE_ROOT: 'negativeRoot',
 }
 
 /** Operator precedence: higher is calculated first (× ÷ before + −). */

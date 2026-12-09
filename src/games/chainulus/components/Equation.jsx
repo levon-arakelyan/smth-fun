@@ -10,7 +10,7 @@ import { OP_ID } from '../constants/operations.js'
 import { VALUE_RANGE } from '../constants/equality.js'
 import { VALUE_ROLL } from '../constants/motion.js'
 import { collapseInto, flipIn, rollValue, shakeError } from '../motion/levelMotion.js'
-import { numberSegments } from '../logic/equality.js'
+import { formatNumber, formatOperand, numberSegments } from '../logic/equality.js'
 import { canPlacePower, canPlaceRoot, powerOf, rootEndLimit } from '../logic/tools.js'
 import ChipPicker from './ChipPicker.jsx'
 import PowerBadge from './PowerBadge.jsx'
@@ -49,17 +49,17 @@ function measureRow(row, numberEls) {
 
 const sameLayout = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
-/** What folds into the result on CONFIRM!: everything between the current value and the result. */
+/** What folds into the result on CONFIRM: everything between the current value and the result. */
 const FOLDING_PARTS = '.eq-op, .op-chip, .num, .eq-eq, .roof-layer'
 
 /**
- * The equation card: `current  op  number ...  =  result`, the reason when it can't be calculated, and CONFIRM!.
+ * The equation card: `current  op  number ...  =  result`, the reason when it can't be calculated, and CONFIRM.
  * Operators and numbers with several options are chips that open a picker. While a tool is being placed
  * (`placing`), the numbers it can go on become tap targets and the rest dims. Placed powers sit at their number's
  * top-right; placed roots draw a roof over their numbers. A completed route shows only that the target was reached.
  *
  * Motion: a changed result flips in, a new error shakes the row, and the current value rolls when it changes
- * (Undo, Clear, another route). CONFIRM!'s sequence is run by the Level screen through `ref`:
+ * (Undo, Clear, another route). CONFIRM's sequence is run by the Level screen through `ref`:
  *   collapse()    folds the row into its result; resolves with { from, fontSize, rowRect } for the travel
  *   currentBox()  the current value box, where the result lands
  *
@@ -68,7 +68,7 @@ const FOLDING_PARTS = '.eq-op, .op-chip, .num, .eq-eq, .roof-layer'
  *   game       the level game (useLevelGame)
  *   placing    id of the tool being placed, or null
  *   onPlaced   called once the tool was put on a number
- *   onConfirm  CONFIRM! was pressed
+ *   onConfirm  CONFIRM was pressed
  *   ref        see "Motion" above
  */
 export default function Equation({ level, game, placing, onPlaced, onConfirm, ref }) {
@@ -96,7 +96,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   const curRef = useRef(null)
   const resRef = useRef(null)
   const messageRef = useRef(null)
-  const resultText = hasError ? t('equation.unknown') : String(preview.value)
+  const resultText = hasError ? t('equation.unknown') : formatNumber(preview.value)
 
   useImperativeHandle(ref, () => ({
     async collapse() {
@@ -115,10 +115,10 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
     const before = shownRef.current
     shownRef.current = { routeId, steps: steps.length, value: currentValue, result: resultText, error: hasError }
     const sameRoute = before.routeId === routeId
-    // A step added on this route is CONFIRM!: its new value arrives with the travel instead of a roll.
+    // A step added on this route is CONFIRM: its new value arrives with the travel instead of a roll.
     const stepAdded = sameRoute && steps.length > before.steps
     if (currentValue !== before.value && !stepAdded) {
-      rollValue(curRef.current, before.value, sameRoute && steps.length < before.steps ? VALUE_ROLL.BACK : VALUE_ROLL.FORWARD)
+      rollValue(curRef.current, formatNumber(before.value), sameRoute && steps.length < before.steps ? VALUE_ROLL.BACK : VALUE_ROLL.FORWARD)
     }
     // Same route and step: the player changed the equation.
     if (!sameRoute || steps.length !== before.steps || completed) return
@@ -173,7 +173,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
 
   return (
     <section className="eq-card" aria-label={t('equation.label')}>
-      {/* Scrolls sideways when the equation is wider than the card. A new row for each step: CONFIRM! folds the old one away */}
+      {/* Scrolls sideways when the equation is wider than the card. A new row for each step: CONFIRM folds the old one away */}
       <div ref={scrollRef} className="eq-scroll">
         <div key={steps.length} ref={rowRef} className="eq-row" role="group" aria-label={t('equation.label')}>
           <span
@@ -182,7 +182,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
             aria-label={t('equation.current', { value: currentValue })}
             {...guideTarget(GUIDE_TARGET.CURRENT)}
           >
-            <span>{currentValue}</span>
+            <span>{formatNumber(currentValue)}</span>
           </span>
 
           {numbers.map((segmentIndex, n) => {
@@ -205,11 +205,11 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
                   onClick={() => place(n)}
                   aria-label={t(`tools.placeOn.${placing}`, { value })}
                 >
-                  <span>{value}</span>
+                  <span>{formatOperand(value, !multi)}</span>
                 </button>
               ) : (
                 <span className={`chip ${multi ? 'is-pick' : ''}`}>
-                  <span>{value}</span>
+                  <span>{formatOperand(value, !multi)}</span>
                 </span>
               )
             } else if (multi) {
@@ -217,6 +217,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
                 <ChipPicker
                   options={numberSegment.options}
                   selectedIndex={selection.options[segmentIndex]}
+                  renderOption={formatNumber}
                   onSelect={(index) => game.select(segmentIndex, index)}
                   label={t('equation.changeNumber', { value })}
                   listLabel={t('equation.numberList')}
@@ -227,7 +228,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
             } else {
               chip = (
                 <span className="chip">
-                  <span>{value}</span>
+                  <span>{formatOperand(value, !multi)}</span>
                 </span>
               )
             }

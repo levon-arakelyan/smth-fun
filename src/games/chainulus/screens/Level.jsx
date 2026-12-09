@@ -66,12 +66,12 @@ function toolTargets(tools, numberCount) {
  * groups (tools, help), each opening a modal with its options. From 760px: a side column (target, route, tools, help) next to the main one (equation, history).
  * Both the Actions button and the Tools / Help dropdowns are rendered; CSS shows the one that fits the width. History fills the rest of the screen's height.
  *
- * CONFIRM! plays in order: the equation folds into its result, the step is added, the result travels into the
+ * CONFIRM plays in order: the equation folds into its result, the step is added, the result travels into the
  * current value while the step flies into History, and, if the goal was reached, the "Completed" badge pops and
  * the level-complete pop-up celebrates.
  *
  * Paid help (tool uses, the minimum, auto step) asks first in a PurchaseModal. A bought auto step puts its move
- * in the equation (on a new route if the goal can't be reached from the current value) and plays CONFIRM!.
+ * in the equation (on a new route if the goal can't be reached from the current value) and plays CONFIRM.
  */
 function LevelView({ level }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
@@ -86,7 +86,7 @@ function LevelView({ level }) {
   const closeClear = useCallback(() => setClearOpen(false), [])
   const equationRef = useRef(null)
   const historyRef = useRef(null)
-  // CONFIRM! or Undo is animating: further presses are ignored until it's done.
+  // CONFIRM or Undo is animating: further presses are ignored until it's done.
   const busyRef = useRef(false)
   // Solves on this screen, so the target card's "Completed" badge pops for each.
   const [solveCount, setSolveCount] = useState(0)
@@ -99,7 +99,7 @@ function LevelView({ level }) {
   const closePurchase = useCallback(() => setPurchase(null), [])
   // The last auto step found no way to the goal.
   const [hintUnavailable, setHintUnavailable] = useState(false)
-  // A bought auto step's move is in the equation: CONFIRM! it once the screen shows it.
+  // A bought auto step's move is in the equation: CONFIRM it once the screen shows it.
   const [autoConfirm, setAutoConfirm] = useState(false)
 
   // Escape cancels placing a tool.
@@ -195,7 +195,7 @@ function LevelView({ level }) {
     },
   ]
 
-  // Runs after the render that shows the bought move, so CONFIRM! calculates it.
+  // Runs after the render that shows the bought move, so CONFIRM calculates it.
   useEffect(() => {
     if (!autoConfirm) return
     setAutoConfirm(false)

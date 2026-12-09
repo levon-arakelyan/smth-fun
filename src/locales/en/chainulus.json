@@ -62,7 +62,7 @@
     "result": "Result {{value}}",
     "resultUnknown": "Result unknown",
     "unknown": "?",
-    "confirm": "CONFIRM!",
+    "confirm": "CONFIRM",
     "operatorList": "Operator",
     "numberList": "Number",
     "exponentList": "Exponent",
@@ -77,7 +77,8 @@
       "divZero": "You can’t divide by zero.",
       "tooSmall": "The result can’t be below {{min}}.",
       "tooLarge": "The result can’t be above {{max}}.",
-      "notSquare": "The number under the square root must be a perfect square."
+      "notSquare": "The number under the square root must be a perfect square.",
+      "negativeRoot": "The number under the square root can’t be negative."
     }
   },
   "operators": {

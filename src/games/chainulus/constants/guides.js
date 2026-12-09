@@ -51,5 +51,5 @@ export const GUIDE_LEVEL = {
   HELP: { worldNo: 1, levelNo: 3 },
 }
 
-/** CONFIRM! folds the equation, then the step flies into History: point at History once it has landed. */
+/** CONFIRM folds the equation, then the step flies into History: point at History once it has landed. */
 export const AFTER_CONFIRM_DELAY = CONFIRM_MOTION.COLLAPSE_DURATION + CONFIRM_MOTION.STEP_DURATION + CONFIRM_MOTION.SNAP_DURATION

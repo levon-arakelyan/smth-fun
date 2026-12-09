@@ -42,7 +42,7 @@ function guidePicker(level, game) {
     : { target: GUIDE_TARGET.OPERATOR, option: GUIDE_TARGET.operatorOption(value), text: 'guide.basic.tapOperator', value }
 }
 
-/** The basics, from the current value: the goal, changing a number (or operator), CONFIRM!, History. */
+/** The basics, from the current value: the goal, changing a number (or operator), CONFIRM, History. */
 export function basicGuide(level, game, confirmLabel) {
   const picker = guidePicker(level, game)
   return {

@@ -7,7 +7,7 @@ import { NO_TOOLS, applyTools } from './tools.js'
  * Finds a shortest way to a level's goal, so the game can play its next step for the player (and so
  * scripts/chainulus/check-levels.mjs can check every level's `minSteps`).
  *
- * A state is the current value plus the tool uses left: { value, root, power }. A move is one CONFIRM!: an
+ * A state is the current value plus the tool uses left: { value, root, power }. A move is one CONFIRM: an
  * option for every segment plus the tools placed on the numbers. The search goes breadth first, so the first
  * time it reaches the goal it has done so in the fewest steps.
  *

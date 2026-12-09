@@ -38,7 +38,7 @@ const { ADD, SUB, MUL, DIV } = OP
  *     equality: [op(ADD), num(3, 4), op(MUL, ADD), num(7, 8)],
  *     tools: { root: { uses: 1 }, power: { uses: 2, exponents: [2, 3] } } }
  *
- * Every result must be a whole number from 0 to 999 (see VALUE_RANGE in constants/equality.js),
+ * Every result must be a whole number from -999 to 999 (see VALUE_RANGE in constants/equality.js),
  * and the number under a square root must be a perfect square.
  * World and level numbers come from their position in these arrays.
  */
@@ -84,7 +84,7 @@ export const WORLDS = [
     key: 'powerRoot',
     levels: [
       {
-        start: 1, goal: 34, equality: [op(ADD), num(3, 5)], minSteps: 3, difficulty: EASY,
+        start: 1, goal: 34, equality: [op(ADD), num(-3, 5)], minSteps: 3, difficulty: EASY,
         tools: { power: { uses: 1, exponents: [2] } },
       },
       {

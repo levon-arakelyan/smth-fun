@@ -28,7 +28,7 @@ function EmptyChain() {
  * by width; the newest one highlighted, gold if it reached the target), and Clear / Undo at the bottom.
  *
  * Through `ref`, the Level screen animates the steps:
- *   lastStep()      the newest step's element (CONFIRM! flies a copy of it in)
+ *   lastStep()      the newest step's element (CONFIRM flies a copy of it in)
  *   slideOutLast()  Undo: slides the newest step out; resolves when done
  */
 export default function History({ level, steps, canUndo, canClear, onUndo, onClear, ref }) {
@@ -40,7 +40,7 @@ export default function History({ level, steps, canUndo, canClear, onUndo, onCle
     slideOutLast: () => slideOutStep(listRef.current?.lastElementChild),
   }))
 
-  // Keep the newest step in view. Right away (not smoothly), so CONFIRM!'s step lands where the step really is.
+  // Keep the newest step in view. Right away (not smoothly), so CONFIRM's step lands where the step really is.
   useLayoutEffect(() => {
     const list = listRef.current
     if (list) list.scrollTop = list.scrollHeight

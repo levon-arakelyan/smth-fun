@@ -1224,7 +1224,7 @@ button.chip.pow-btn:hover {
   place-items: center;
 }
 
-/* CONFIRM!: copies of the value and the step travelling above the page */
+/* CONFIRM: copies of the value and the step travelling above the page */
 .travel-ghost {
   position: fixed;
   z-index: 70;
