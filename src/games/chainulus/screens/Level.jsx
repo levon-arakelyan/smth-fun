@@ -5,9 +5,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Modal from '../../../shared/components/Modal.jsx'
 import ConfirmModal from '../../../shared/components/ConfirmModal.jsx'
 import SettingsMenu from '../../../shared/components/SettingsMenu.jsx'
+import GuidesMenu from '../../../shared/components/GuidesMenu.jsx'
+import Guide from '../../../shared/guide/Guide.jsx'
+import { startGuide, stopStartedGuide, useActiveGuide, useGuideRun } from '../../../shared/guide/guideStore.js'
 import { usePageEnter } from '../../../shared/usePageEnter.js'
 import { wait } from '../../../shared/animate.js'
-import { PAGE_DEPTH } from '../../../shared/constants/motion.js'
+import { PAGE_DEPTH, PAGE_ENTER_DURATION } from '../../../shared/constants/motion.js'
 import { BASE_PATH, LEVEL_ID_PARAM, levelPath, parseLevelId } from '../constants/routes.js'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
@@ -17,6 +20,8 @@ import { CONFIRM_MOTION } from '../constants/motion.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
 import { AUTO_STEP_PLAN } from '../constants/solver.js'
 import { ACTION_GROUP } from '../constants/actions.js'
+import { GUIDE_ID, GUIDE_LEVEL, GUIDE_MENU_ITEM } from '../constants/guides.js'
+import { basicGuide, helpGuide, routesGuide, toolsGuide } from '../logic/guides.js'
 import { travelToChain } from '../motion/levelMotion.js'
 import { getLevel, getNextLevel, getWorlds } from '../logic/worlds.js'
 import { coinsBalance, getRecord, isLevelUnlocked, isPerfect } from '../logic/progress.js'
@@ -145,6 +150,51 @@ function LevelView({ level }) {
     setResultOpen(false)
   }
 
+  // Guides: each starts by itself once (basics on level 1, routes on level 2, help on level 3, tools when a tool
+  // first shows up), and the
+  // Guides menu starts any of them for this level. A started guide ends when the player leaves the level.
+  useEffect(() => stopStartedGuide, [])
+  const isLevel = ({ worldNo, levelNo }) => level.worldNo === worldNo && level.levelNo === levelNo
+  const confirmLabel = t('equation.confirm')
+  const guideToolIds = levelToolIds(level)
+  // One guide covers all the level's tools; any of their ids runs it (each tool's id starts it once).
+  const buildToolsGuide = (id) => () => toolsGuide(id, guideToolIds)
+  const guideBuilders = {
+    [GUIDE_ID.BASIC]: () => basicGuide(level, game, confirmLabel),
+    [GUIDE_ID.HELP]: () => helpGuide(game.canRevealMin),
+    [GUIDE_ID.ROUTES]: routesGuide,
+    ...Object.fromEntries(guideToolIds.map((id) => [GUIDE_ID.tool(id), buildToolsGuide(GUIDE_ID.tool(id))])),
+  }
+  // The Help and Tools dropdowns are off on a completed route (Help also when none can be used)
+  const activeGuide = useActiveGuide([
+    { id: GUIDE_ID.BASIC, auto: isLevel(GUIDE_LEVEL.BASIC) && !record },
+    { id: GUIDE_ID.ROUTES, auto: isLevel(GUIDE_LEVEL.ROUTES) },
+    { id: GUIDE_ID.HELP, auto: isLevel(GUIDE_LEVEL.HELP) && hasUsableHelp(game) },
+    ...guideToolIds.map((id) => ({ id: GUIDE_ID.tool(id), auto: !game.completed })),
+  ])
+  const guideRun = useGuideRun()
+
+  /** Starts a guide from the menu; on a completed route it opens a new one, so the equation and dropdowns work. */
+  function openGuide(id) {
+    setPlacing(null)
+    setResultOpen(false)
+    if (game.completed) game.newRoute()
+    startGuide(id)
+  }
+
+  const guideItems = [
+    { id: GUIDE_MENU_ITEM.BASIC, label: t('guide.menu.basic'), icon: ICONS.GUIDE, onSelect: () => openGuide(GUIDE_ID.BASIC) },
+    { id: GUIDE_MENU_ITEM.ROUTES, label: t('guide.menu.routes'), icon: ICONS.ROUTE, onSelect: () => startGuide(GUIDE_ID.ROUTES) },
+    { id: GUIDE_MENU_ITEM.HELP, label: t('guide.menu.help'), icon: ICONS.HELP, onSelect: () => openGuide(GUIDE_ID.HELP) },
+    {
+      id: GUIDE_MENU_ITEM.TOOLS,
+      label: t('guide.menu.tools'),
+      icon: ICONS.TOOLS,
+      disabled: guideToolIds.length === 0,
+      onSelect: () => openGuide(GUIDE_ID.tool(guideToolIds[0])),
+    },
+  ]
+
   // Runs after the render that shows the bought move, so CONFIRM! calculates it.
   useEffect(() => {
     if (!autoConfirm) return
@@ -234,6 +284,7 @@ function LevelView({ level }) {
           </Link>
         )}
         <CoinsBadge coins={coinsBalance(progress, getWorlds())} />
+        <GuidesMenu items={guideItems} />
         <SettingsMenu />
       </div>
       <h1 className="sr-only">{t('level.label', { world: level.worldNo, level: level.levelNo })}</h1>
@@ -295,6 +346,11 @@ function LevelView({ level }) {
       />
 
       <PurchaseModal request={purchase} onConfirm={confirmPurchase} onCancel={closePurchase} />
+
+      {/* Built when it starts (keyed by id and run), so its steps stay as they were while the player follows them */}
+      {activeGuide && (
+        <Guide key={`${activeGuide}:${guideRun}`} build={guideBuilders[activeGuide]} startDelay={PAGE_ENTER_DURATION} />
+      )}
 
       {/* Its title sits under the celebration badge, so the modal itself has none */}
       <Modal open={resultOpen && game.completed} onClose={closeResult} label={t('result.title')} className="modal-win">

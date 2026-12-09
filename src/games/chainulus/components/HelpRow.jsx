@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import Popover from '../../../shared/components/Popover.jsx'
 import { POPOVER_ALIGN } from '../../../shared/constants/popover.js'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import HelpOptions, { availableHelpCount, hasUsableHelp } from './HelpOptions.jsx'
 
 /**
@@ -43,6 +45,7 @@ export default function HelpRow({ game, unavailable, onBuy }) {
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? listId : undefined}
         aria-label={t('shop.helpButtonLabel', { available })}
+        {...guideTarget(GUIDE_TARGET.HELP_BUTTON)}
       >
         <FontAwesomeIcon icon={ICONS.HELP} className="tools-icon" />
         <span className="route-name">{t('shop.helpLabel')}</span>

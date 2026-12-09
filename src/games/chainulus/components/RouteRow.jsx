@@ -5,7 +5,9 @@ import ConfirmModal from '../../../shared/components/ConfirmModal.jsx'
 import { POPOVER_ALIGN } from '../../../shared/constants/popover.js'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import { ROUTE_NAME_MAX_LENGTH } from '../constants/game.js'
 
 const RENAME_KEYS = { SAVE: 'Enter', CANCEL: 'Escape' }
@@ -101,6 +103,7 @@ export default function RouteRow({ game }) {
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? listId : undefined}
         aria-label={t(completed ? 'routes.buttonCompleted' : 'routes.button', { name: nameOf(activeRoute), steps: t('routes.steps', { count: activeRoute.steps.length }) })}
+        {...guideTarget(GUIDE_TARGET.ROUTES_BUTTON)}
       >
         <FontAwesomeIcon icon={ICONS.ROUTE} className="route-icon" />
         <span className="route-name">{nameOf(activeRoute)}</span>
@@ -113,6 +116,7 @@ export default function RouteRow({ game }) {
         onClick={() => setDraft(nameOf(activeRoute))}
         aria-label={t('routes.rename')}
         title={t('routes.rename')}
+        {...guideTarget(GUIDE_TARGET.ROUTE_RENAME)}
       >
         <FontAwesomeIcon icon={ICONS.RENAME} />
       </button>
@@ -138,6 +142,7 @@ export default function RouteRow({ game }) {
               className="popover-option"
               aria-selected={route.id === activeRoute.id}
               onClick={() => pick(() => game.switchRoute(route.id))}
+              {...guideTarget(GUIDE_TARGET.ROUTE_OPTION)}
             >
               <FontAwesomeIcon icon={ICONS.ROUTE} />
               <span className="route-name">{nameOf(route)}</span>
@@ -146,7 +151,12 @@ export default function RouteRow({ game }) {
           ))}
         </div>
         <hr className="popover-divider" />
-        <button type="button" className="popover-option route-add" onClick={() => pick(game.newRoute)}>
+        <button
+          type="button"
+          className="popover-option route-add"
+          onClick={() => pick(game.newRoute)}
+          {...guideTarget(GUIDE_TARGET.NEW_ROUTE_OPTION)}
+        >
           <FontAwesomeIcon icon={ICONS.NEW_ROUTE} />
           <span className="route-name">{t('routes.new')}</span>
         </button>

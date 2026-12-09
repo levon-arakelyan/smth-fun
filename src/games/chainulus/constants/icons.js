@@ -13,6 +13,7 @@ import {
   faEye,
   faFire,
   faFlagCheckered,
+  faGraduationCap,
   faHandPointer,
   faLeaf,
   faLightbulb,
@@ -78,6 +79,8 @@ export const ICONS = {
   UNLOCK: faLockOpen,
   /** Small screens: the one button holding the tools and help. */
   ACTIONS: faSliders,
+  /** "Replay tutorial" in the settings menu. */
+  GUIDE: faGraduationCap,
 }
 
 /** Each difficulty's icon, by difficulty id (see constants/difficulty.js). */

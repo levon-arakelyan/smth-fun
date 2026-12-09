@@ -12,8 +12,14 @@ const PICKER = {
   LANGUAGE: 'language',
 }
 
-/** The settings gear for the top bar: a menu whose items (theme, language) each open a picker modal. */
-export default function SettingsMenu() {
+/**
+ * The settings gear for the top bar: a menu whose items (theme, language) each open a picker modal.
+ *
+ * Props:
+ *   items  optional extra items a game adds after them (e.g. "Replay tutorial"), as Menu's items:
+ *          [{ id, label, icon?, value?, onSelect }]
+ */
+export default function SettingsMenu({ items: extraItems = [] }) {
   const { t } = useTranslation()
   const theme = useTheme()
   const language = useLanguage()
@@ -45,11 +51,12 @@ export default function SettingsMenu() {
       value: current?.name,
       onSelect: () => setPicker(PICKER.LANGUAGE),
     },
+    ...extraItems,
   ]
 
   return (
     <>
-      <Menu icon={ICONS.SETTINGS} label={t('settings.button')} items={items} />
+      <Menu icon={ICONS.SETTINGS} iconFirst label={t('settings.button')} items={items} />
       <ChoiceModal
         open={picker === PICKER.THEME}
         onClose={closePicker}

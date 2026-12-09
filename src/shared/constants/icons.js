@@ -3,6 +3,7 @@ import {
   faArrowLeft,
   faCheck,
   faChevronDown,
+  faQuestion,
   faGear,
   faLanguage,
   faMoon,
@@ -17,6 +18,7 @@ export const ICONS = {
   CHEVRON_DOWN: faChevronDown,
   CLOSE: faXmark,
   SETTINGS: faGear,
+  GUIDES: faQuestion,
   LANGUAGE: faLanguage,
   THEME: {
     [THEME.LIGHT]: faSun,

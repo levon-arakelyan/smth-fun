@@ -1,7 +1,9 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
 import PriceTag from './PriceTag.jsx'
 
@@ -48,6 +50,7 @@ export default function HelpOptions({ game, onPick }) {
             disabled={!isAvailable(game, option)}
             onClick={() => onPick(kind)}
             aria-label={t('shop.withPrice', { action: label, price: t('coins.amount', { count: PRICE[kind] }) })}
+            {...guideTarget(GUIDE_TARGET.helpOption(kind))}
           >
             <span className="tool-symbol help-symbol" aria-hidden="true">
               <FontAwesomeIcon icon={icon} />

@@ -2,7 +2,9 @@ import { Fragment, useImperativeHandle, useLayoutEffect, useRef, useState } from
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import { TOOL } from '../constants/tools.js'
 import { OP_ID } from '../constants/operations.js'
 import { VALUE_RANGE } from '../constants/equality.js'
@@ -77,10 +79,15 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   const { tools } = selection
   const hasError = 'error' in preview
   const numbers = numberSegments(level.equality)
+  // The basic guide points at the first number / operator the player can change
+  const changeable = (segmentIndex) => level.equality[segmentIndex].options.length > 1
+  const guideNumber = numbers.findIndex(changeable)
+  const guideOperator = numbers.findIndex((segmentIndex) => changeable(segmentIndex - 1))
   const exponents = level.tools?.[TOOL.POWER]?.exponents ?? []
   const interactive = !completed && !placing
 
   const rowRef = useRef(null)
+  const scrollRef = useRef(null)
   const numberRefs = useRef([])
   const [layout, setLayout] = useState(null)
   const [dropTarget, setDropTarget] = useState(null)
@@ -116,7 +123,8 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
     // Same route and step: the player changed the equation.
     if (!sameRoute || steps.length !== before.steps || completed) return
     if (resultText !== before.result) flipIn(resRef.current?.firstElementChild)
-    if (hasError && !before.error) shakeError(rowRef.current, messageRef.current)
+    // Shake the scroll box, not the row in it: a row moved past the box's edge would flash its scrollbar
+    if (hasError && !before.error) shakeError(scrollRef.current, messageRef.current)
   }, [routeId, steps.length, currentValue, resultText, hasError, completed])
 
   // Roofs are drawn from the chips' real positions: measure after every render (a picked option or a placed tool
@@ -142,14 +150,12 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
     onPlaced()
   }
 
+  // Completed: just "Goal achieved". With no current value box here, the solving step's value doesn't fly in
+  // (see travelToChain); the step still flies into History.
   if (completed) {
     return (
       <section className="eq-card" aria-label={t('equation.label')}>
-        <div className="eq-row is-frozen" role="group" aria-label={t('equation.goalReachedLabel')}>
-          <span ref={curRef} className="eq-cur" aria-label={t('equation.current', { value: currentValue })}>
-            <span>{currentValue}</span>
-          </span>
-          <span className="eq-eq">=</span>
+        <div className="eq-row is-frozen">
           <span className="goal-reached">
             <FontAwesomeIcon icon={ICONS.TARGET} /> {t('equation.goalReached')}
           </span>
@@ -168,9 +174,14 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   return (
     <section className="eq-card" aria-label={t('equation.label')}>
       {/* Scrolls sideways when the equation is wider than the card. A new row for each step: CONFIRM! folds the old one away */}
-      <div className="eq-scroll">
+      <div ref={scrollRef} className="eq-scroll">
         <div key={steps.length} ref={rowRef} className="eq-row" role="group" aria-label={t('equation.label')}>
-          <span ref={curRef} className={`eq-cur ${placing ? 'is-dim' : ''}`} aria-label={t('equation.current', { value: currentValue })}>
+          <span
+            ref={curRef}
+            className={`eq-cur ${placing ? 'is-dim' : ''}`}
+            aria-label={t('equation.current', { value: currentValue })}
+            {...guideTarget(GUIDE_TARGET.CURRENT)}
+          >
             <span>{currentValue}</span>
           </span>
 
@@ -188,7 +199,12 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
             let chip
             if (placing) {
               chip = isTarget ? (
-                <button type="button" className={`chip ${multi ? 'is-pick' : ''}`} onClick={() => place(n)} aria-label={t(`tools.placeOn.${placing}`, { value })}>
+                <button
+                  type="button"
+                  className={`chip ${multi ? 'is-pick' : ''}`}
+                  onClick={() => place(n)}
+                  aria-label={t(`tools.placeOn.${placing}`, { value })}
+                >
                   <span>{value}</span>
                 </button>
               ) : (
@@ -204,6 +220,8 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
                   onSelect={(index) => game.select(segmentIndex, index)}
                   label={t('equation.changeNumber', { value })}
                   listLabel={t('equation.numberList')}
+                  guideId={n === guideNumber ? GUIDE_TARGET.NUMBER : undefined}
+                  optionGuideId={n === guideNumber ? GUIDE_TARGET.numberOption : undefined}
                 />
               )
             } else {
@@ -233,6 +251,8 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
                 ) : interactive ? (
                   <ChipPicker
                     className="op-chip"
+                    guideId={n === guideOperator ? GUIDE_TARGET.OPERATOR : undefined}
+                    optionGuideId={n === guideOperator ? GUIDE_TARGET.operatorOption : undefined}
                     options={opSegment.options}
                     selectedIndex={opIndex}
                     onSelect={(index) => game.select(segmentIndex - 1, index)}
@@ -302,7 +322,13 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
       </div>
 
       <div className="eq-foot">
-        <button type="button" className="btn btn-primary btn-confirm" onClick={onConfirm} disabled={!game.canCalculate}>
+        <button
+          type="button"
+          className="btn btn-primary btn-confirm"
+          onClick={onConfirm}
+          disabled={!game.canCalculate}
+          {...guideTarget(GUIDE_TARGET.CONFIRM)}
+        >
           <FontAwesomeIcon icon={ICONS.CONFIRM} /> {t('equation.confirm')}
         </button>
       </div>

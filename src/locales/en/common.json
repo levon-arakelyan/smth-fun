@@ -20,5 +20,13 @@
     "close": "Close",
     "confirm": "Confirm",
     "cancel": "Cancel"
+  },
+  "guide": {
+    "menu": "Guides",
+    "label": "Guide",
+    "next": "Next",
+    "skip": "Skip",
+    "done": "Got it",
+    "progress": "{{current}} / {{total}}"
   }
 }

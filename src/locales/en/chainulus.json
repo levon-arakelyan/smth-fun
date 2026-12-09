@@ -70,8 +70,7 @@
     "changeNumber": "Number {{value}}. Change number",
     "changeExponent": "Exponent {{value}}. Change exponent",
     "power": "to the power of {{value}}",
-    "goalReached": "Goal",
-    "goalReachedLabel": "Goal reached",
+    "goalReached": "Goal achieved",
     "frozen": "Route completed · view only",
     "errors": {
       "notWhole": "The result must be a whole number.",
@@ -187,5 +186,41 @@
   },
   "actions": {
     "title": "Actions"
+  },
+  "guide": {
+    "menu": {
+      "basic": "Basics",
+      "help": "Using help",
+      "tools": "Using tools",
+      "routes": "Using routes"
+    },
+    "basic": {
+      "goal": "This is your goal: reach {{goal}}.",
+      "start": "You start from {{start}}. Every step continues from the number here.",
+      "tapNumber": "Tap the number to change it.",
+      "tapOperator": "Tap the operator to change it.",
+      "pick": "Pick {{pick}}.",
+      "confirm": "Press {{confirm}} to make the step.",
+      "history": "Your steps are listed here. Now reach {{goal}} yourself!"
+    },
+    "help": {
+      "open": "Stuck? Help costs coins. Open it here.",
+      "openGroup": "Open Help.",
+      "minimum": "Shows the fewest steps this level can be solved in.",
+      "autoStep": "Plays the next step of a shortest way to the goal for you."
+    },
+    "tools": {
+      "open": "Tools change numbers in the equation. Open them here.",
+      "openGroup": "Open the tools.",
+      "power": "Raises a number to a power. Pick it, then tap a number; tap the exponent to change it.",
+      "root": "Takes the square root of one or more numbers. Pick it, tap the first number, then drag the end to cover more.",
+      "buyUse": "Out of uses? Buy one more use of a tool for every route of this level."
+    },
+    "routes": {
+      "open": "Routes let you try different ways to the goal. Open them here.",
+      "list": "Each route keeps its own steps and tools.",
+      "newRoute": "You can start another way from the beginning. Your other routes stay as they are.",
+      "rename": "Give the route a name, so you can tell your routes apart."
+    }
   }
 }

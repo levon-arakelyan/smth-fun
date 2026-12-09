@@ -3,7 +3,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import MathFormula from '../../../shared/components/MathFormula.jsx'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import { STEP_RESULT_CLASS } from '../constants/game.js'
 import { stepExpressionTex } from '../logic/equality.js'
 import { slideOutStep } from '../motion/levelMotion.js'
@@ -47,7 +49,7 @@ export default function History({ level, steps, canUndo, canClear, onUndo, onCle
   const lastIndex = steps.length - 1
 
   return (
-    <section className="history" aria-label={t('history.title')}>
+    <section className="history" aria-label={t('history.title')} {...guideTarget(GUIDE_TARGET.HISTORY)}>
       <header className="history-head">
         <h2>
           <FontAwesomeIcon icon={ICONS.HISTORY} /> {t('history.title')}

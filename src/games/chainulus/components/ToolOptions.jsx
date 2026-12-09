@@ -1,7 +1,9 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import { EXPONENT_LIST_SEPARATOR, TOOL, TOOL_SYMBOL } from '../constants/tools.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
 import { levelToolIds } from '../logic/tools.js'
@@ -49,6 +51,7 @@ export default function ToolOptions({ level, usesLeft, targets, placing, disable
               disabled={disabled || (unusable && !active)}
               onClick={() => onPick(id)}
               aria-label={t('tools.buttonLabel', { name, count: left })}
+              {...guideTarget(GUIDE_TARGET.toolOption(id))}
             >
               <span className="tool-symbol" aria-hidden="true">
                 {TOOL_SYMBOL[id]}
@@ -72,6 +75,7 @@ export default function ToolOptions({ level, usesLeft, targets, placing, disable
             disabled={disabled || !canBuy}
             onClick={() => onBuyUse(id)}
             aria-label={t('shop.withPrice', { action: label, price: t('coins.amount', { count: PRICE[PURCHASE.TOOL_USE] }) })}
+            {...guideTarget(GUIDE_TARGET.toolBuyOption(id))}
           >
             <span className="tool-symbol help-symbol" aria-hidden="true">
               <FontAwesomeIcon icon={ICONS.BUY_USE} />

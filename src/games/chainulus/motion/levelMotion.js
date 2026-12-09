@@ -153,10 +153,10 @@ export function flipIn(el) {
   )
 }
 
-/** The row shakes (the result became "?"), and the reason fades in. */
-export function shakeError(row, message) {
+/** `el` (the equation's scroll box) shakes (the result became "?"), and the reason fades in. */
+export function shakeError(el, message) {
   const offsets = ERROR_SHAKE.OFFSETS.map((x) => ({ transform: `translateX(${x}px)` }))
-  animate(row, [{ transform: 'none' }, ...offsets, { transform: 'none' }], { duration: ERROR_SHAKE.DURATION, easing: EASING.IN_OUT })
+  animate(el, [{ transform: 'none' }, ...offsets, { transform: 'none' }], { duration: ERROR_SHAKE.DURATION, easing: EASING.IN_OUT })
   animate(message, [{ opacity: 0, transform: `translateY(${ERROR_SHAKE.MESSAGE_OFFSET}px)` }, { opacity: 1, transform: 'none' }], {
     duration: ERROR_SHAKE.MESSAGE_DURATION,
   })

@@ -5,7 +5,9 @@ import Modal from '../../../shared/components/Modal.jsx'
 import Popover from '../../../shared/components/Popover.jsx'
 import { POPOVER_ALIGN } from '../../../shared/constants/popover.js'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import { TOOL_SYMBOL } from '../constants/tools.js'
 import PlacingHint from './PlacingHint.jsx'
 
@@ -64,6 +66,7 @@ export default function ActionsMenu({ groups, placing, placingLeft, unavailable,
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? listId : undefined}
         aria-label={placing ? t('tools.buttonLabel', { name: buttonName, count: placingLeft }) : undefined}
+        {...guideTarget(GUIDE_TARGET.ACTIONS_BUTTON)}
       >
         {placing ? (
           <span className="tool-symbol" aria-hidden="true">
@@ -91,6 +94,7 @@ export default function ActionsMenu({ groups, placing, placingLeft, unavailable,
               aria-haspopup="dialog"
               disabled={group.disabled}
               onClick={() => openGroup(group.id)}
+              {...guideTarget(GUIDE_TARGET.actionsGroup(group.id))}
             >
               <span className="tool-symbol help-symbol" aria-hidden="true">
                 <FontAwesomeIcon icon={group.icon} />

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EASING, POPOVER_ENTER_DURATION, POPOVER_ENTER_OFFSET, POPOVER_ENTER_SCALE } from '../constants/motion.js'
-import { POPOVER_ALIGN, POPOVER_EDGE, POPOVER_FOCUS_MOVES, POPOVER_GAP } from '../constants/popover.js'
+import { POPOVER_ALIGN, POPOVER_EDGE, POPOVER_FOCUS_MOVES, POPOVER_GAP, POPOVER_KEEP_OPEN_ATTR } from '../constants/popover.js'
 import { animate } from '../animate.js'
 import './Popover.css'
 
@@ -11,8 +11,8 @@ const ITEMS = 'button:not(:disabled)'
  * A small floating panel next to the element that opened it (its anchor): below it, or above when there's no
  * room below. Rendered at the end of <body> so a card's `overflow: hidden` can't cut it off.
  * On open, the selected item (`[aria-selected="true"]`) or the first button gets the focus. Arrow keys / Home /
- * End move between its buttons. Escape or Tab closes it and returns the focus to the anchor; a click outside,
- * a scroll or a resize just closes it.
+ * End move between its buttons. Escape or Tab closes it and returns the focus to the anchor; a click outside
+ * (except inside a POPOVER_KEEP_OPEN_ATTR element), a scroll or a resize just closes it.
  *
  * Props:
  *   anchorRef  the element it opens from (clicks on it are left to it, so it can toggle the popover)
@@ -62,7 +62,9 @@ export default function Popover({ anchorRef, open, onClose, id, align = POPOVER_
 
     const close = () => onCloseRef.current()
     const handlePointer = (e) => {
-      if (!panel.contains(e.target) && !anchorRef.current?.contains(e.target)) close()
+      if (panel.contains(e.target) || anchorRef.current?.contains(e.target)) return
+      if (e.target.closest?.(`[${POPOVER_KEEP_OPEN_ATTR}]`)) return
+      close()
     }
     document.addEventListener('pointerdown', handlePointer)
     window.addEventListener('resize', close)

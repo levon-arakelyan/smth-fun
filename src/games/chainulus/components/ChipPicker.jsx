@@ -1,5 +1,6 @@
 import { useCallback, useId, useRef, useState } from 'react'
 import Popover from '../../../shared/components/Popover.jsx'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 
 /**
  * A chip in the equation showing the chosen option; tapping it opens a row of all options to pick from.
@@ -15,6 +16,8 @@ import Popover from '../../../shared/components/Popover.jsx'
  *   className      extra class on the chip
  *   extra          optional extra content in the popover, outside the option list (e.g. a remove button);
  *                  called with `close`
+ *   guideId        optional guide target id of the chip (see shared/guide)
+ *   optionGuideId  optional (value) => guide target id of an option
  */
 export default function ChipPicker({
   options,
@@ -26,6 +29,8 @@ export default function ChipPicker({
   renderOption = (value) => value,
   className = '',
   extra,
+  guideId,
+  optionGuideId,
 }) {
   const listId = useId()
   const chipRef = useRef(null)
@@ -49,6 +54,7 @@ export default function ChipPicker({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-label={label}
+        {...guideTarget(guideId)}
       >
         <span>{renderOption(options[selectedIndex])}</span>
       </button>
@@ -63,6 +69,7 @@ export default function ChipPicker({
               aria-selected={i === selectedIndex}
               aria-label={optionLabel(value)}
               onClick={() => pick(i)}
+              {...guideTarget(optionGuideId?.(value))}
             >
               {renderOption(value)}
             </button>

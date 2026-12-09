@@ -1,0 +1,99 @@
+/* Interactive guide (see Guide.jsx). Above the page, popovers (60) and modals (100), so it can point inside them
+   too. Nothing here catches clicks except the bubble. */
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  pointer-events: none;
+}
+
+/* A hole in the dim layer around the target: its huge shadow is the dim */
+.guide-spot {
+  position: fixed;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 100vmax var(--guide-dim);
+  opacity: 0;
+  transition:
+    left var(--d-base) var(--e-out),
+    top var(--d-base) var(--e-out),
+    width var(--d-base) var(--e-out),
+    height var(--d-base) var(--e-out),
+    opacity var(--d-base);
+}
+
+.guide-spot.is-on {
+  opacity: 1;
+}
+
+.guide-bubble {
+  position: fixed;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-2);
+  color: var(--ink);
+  pointer-events: auto;
+  animation: guide-in var(--d-enter) var(--e-spring);
+}
+
+/* The arrow, pointing at the target */
+.guide-bubble::before {
+  content: '';
+  position: absolute;
+  left: var(--guide-arrow-x);
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.guide-bubble.is-below::before {
+  top: -6px;
+}
+
+.guide-bubble.is-above::before {
+  bottom: -6px;
+}
+
+.guide-text {
+  position: relative;
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.guide-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.guide-count {
+  margin-right: auto;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-spot {
+    transition: opacity var(--d-fast);
+  }
+
+  .guide-bubble {
+    animation: none;
+  }
+}

@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import Popover from '../../../shared/components/Popover.jsx'
 import { POPOVER_ALIGN } from '../../../shared/constants/popover.js'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import { TOOL_SYMBOL } from '../constants/tools.js'
 import { levelToolIds } from '../logic/tools.js'
 import ToolOptions from './ToolOptions.jsx'
@@ -57,6 +59,7 @@ export default function Toolbox({ level, usesLeft, targets, placing, onToggle, d
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? listId : undefined}
         aria-label={t('tools.buttonLabel', { name: buttonName, count: buttonLeft })}
+        {...guideTarget(GUIDE_TARGET.TOOLS_BUTTON)}
       >
         {placing ? (
           <span className="tool-symbol" aria-hidden="true">

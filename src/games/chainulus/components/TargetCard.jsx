@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
+import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { DIFFICULTY_ICONS, ICONS } from '../constants/icons.js'
+import { GUIDE_TARGET } from '../constants/guides.js'
 import { popBadge } from '../motion/levelMotion.js'
 
 /**
@@ -50,7 +52,7 @@ export default function TargetCard({ level, record, solveCount, minKnown }) {
           )
         )}
       </div>
-      <div className="target-goal">
+      <div className="target-goal" {...guideTarget(GUIDE_TARGET.GOAL)}>
         <span className="target-goal-label">
           <FontAwesomeIcon icon={ICONS.TARGET} /> {t('level.goal')}
         </span>

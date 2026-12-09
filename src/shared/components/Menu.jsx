@@ -12,18 +12,23 @@ const FOCUS_MOVES = {
   End: (_, n) => n - 1,
 }
 
+/** The menu's items the arrow keys move between (disabled ones are passed over). */
+const ITEMS = '[role="menuitem"]:not(:disabled)'
+
 /**
- * A button (its label, then its icon) that opens a dropdown menu under it, aligned to its right edge.
+ * A button (its label, then its icon; or the icon first) that opens a dropdown menu under it, aligned to its right edge.
  * Arrow keys / Home / End move between items; Escape, Tab or a click outside closes it.
  * Choosing an item closes the menu and puts the focus back on the button before `onSelect` runs,
  * so a modal opened from an item returns the focus to the button when it closes.
  *
  * Props:
- *   icon   the button's icon, shown after the label
- *   label  the button's text
- *   items  [{ id, label, icon?, value?, onSelect }]; `value` is shown at the item's right (e.g. the current setting)
+ *   icon       the button's icon, shown after the label
+ *   iconFirst  show the icon before the label instead
+ *   label      the button's text
+ *   items      [{ id, label, icon?, value?, disabled?, onSelect }]; `value` is shown at the item's right
+ *              (e.g. the current setting)
  */
-export default function Menu({ icon, label, items }) {
+export default function Menu({ icon, iconFirst = false, label, items }) {
   const menuId = useId()
   const wrapRef = useRef(null)
   const buttonRef = useRef(null)
@@ -39,7 +44,7 @@ export default function Menu({ icon, label, items }) {
   useEffect(() => {
     if (!open) return
     const menu = menuRef.current
-    menu.querySelector('[role="menuitem"]')?.focus()
+    menu.querySelector(ITEMS)?.focus()
     animate(
       menu,
       [{ opacity: 0, transform: `translateY(${MENU_ENTER_OFFSET}px) scale(${MENU_ENTER_SCALE})` }, { opacity: 1, transform: 'none' }],
@@ -65,7 +70,7 @@ export default function Menu({ icon, label, items }) {
     const move = FOCUS_MOVES[e.key]
     if (!move) return
     e.preventDefault()
-    const itemEls = [...menuRef.current.querySelectorAll('[role="menuitem"]')]
+    const itemEls = [...menuRef.current.querySelectorAll(ITEMS)]
     itemEls[move(itemEls.indexOf(document.activeElement), itemEls.length)].focus()
   }
 
@@ -86,13 +91,22 @@ export default function Menu({ icon, label, items }) {
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
       >
+        {iconFirst && <FontAwesomeIcon icon={icon} />}
         <span className="menu-button-label">{label}</span>
-        <FontAwesomeIcon icon={icon} />
+        {!iconFirst && <FontAwesomeIcon icon={icon} />}
       </button>
       {open && (
         <div id={menuId} ref={menuRef} className="menu" role="menu" aria-label={label} onKeyDown={handleMenuKey}>
           {items.map((item) => (
-            <button key={item.id} type="button" role="menuitem" className="menu-item" tabIndex={-1} onClick={() => choose(item)}>
+            <button
+              key={item.id}
+              type="button"
+              role="menuitem"
+              className="menu-item"
+              tabIndex={-1}
+              disabled={item.disabled}
+              onClick={() => choose(item)}
+            >
               {item.icon && <FontAwesomeIcon icon={item.icon} className="menu-item-icon" fixedWidth />}
               {item.label}
               {item.value && <span className="menu-item-value">{item.value}</span>}

@@ -24,8 +24,9 @@ export const REDUCED_MOTION_FADE_MAX = 120
 /** With reduced motion, waits between animation steps are capped at this. */
 export const REDUCED_MOTION_WAIT_MAX = 40
 
-/** Page enter: slides in this far (px) from the side it comes from. */
+/** Page enter: slides in this far (px) from the side it comes from, for this long (ms). */
 export const PAGE_ENTER_OFFSET = 40
+export const PAGE_ENTER_DURATION = DURATION.ENTER
 
 /**
  * How deep each page is (landing → game home → playing). Going deeper slides in from the right,
