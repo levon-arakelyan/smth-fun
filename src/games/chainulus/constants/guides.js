@@ -1,12 +1,12 @@
 // Chainulus' interactive guides (see shared/guide/Guide.jsx and logic/guides.js).
 import { CONFIRM_MOTION } from './motion.js'
 
-/** Guide ids (saved once done). There is one tools guide per tool. */
+/** Guide ids (saved once done). */
 export const GUIDE_ID = {
   BASIC: 'chainulus.basic',
   HELP: 'chainulus.help',
   ROUTES: 'chainulus.routes',
-  tool: (toolId) => `chainulus.tools.${toolId}`,
+  TOOLS: 'chainulus.tools',
 }
 
 /** The Guides menu's items. */
@@ -44,7 +44,7 @@ export const GUIDE_TARGET = {
   ROUTE_RENAME: 'chainulus.routeRename',
 }
 
-/** Levels where a guide starts by itself (the tools guides start on the first level with each tool). */
+/** Levels where a guide starts by itself (the tools guide starts on the first level with any tool). */
 export const GUIDE_LEVEL = {
   BASIC: { worldNo: 1, levelNo: 1 },
   ROUTES: { worldNo: 1, levelNo: 2 },

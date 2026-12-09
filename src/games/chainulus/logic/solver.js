@@ -1,13 +1,13 @@
 import { MAX_EVALUATIONS, SOLVER_GAVE_UP } from '../constants/solver.js'
-import { TOOL } from '../constants/tools.js'
+import { RANGE_TOOLS, TOOL, TOOL_LIST, TOOL_ORDER } from '../constants/tools.js'
 import { choicesFor, evaluate, numberSegments } from './equality.js'
-import { NO_TOOLS, applyTools } from './tools.js'
+import { NO_TOOLS, applyTools, rangeMinEnd, toolCounts } from './tools.js'
 
 /*
  * Finds a shortest way to a level's goal, so the game can play its next step for the player (and so
  * scripts/chainulus/check-levels.mjs can check every level's `minSteps`).
  *
- * A state is the current value plus the tool uses left: { value, root, power }. A move is one CONFIRM: an
+ * A state is the current value plus the tool uses left: { value, [toolId]: uses left }. A move is one CONFIRM: an
  * option for every segment plus the tools placed on the numbers. The search goes breadth first, so the first
  * time it reaches the goal it has done so in the fewest steps.
  *
@@ -25,16 +25,29 @@ function product(lists) {
   return lists.reduce((combos, list) => combos.flatMap((combo) => list.map((item) => [...combo, item])), [[]])
 }
 
-/** Every way to put at most `max` non-overlapping roots on numbers `from`..`count - 1`. */
-function rootSets(count, max, from = 0) {
-  if (from >= count || max === 0) return [[]]
-  // Number `from` has no root (go on with the next), or a root starts on it and ends on some `to`.
-  const sets = rootSets(count, max, from + 1)
-  for (let to = from; to < count; to++) {
-    for (const rest of rootSets(count, max - 1, to + 1)) sets.push([{ from, to }, ...rest])
+/**
+ * Every way to put non-overlapping ranges (roots, parentheses) on numbers `from`..`count - 1`, at most
+ * `max[tool]` of each range tool the level offers: lists of { tool, from, to }.
+ */
+function rangeSets(count, max, from = 0) {
+  if (from >= count) return [[]]
+  // Number `from` starts no range (go on with the next), or a range starts on it and ends on some `to`.
+  const sets = rangeSets(count, max, from + 1)
+  for (const tool of RANGE_TOOLS) {
+    if (!(max[tool] > 0)) continue
+    const fewer = { ...max, [tool]: max[tool] - 1 }
+    for (let to = rangeMinEnd(tool, from); to < count; to++) {
+      for (const rest of rangeSets(count, fewer, to + 1)) sets.push([{ tool, from, to }, ...rest])
+    }
   }
   return sets
 }
+
+/** A list of ranges → the tools object's lists ({ roots, parens }). */
+const rangeLists = (ranges) =>
+  Object.fromEntries(
+    RANGE_TOOLS.map((tool) => [TOOL_LIST[tool], ranges.filter((range) => range.tool === tool).map(({ from, to }) => ({ from, to }))]),
+  )
 
 /** Every way to raise at most `max` of numbers `from`..`count - 1` to one of `exponentCount` exponents. */
 function powerSets(count, exponentCount, max, from = 0) {
@@ -50,28 +63,34 @@ function powerSets(count, exponentCount, max, from = 0) {
 function buildMoves(level, uses) {
   const optionCombos = product(level.equality.map((segment) => segment.options.map((_, i) => i)))
   const count = numberSegments(level.equality).length
-  const roots = level.tools?.[TOOL.ROOT] ? rootSets(count, uses.root) : [[]]
+  const rangeMax = Object.fromEntries(RANGE_TOOLS.map((tool) => [tool, level.tools?.[tool] ? uses[tool] : 0]))
+  const ranges = rangeSets(count, rangeMax)
   const exponents = level.tools?.[TOOL.POWER]?.exponents ?? []
-  const powers = exponents.length > 0 ? powerSets(count, exponents.length, uses.power) : [[]]
-  if (optionCombos.length * roots.length * powers.length > MAX_EVALUATIONS) throw new GaveUp()
+  const powers = exponents.length > 0 ? powerSets(count, exponents.length, uses[TOOL.POWER]) : [[]]
+  if (optionCombos.length * ranges.length * powers.length > MAX_EVALUATIONS) throw new GaveUp()
 
-  const toolSets = roots.flatMap((r) => powers.map((p) => ({ roots: r, powers: p })))
+  const toolSets = ranges.flatMap((r) => powers.map((p) => ({ ...rangeLists(r), powers: p })))
   return optionCombos.flatMap((options) => {
     const choices = choicesFor(level, { options })
-    return toolSets.map((tools) => ({
-      options,
-      choices,
-      tools,
-      applied: tools.roots.length + tools.powers.length > 0 ? applyTools(level, tools) : NO_TOOLS,
-    }))
+    return toolSets.map((tools) => {
+      const used = toolCounts(tools)
+      return {
+        options,
+        choices,
+        tools,
+        used,
+        applied: TOOL_ORDER.some((id) => used[id] > 0) ? applyTools(level, tools) : NO_TOOLS,
+      }
+    })
   })
 }
 
-const stateKey = ({ value, root, power }) => `${value}:${root}:${power}`
+/** A state's value and tool uses left, as a key. */
+const stateKey = (state) => [state.value, ...TOOL_ORDER.map((id) => state[id])].join(':')
 
 /**
- * The fewest steps from `value` to the level's goal, with `uses` ({ root, power }) tool uses left, and the
- * first move of such a way. See the results at the top of this file.
+ * The fewest steps from `value` to the level's goal, with `uses` ({ [toolId]: uses left }) tool uses left, and
+ * the first move of such a way. See the results at the top of this file.
  */
 export function findNextMove(level, value, uses) {
   try {
@@ -96,7 +115,8 @@ function search(level, value, uses) {
     for (const move of moves) {
       const result = evaluate(from, level, move.choices, move.applied)
       if ('error' in result) continue
-      const outcome = { value: result.value, root: move.tools.roots.length, power: move.tools.powers.length, move }
+      // The outcome's tool counts are the uses it spends
+      const outcome = { value: result.value, ...move.used, move }
       const key = stateKey(outcome)
       if (!seen.has(key)) seen.set(key, outcome)
     }
@@ -105,15 +125,15 @@ function search(level, value, uses) {
     return list
   }
 
-  const start = { value, root: uses.root, power: uses.power }
+  const start = { value, ...Object.fromEntries(TOOL_ORDER.map((id) => [id, uses[id] ?? 0])) }
   // state key → { parent key, the move that led here }
   const reached = new Map([[stateKey(start), null]])
   const queue = [start]
   for (let head = 0; head < queue.length; head++) {
     const state = queue[head]
     for (const outcome of outcomes(state.value)) {
-      if (outcome.root > state.root || outcome.power > state.power) continue
-      const next = { value: outcome.value, root: state.root - outcome.root, power: state.power - outcome.power }
+      if (TOOL_ORDER.some((id) => outcome[id] > state[id])) continue
+      const next = { value: outcome.value, ...Object.fromEntries(TOOL_ORDER.map((id) => [id, state[id] - outcome[id]])) }
       const key = stateKey(next)
       if (reached.has(key)) continue
       reached.set(key, { parent: stateKey(state), move: outcome.move })
@@ -138,7 +158,4 @@ function firstMove(reached, goalKey) {
 }
 
 /** The tool uses a level starts every route with (before any bought ones). */
-export const levelUses = (level) => ({
-  root: level.tools?.[TOOL.ROOT]?.uses ?? 0,
-  power: level.tools?.[TOOL.POWER]?.uses ?? 0,
-})
+export const levelUses = (level) => Object.fromEntries(TOOL_ORDER.map((id) => [id, level.tools?.[id]?.uses ?? 0]))

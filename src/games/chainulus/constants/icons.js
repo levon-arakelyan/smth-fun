@@ -9,11 +9,14 @@ import {
   faClockRotateLeft,
   faCirclePlus,
   faCoins,
+  faCrosshairs,
+  faDragon,
   faEraser,
   faEye,
   faFire,
   faFlagCheckered,
   faGraduationCap,
+  faHeart,
   faHandPointer,
   faLeaf,
   faLightbulb,
@@ -28,6 +31,7 @@ import {
   faSkull,
   faSliders,
   faStar,
+  faStopwatch,
   faToolbox,
   faTrashCan,
   faTriangleExclamation,
@@ -45,7 +49,8 @@ export const ICONS = {
   STAR: faStar,
   COINS: faCoins,
   SOLVED: faCheck,
-  PERFECT: faTrophy,
+  /** A solved level's trophy: gold for a solve in the minimum steps, silver otherwise. */
+  TROPHY: faTrophy,
   /** The min-steps bonus in the level-complete pop-up. */
   BONUS: faBolt,
   TRY_AGAIN: faPlus,
@@ -79,6 +84,13 @@ export const ICONS = {
   UNLOCK: faLockOpen,
   /** Small screens: the one button holding the tools and help. */
   ACTIONS: faSliders,
+  /** The final boss world: the avatar in its card's arena. */
+  BOSS: faDragon,
+  /** The boss card's stats: hits to win, the player's lives, time per equation. And its Fight button. */
+  BOSS_HP: faCrosshairs,
+  BOSS_HEARTS: faHeart,
+  BOSS_TIMER: faStopwatch,
+  BOSS_FIGHT: faBolt,
   /** "Replay tutorial" in the settings menu. */
   GUIDE: faGraduationCap,
 }

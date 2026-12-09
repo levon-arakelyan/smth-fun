@@ -6,7 +6,7 @@ import * as Tools from './tools.js'
 import * as RouteLogic from './routes.js'
 import * as Shop from './shop.js'
 import { findNextMove } from './solver.js'
-import { TOOL } from '../constants/tools.js'
+import { TOOL, TOOL_ORDER } from '../constants/tools.js'
 import { AUTO_STEP_PLAN, SOLVER_GAVE_UP } from '../constants/solver.js'
 import { PURCHASE } from '../constants/shop.js'
 
@@ -54,7 +54,7 @@ export function useLevelGame(level) {
    * start on a new route.
    */
   function planAutoStep() {
-    const solverUses = (left) => ({ root: left[TOOL.ROOT] ?? 0, power: left[TOOL.POWER] ?? 0 })
+    const solverUses = (left) => Object.fromEntries(TOOL_ORDER.map((id) => [id, left[id] ?? 0]))
     const here = findNextMove(level, currentValue, solverUses(usesLeftWith(steps, Tools.NO_TOOLS)))
     if (here === SOLVER_GAVE_UP) return { type: AUTO_STEP_PLAN.NONE }
     if (here !== null) return { type: AUTO_STEP_PLAN.NEXT, move: here.move }
@@ -115,9 +115,10 @@ export function useLevelGame(level) {
     planAutoStep,
     buyAutoStep,
     numberCount,
-    placeRoot: (number) => usesLeft[TOOL.ROOT] > 0 && changeTools((t) => Tools.placeRoot(t, number)),
-    resizeRoot: (from, to) => changeTools((t) => Tools.resizeRoot(t, from, to, numberCount)),
-    removeRoot: (from) => changeTools((t) => Tools.removeRoot(t, from)),
+    // Ranges: a square root or parentheses (`tool`), known by the number they start on
+    placeRange: (tool, number) => usesLeft[tool] > 0 && changeTools((t) => Tools.placeRange(t, tool, number, numberCount)),
+    resizeRange: (tool, from, to) => changeTools((t) => Tools.resizeRange(t, tool, from, to, numberCount)),
+    removeRange: (tool, from) => changeTools((t) => Tools.removeRange(t, tool, from)),
     placePower: (number) => usesLeft[TOOL.POWER] > 0 && changeTools((t) => Tools.placePower(t, number)),
     setPowerExponent: (number, index) => changeTools((t) => Tools.setPowerExponent(t, number, index)),
     removePower: (number) => changeTools((t) => Tools.removePower(t, number)),

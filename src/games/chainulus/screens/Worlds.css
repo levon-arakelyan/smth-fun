@@ -1,6 +1,21 @@
 /* Worlds page: world cards, progress chain, level tiles, unlock covers. */
 .worlds {
+  /* Room the sticky head takes at the top: a tile scrolled into view stops below it */
+  --worlds-head-height: 140px;
   padding-bottom: var(--s8);
+}
+
+/* Top bar + title + coins: stick to the top together; the worlds fade out as they scroll under */
+.worlds-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: linear-gradient(var(--bg) 85%, transparent);
+}
+
+.worlds-head .topbar {
+  position: static;
+  background: none;
 }
 
 /* Tiles keep a comfortable size on wide cards instead of stretching */
@@ -94,6 +109,84 @@
   font: 800 var(--fs-md) var(--font-display);
 }
 
+/* The final boss: its card in the nightmare colors, its arena instead of tiles */
+.world-card.is-boss .world-no {
+  background: var(--night);
+}
+
+.world-card.is-boss:not(.is-locked) {
+  border-color: var(--night);
+}
+
+.boss-arena {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s4);
+  padding: var(--s4);
+  background: var(--night-soft);
+  border-radius: var(--r-lg);
+}
+
+.boss-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-pill);
+  background: var(--night);
+  color: var(--night-soft);
+  font-size: var(--fs-d2);
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--night);
+}
+
+.boss-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2) var(--s4);
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.boss-stats svg {
+  color: var(--night);
+}
+
+.boss-fight {
+  flex: none;
+  background: var(--night);
+  color: var(--night-soft);
+  box-shadow: 0 4px 0 var(--night-ink);
+}
+
+.boss-fight:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--night) 92%, white);
+  box-shadow: 0 5px 0 var(--night-ink);
+}
+
+.boss-fight:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--night-ink);
+}
+
+/* Narrow cards: stats in one column, the Fight button across the whole card */
+@container world (max-width: 419px) {
+  .boss-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .boss-fight {
+    flex: 1 1 100%;
+  }
+}
+
 /* Progress bar: a bordered link per solved level (gaps between them), a plain track for the rest */
 .chain-bar {
   display: flex;
@@ -141,6 +234,7 @@
 }
 
 .tile {
+  scroll-margin-top: var(--worlds-head-height);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -180,50 +274,45 @@ a.tile:active {
   font: 800 var(--fs-d3) / 1 var(--font-display);
 }
 
-/* Solved: a big mark (check, or trophy when perfect) with the level number */
+/* Solved: a trophy (silver, or gold when perfect) with the level number inside its cup */
 .tile-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: var(--fs-d2);
+  --trophy-size: 26px;
+  --cup-no-size: 0.55em;
+  --cup-no-lift: -0.14em;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--s1);
+  color: var(--silver-deep);
+  font-size: var(--trophy-size);
   line-height: 1;
 }
 
-/* The level number before the mark: smaller, so two digits and the mark still fit a narrow tile */
-.tile-mark-no {
-  font: 800 0.7em / 1 var(--font-display);
+[data-theme='dark'] .tile-mark {
+  color: var(--silver);
 }
 
-/* The trophy is wider than the check: it stays a bit smaller */
 .tile.is-perfect .tile-mark {
-  --trophy-size: 26px;
   color: var(--goal-deep);
-  font-size: var(--trophy-size);
-  margin-bottom: var(--s1);
 }
 
 [data-theme='dark'] .tile.is-perfect .tile-mark {
   color: var(--goal);
 }
 
-/* Perfect: the number sits inside the trophy's cup instead of before it */
-.tile.is-perfect .tile-mark {
-  --cup-no-size: 0.55em;
-  --cup-no-lift: -0.14em;
-  display: grid;
-  place-items: center;
-}
-
-.tile.is-perfect .tile-mark > * {
+.tile-mark > * {
   grid-area: 1 / 1;
 }
 
-.tile.is-perfect .tile-mark-no {
+.tile-mark-no {
   position: relative;
   z-index: 1;
-  color: var(--on-goal);
-  font-size: var(--cup-no-size);
+  color: var(--on-silver);
+  font: 800 var(--cup-no-size) / 1 var(--font-display);
   transform: translateY(var(--cup-no-lift));
+}
+
+.tile.is-perfect .tile-mark-no {
+  color: var(--on-goal);
 }
 
 .tile-label {
@@ -292,23 +381,32 @@ a.tile:active {
 
 /* Every unlocked level (a link; locked tiles aren't): a slow shine sweeps across */
 a.tile::after {
+  /* ✏️ Tune the shine here */
+  --shine-rest: -15%; /* where it rests (and shows without animation): more negative = further right */
+  --shine-size: 2.5; /* the gradient's width, in tile widths */
+  --shine-angle: 115deg;
+  --shine-duration: 4.5s; /* one cycle: a rest (70% of it, see tile-shine), then the sweep */
+  --shine-end: calc(var(--shine-rest) - var(--shine-size) / (var(--shine-size) - 1) * 100%);
+
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, var(--sheen) 45%, transparent 60%) 0 0 / 250% 100%;
-  animation: tile-shine 4.5s var(--e-in-out) infinite;
+  background: linear-gradient(var(--shine-angle), transparent 30%, var(--sheen) 45%, transparent 60%)
+    var(--shine-rest) 0 / calc(var(--shine-size) * 100%) 100%;
+  animation: tile-shine var(--shine-duration) var(--e-in-out) infinite;
 }
 
+/* Rests, then sweeps right by one copy of the gradient (see --shine-end) */
 @keyframes tile-shine {
   0%,
   70% {
-    background-position: 150% 0;
+    background-position: var(--shine-rest) 0;
   }
 
   100% {
-    background-position: -60% 0;
+    background-position: var(--shine-end) 0;
   }
 }
 

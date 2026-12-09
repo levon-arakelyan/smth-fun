@@ -1,5 +1,26 @@
-// Drawing and dragging of the square root's "roof" over the numbers it covers (see components/RootRoof.jsx).
-// Sizes are in px unless they say otherwise.
+// Drawing and dragging of the marks of range tools over the numbers they cover (see components/RangeMark.jsx):
+// the square root's "roof" and the parentheses. Both are dragged by the same grip, so the ROOF_* drag and
+// motion values below apply to both. Sizes are in px unless they say otherwise.
+import { TOOL } from './tools.js'
+
+/** Texts of each range tool's mark (keys in chainulus.json). */
+export const RANGE_TEXT = {
+  [TOOL.ROOT]: { remove: 'tools.removeRoot', resize: 'tools.resizeRoot', end: 'tools.rootEnd' },
+  [TOOL.PAREN]: { remove: 'tools.removeParen', resize: 'tools.resizeParen', end: 'tools.parenEnd' },
+}
+
+// ---------- Parentheses ----------
+
+/** Each bracket sits this far outside its chip (the closing one: outside the last chip's power badge, if any). */
+export const PAREN_GAP = 2
+
+/** How far each bracket's middle bows out from its ends, in em of the equation's font size. */
+export const PAREN_BULGE_EM = 0.16
+
+/** The brackets' ends sit this far inside the chips' top and bottom. */
+export const PAREN_INSET_Y = 4
+
+// ---------- Square root ----------
 
 /** Height (and width) of the √ sign, in em of the equation's font size. */
 export const ROOF_SIGN_SIZE_EM = 0.6

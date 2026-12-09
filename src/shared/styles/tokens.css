@@ -81,6 +81,10 @@
   --goal-deep: #c98b00;
   --goal-soft: #fff1cc;
   --on-goal: #2a1d00;
+  /* Silver trophy: a level solved, but not in the minimum steps */
+  --silver: #c3c7d4;
+  --silver-deep: #8a90a3;
+  --on-silver: #1f2230;
   --danger: #cc2340;
   --danger-soft: #fce6ea;
   --on-danger: #ffffff;
@@ -137,6 +141,9 @@
   --goal-deep: #b98a10;
   --goal-soft: #3a3115;
   --on-goal: #2a1d00;
+  --silver: #d5d9e6;
+  --silver-deep: #7d8398;
+  --on-silver: #1f2230;
   --danger: #ff7389;
   --danger-soft: #3d1a27;
   --on-danger: #2a0710;

@@ -17,7 +17,7 @@ const STAR_SLOTS = Array.from({ length: STARS_PERFECT }, (_, i) => i)
 
 /**
  * One level in a world's grid, tinted by its difficulty: locked, open (number + difficulty), or solved
- * (its number and a big checkmark, or the number inside a trophy for a perfect solve, over its stars).
+ * (its number inside a trophy, gold for a perfect solve and silver otherwise, over its stars).
  * Every unlocked tile gets a slow shine. The Worlds page animates newly earned stars. A locked level of an open world can be
  * bought: it shows its price, and tapping it asks first (disabled if the player can't afford it).
  *
@@ -80,7 +80,7 @@ export default function LevelTile({ level, unlocking = false, delay, onUnlocked,
         <>
           <span className="tile-mark" aria-hidden="true">
             <span className="tile-mark-no">{level.levelNo}</span>
-            <FontAwesomeIcon icon={stars === STARS_PERFECT ? ICONS.PERFECT : ICONS.SOLVED} />
+            <FontAwesomeIcon icon={ICONS.TROPHY} />
           </span>
           <span className="tile-stars">
             {STAR_SLOTS.map((i) => (

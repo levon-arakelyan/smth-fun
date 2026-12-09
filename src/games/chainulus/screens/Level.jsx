@@ -15,7 +15,7 @@ import { BASE_PATH, LEVEL_ID_PARAM, levelPath, parseLevelId } from '../constants
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
-import { CANCEL_PLACING_KEY, TOOL } from '../constants/tools.js'
+import { CANCEL_PLACING_KEY, TOOL_ORDER } from '../constants/tools.js'
 import { CONFIRM_MOTION } from '../constants/motion.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
 import { AUTO_STEP_PLAN } from '../constants/solver.js'
@@ -25,7 +25,7 @@ import { basicGuide, helpGuide, routesGuide, toolsGuide } from '../logic/guides.
 import { travelToChain } from '../motion/levelMotion.js'
 import { getLevel, getNextLevel, getWorlds } from '../logic/worlds.js'
 import { coinsBalance, getRecord, isLevelUnlocked, isPerfect } from '../logic/progress.js'
-import { canPlacePower, canPlaceRoot, levelToolIds } from '../logic/tools.js'
+import { canPlaceTool, levelToolIds } from '../logic/tools.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import { useLevelGame } from '../logic/useLevelGame.js'
 import CoinsBadge from '../components/CoinsBadge.jsx'
@@ -57,8 +57,8 @@ export default function Level() {
 
 /** How many numbers each tool could still go on. */
 function toolTargets(tools, numberCount) {
-  const count = (canPlace) => Array.from({ length: numberCount }, (_, n) => n).filter((n) => canPlace(tools, n)).length
-  return { [TOOL.ROOT]: count(canPlaceRoot), [TOOL.POWER]: count(canPlacePower) }
+  const count = (id) => Array.from({ length: numberCount }, (_, n) => n).filter((n) => canPlaceTool(tools, id, n, numberCount)).length
+  return Object.fromEntries(TOOL_ORDER.map((id) => [id, count(id)]))
 }
 
 /**
@@ -157,20 +157,20 @@ function LevelView({ level }) {
   const isLevel = ({ worldNo, levelNo }) => level.worldNo === worldNo && level.levelNo === levelNo
   const confirmLabel = t('equation.confirm')
   const guideToolIds = levelToolIds(level)
-  // One guide covers all the level's tools; any of their ids runs it (each tool's id starts it once).
-  const buildToolsGuide = (id) => () => toolsGuide(id, guideToolIds)
+  const hasTools = guideToolIds.length > 0
   const guideBuilders = {
     [GUIDE_ID.BASIC]: () => basicGuide(level, game, confirmLabel),
     [GUIDE_ID.HELP]: () => helpGuide(game.canRevealMin),
     [GUIDE_ID.ROUTES]: routesGuide,
-    ...Object.fromEntries(guideToolIds.map((id) => [GUIDE_ID.tool(id), buildToolsGuide(GUIDE_ID.tool(id))])),
+    ...(hasTools ? { [GUIDE_ID.TOOLS]: () => toolsGuide(guideToolIds) } : {}),
   }
-  // The Help and Tools dropdowns are off on a completed route (Help also when none can be used)
+  // The Help and Tools dropdowns are off on a completed route (Help also when none can be used).
+  // The tools guide starts once, on the first level with any tool.
   const activeGuide = useActiveGuide([
     { id: GUIDE_ID.BASIC, auto: isLevel(GUIDE_LEVEL.BASIC) && !record },
     { id: GUIDE_ID.ROUTES, auto: isLevel(GUIDE_LEVEL.ROUTES) },
     { id: GUIDE_ID.HELP, auto: isLevel(GUIDE_LEVEL.HELP) && hasUsableHelp(game) },
-    ...guideToolIds.map((id) => ({ id: GUIDE_ID.tool(id), auto: !game.completed })),
+    ...(hasTools ? [{ id: GUIDE_ID.TOOLS, auto: !game.completed }] : []),
   ])
   const guideRun = useGuideRun()
 
@@ -190,8 +190,8 @@ function LevelView({ level }) {
       id: GUIDE_MENU_ITEM.TOOLS,
       label: t('guide.menu.tools'),
       icon: ICONS.TOOLS,
-      disabled: guideToolIds.length === 0,
-      onSelect: () => openGuide(GUIDE_ID.tool(guideToolIds[0])),
+      disabled: !hasTools,
+      onSelect: () => openGuide(GUIDE_ID.TOOLS),
     },
   ]
 

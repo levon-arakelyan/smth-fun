@@ -6,6 +6,7 @@ import { ICONS } from '../constants/icons.js'
 import { UNLOCK_COVER } from '../constants/motion.js'
 import { getWorld } from '../logic/worlds.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
+import { BOSS_HEARTS, BOSS_HP, BOSS_REWARD_COINS, BOSS_SECONDS } from '../constants/boss.js'
 import { isSolved, isWorldUnlocked, requiredToUnlock } from '../logic/progress.js'
 import { canAfford, canBuyWorld } from '../logic/shop.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
@@ -15,7 +16,8 @@ import LevelTile from './LevelTile.jsx'
 import UnlockCover from './UnlockCover.jsx'
 
 /**
- * A world: number, name, description, progress chain, and its level tiles. A locked world shows striped, with
+ * A world: number, name, description, progress chain, and its level tiles. The final boss (`world.boss`) shows
+ * its badge and its arena (stats and the Fight button) instead of the count, chain and tiles. A locked world shows striped, with
  * what it takes to open it; the next locked world can also be bought open.
  *
  * Props:
@@ -44,7 +46,7 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
 
   return (
     <section
-      className={`world-card ${unlocked ? '' : 'is-locked'}`}
+      className={`world-card ${unlocked ? '' : 'is-locked'} ${world.boss ? 'is-boss' : ''}`}
       data-world-no={world.worldNo}
       aria-labelledby={unlocked ? headingId : undefined}
       aria-describedby={description ? descriptionId : undefined}
@@ -63,9 +65,11 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
           )}
         </div>
         <div className="world-side">
-          <span className="world-count" aria-hidden="true">
-            {t('worlds.progress', { solved, total })}
-          </span>
+          {!world.boss && (
+            <span className="world-count" aria-hidden="true">
+              {t('worlds.progress', { solved, total })}
+            </span>
+          )}
           {!unlocked && (
             <span className="locked-pill">
               <FontAwesomeIcon icon={ICONS.LOCK} /> {t('worlds.locked')}
@@ -74,9 +78,33 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
         </div>
       </div>
 
-      <ChainProgress solvedLevels={solvedLevels} total={total} />
+      {!world.boss && <ChainProgress solvedLevels={solvedLevels} total={total} />}
 
-      {unlocked ? (
+      {unlocked && world.boss ? (
+        <div className="boss-arena">
+          <span className="boss-avatar" aria-hidden="true">
+            <FontAwesomeIcon icon={ICONS.BOSS} />
+          </span>
+          <ul className="boss-stats">
+            <li>
+              <FontAwesomeIcon icon={ICONS.BOSS_HP} /> {t('boss.hp', { count: BOSS_HP })}
+            </li>
+            <li>
+              <FontAwesomeIcon icon={ICONS.BOSS_HEARTS} /> {t('boss.hearts', { count: BOSS_HEARTS })}
+            </li>
+            <li>
+              <FontAwesomeIcon icon={ICONS.BOSS_TIMER} /> {t('boss.timer', { first: BOSS_SECONDS.FIRST, last: BOSS_SECONDS.LAST })}
+            </li>
+            <li>
+              <FontAwesomeIcon icon={ICONS.COINS} /> {t('boss.reward', { coins: t('coins.amount', { count: BOSS_REWARD_COINS }) })}
+            </li>
+          </ul>
+          {/* TODO: start the fight once the boss mode is built */}
+          <button type="button" className="btn boss-fight">
+            <FontAwesomeIcon icon={ICONS.BOSS_FIGHT} /> {t('boss.fight')}
+          </button>
+        </div>
+      ) : unlocked ? (
         <div className="tiles">
           {world.levels.map((level) => (
             <LevelTile

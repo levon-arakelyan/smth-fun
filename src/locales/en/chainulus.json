@@ -1,20 +1,36 @@
 {
   "worldTexts": {
-    "addition": {
-      "name": "First-grader",
-      "description": "plus, minus, up to 20"
+    "w1": {
+      "name": "Quick Maths",
+      "description": "Two plus two is four, minus one that's three. Plus and minus, up to 20."
     },
-    "multiplication": {
-      "name": "Smart kid",
-      "description": "Mix + and × to grow faster."
+    "w2": {
+      "name": "One Does Not Simply",
+      "description": "One does not simply use one operation. Chain several in a single step and reach up to 50."
     },
-    "subtractionDivision": {
-      "name": "Subtraction & Division",
-      "description": "Bring big numbers down: − and ÷ (exact division only)."
+    "w3": {
+      "name": "Divide and Conquer",
+      "description": "Multiply your army, divide your enemies. Any number goes, as long as it divides exactly."
     },
-    "powerRoot": {
-      "name": "Power & Square root",
-      "description": "Raise numbers to powers and take square roots to make big jumps."
+    "w4": {
+      "name": "Wait, That's Illegal",
+      "description": "Brackets let numbers skip the queue and get calculated first. Totally legal, we checked."
+    },
+    "w5": {
+      "name": "Digits Together Strong",
+      "description": "1 ‖ 2 isn't 3, it's 12. Glue digits together and watch numbers grow sideways."
+    },
+    "w6": {
+      "name": "Rock Bottom",
+      "description": "You've hit rock bottom… and kept digging. Welcome below zero."
+    },
+    "w7": {
+      "name": "Galaxy Brain",
+      "description": "Big brain moves only: |abs|, !, √ and powers. Each one changes a number in its own way."
+    },
+    "w8": {
+      "name": "Boss Music Intensifies",
+      "description": "No levels here. Equations come flying, the clock is ticking: fill every gap before time runs out."
     }
   },
   "difficulty": {
@@ -43,6 +59,15 @@
     "lockedHint_other": "Solve {{count}} levels in {{world}} to unlock",
     "locked": "Locked",
     "unlocked": "Unlocked!"
+  },
+  "boss": {
+    "hp_one": "{{count}} hit to win",
+    "hp_other": "{{count}} hits to win",
+    "hearts_one": "{{count}} life",
+    "hearts_other": "{{count}} lives",
+    "timer": "{{first}}s → {{last}}s per equation",
+    "reward": "Reward: {{coins}}",
+    "fight": "Fight!"
   },
   "level": {
     "label": "World {{world}} · Level {{level}}",
@@ -94,25 +119,31 @@
     "title": "Tools",
     "names": {
       "root": "Square root",
-      "power": "Power"
+      "power": "Power",
+      "paren": "Parentheses"
     },
     "left": "{{count}} left",
     "buttonLabel": "{{name}}, {{count}} left",
     "nameWithExponents": "{{name}} ({{exponents}})",
     "placeOn": {
       "root": "Put a square root on {{value}}",
-      "power": "Raise to a power: {{value}}"
+      "power": "Raise to a power: {{value}}",
+      "paren": "Open parentheses before {{value}}"
     },
     "placeHint": {
       "root": "Tap the first number to put under the square root.",
-      "power": "Tap the number to raise to a power."
+      "power": "Tap the number to raise to a power.",
+      "paren": "Tap the first number to put in parentheses."
     },
     "cancel": "Cancel",
     "removeRoot": "Remove square root",
     "removePower": "Remove power",
+    "removeParen": "Remove parentheses",
     "resizeRoot": "Drag to choose the last number under the square root",
+    "resizeParen": "Drag to choose the last number in the parentheses",
     "resizeNowhere": "Release: no change",
-    "rootEnd": "Ends on number {{no}}"
+    "rootEnd": "Ends on number {{no}}",
+    "parenEnd": "Closes after number {{no}}"
   },
   "history": {
     "title": "History",
@@ -216,8 +247,7 @@
     "tools": {
       "open": "Tools change numbers in the equation. Open them here.",
       "openGroup": "Open the tools.",
-      "power": "Raises a number to a power. Pick it, then tap a number; tap the exponent to change it.",
-      "root": "Takes the square root of one or more numbers. Pick it, tap the first number, then drag the end to cover more.",
+      "all": "Tools change the equation’s numbers. Pick one, and a hint on screen shows what to do.",
       "buyUse": "Out of uses? Buy one more use of a tool for every route of this level."
     },
     "routes": {

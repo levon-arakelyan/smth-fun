@@ -85,7 +85,12 @@ export default function Worlds() {
     const page = pageRef.current
     playEnter(page)
     playNewStars(page, solve.newStars)
-    return () => page.getAnimations({ subtree: true }).forEach((a) => a.cancel())
+    // Only the script's own animations: cancelling a CSS one (the tiles' shine) would stop it for good
+    return () =>
+      page
+        .getAnimations({ subtree: true })
+        .filter((a) => a.constructor === Animation)
+        .forEach((a) => a.cancel())
   }, [solve])
 
   const handleUnlocked = (key) => {
@@ -121,17 +126,20 @@ export default function Worlds() {
 
   return (
     <main className="worlds" ref={pageRef}>
-      <div className="topbar">
-        <Link to={ROUTES.HOME} className="btn">
-          <FontAwesomeIcon icon={ICONS.BACK} /> {t('worlds.back')}
-        </Link>
-        <span className="topbar-spacer" />
-        <SettingsMenu />
-      </div>
+      {/* The top bar, title and coins stay at the top while the worlds scroll under them */}
+      <div className="worlds-head">
+        <div className="topbar">
+          <Link to={ROUTES.HOME} className="btn">
+            <FontAwesomeIcon icon={ICONS.BACK} /> {t('worlds.back')}
+          </Link>
+          <span className="topbar-spacer" />
+          <SettingsMenu />
+        </div>
 
-      <div className="page-head">
-        <h1 className="page-title">{t('worlds.title')}</h1>
-        <CoinsBadge coins={coinsBalance(progress, worlds)} />
+        <div className="page-head">
+          <h1 className="page-title">{t('worlds.title')}</h1>
+          <CoinsBadge coins={coinsBalance(progress, worlds)} />
+        </div>
       </div>
 
       <div className="world-list">

@@ -523,13 +523,31 @@
   flex: none;
 }
 
-/* Room for the √ sign before a root's first number, and for a power badge after a number */
+/* Room for the √ sign before a root's first number, for the brackets around parentheses' numbers, and for a
+   power badge after a number (plus the closing bracket after it) */
+.num {
+  --pow-room: 0.72em;
+  --paren-room: 0.3em;
+}
+
 .num.is-root-start {
   margin-left: 0.62em;
 }
 
+.num.is-paren-start {
+  margin-left: var(--paren-room);
+}
+
+.num.is-paren-end {
+  margin-right: var(--paren-room);
+}
+
 .num.has-pow {
-  margin-right: 0.72em;
+  margin-right: var(--pow-room);
+}
+
+.num.has-pow.is-paren-end {
+  margin-right: calc(var(--pow-room) + var(--paren-room));
 }
 
 /* Number / operator chips */
@@ -765,7 +783,7 @@ button.chip.pow-btn:hover {
   transform: translate(50%, -50%) scale(1.15);
 }
 
-/* Square-root roofs */
+/* Marks of range tools: square-root roofs and parentheses (see RangeMark.jsx) */
 .roof-layer {
   position: absolute;
   inset: 0;
@@ -871,7 +889,7 @@ button.chip.pow-btn:hover {
   color: var(--ink-3);
 }
 
-/* Rendered on the page (see RootRoof.jsx), placed in screen coordinates */
+/* Rendered on the page (see RangeMark.jsx), placed in screen coordinates */
 .grip-tip {
   position: fixed;
   z-index: 6;
@@ -1264,9 +1282,9 @@ button.chip.pow-btn:hover {
   margin: 6px auto 4px;
   overflow: hidden;
   border-radius: 30px;
-  background: var(--success);
-  box-shadow: 0 7px 0 color-mix(in oklab, var(--success) 70%, black);
-  color: var(--on-success);
+  background: linear-gradient(160deg, var(--silver), var(--silver-deep));
+  box-shadow: 0 7px 0 color-mix(in oklab, var(--silver-deep) 80%, black);
+  color: white;
   font-size: 42px;
 }
 

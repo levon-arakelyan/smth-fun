@@ -8,7 +8,8 @@ import {
 } from '../constants/equality.js'
 import { OP } from '../constants/operations.js'
 import { OPERATIONS, isKnownOp } from './operations.js'
-import { NO_TOOLS, sanitizeTools, validateTools } from './tools.js'
+import { TOOL } from '../constants/tools.js'
+import { NO_TOOLS, rangesOf, sanitizeTools, validateTools } from './tools.js'
 
 /*
  * A level's `equality` is a list of segments: op, number, op, number, ...
@@ -123,7 +124,7 @@ function calculateFlat(values, ops) {
 
 /**
  * Calculates `start choices...` with the applied `tools` (see tools.js).
- * Order: powers, then each root's expression, then everything with normal precedence.
+ * Order: powers, then each root's and parentheses' expression, then everything with normal precedence.
  * Returns { value } or { error: EVAL_ERROR.* }.
  */
 export function evaluate(start, level, choices, tools = NO_TOOLS) {
@@ -136,17 +137,18 @@ export function evaluate(start, level, choices, tools = NO_TOOLS) {
     values.push(result.value)
   }
 
-  // Right to left, so the positions of the roots still to do don't shift.
-  const roots = [...tools.roots].sort((a, b) => b.from - a.from)
-  for (const { from, to } of roots) {
+  // Right to left, so the positions of the ranges still to do don't shift.
+  const ranges = rangesOf(tools).reverse()
+  for (const { tool, from, to } of ranges) {
     // Number n is values[n + 1]; ops[n] sits right before it, so the ops inside are ops[from + 1..to].
     const first = from + 1
     const count = to - from + 1
     const inner = calculateFlat(values.slice(first, first + count), ops.slice(first, first + count - 1))
     if ('error' in inner) return inner
-    const root = squareRoot(inner.value)
-    if ('error' in root) return root
-    values.splice(first, count, root.value)
+    // Parentheses only group; a root also takes the square root of what it groups.
+    const grouped = tool === TOOL.ROOT ? squareRoot(inner.value) : inner
+    if ('error' in grouped) return grouped
+    values.splice(first, count, grouped.value)
     ops.splice(first, count - 1)
   }
 
@@ -172,12 +174,19 @@ export const formatOperand = (value, bracketed) => {
   return bracketed && value < 0 ? `${NEGATIVE_BRACKETS.open}${shown}${NEGATIVE_BRACKETS.close}` : shown
 }
 
-/** The left side of a saved step of `level`, as LaTeX for KaTeX: "6 \times 4^{2}", "2 + \sqrt{7 + 9}". */
+/** How a range tool opens and closes in LaTeX. */
+const RANGE_TEX = {
+  [TOOL.ROOT]: { open: '\\sqrt{', close: '}' },
+  [TOOL.PAREN]: { open: '\\left(', close: '\\right)' },
+}
+
+/** The left side of a saved step of `level`, as LaTeX for KaTeX: "6 \times 4^{2}", "2 + \sqrt{7 + 9}", "2 \times \left(3 + 4\right)". */
 export function stepExpressionTex(step, level) {
   const tools = step.tools ?? NO_TOOLS
   const { bases, ops } = toTerms(step.from, level.equality, step.choices, tools)
-  const opens = new Set(tools.roots.map((root) => root.from))
-  const closes = new Set(tools.roots.map((root) => root.to))
+  const ranges = rangesOf(tools)
+  const opens = new Map(ranges.map((range) => [range.from, RANGE_TEX[range.tool].open]))
+  const closes = new Map(ranges.map((range) => [range.to, RANGE_TEX[range.tool].close]))
 
   const parts = bases.map(({ base, power }, i) => {
     // The current value (i = 0) never follows an operator nor carries a power, so it needs no brackets.
@@ -186,7 +195,7 @@ export function stepExpressionTex(step, level) {
     const term = power === null ? shown : `${shown}^{${power}}`
     const n = i - 1
     const op = OPERATIONS[ops[n]]?.tex ?? ops[n]
-    return `${op} ${opens.has(n) ? '\\sqrt{' : ''}${term}${closes.has(n) ? '}' : ''}`
+    return `${op} ${opens.get(n) ?? ''}${term}${closes.get(n) ?? ''}`
   })
   return parts.join(' ')
 }

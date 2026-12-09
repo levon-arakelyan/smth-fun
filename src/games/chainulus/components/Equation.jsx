@@ -11,15 +11,10 @@ import { VALUE_RANGE } from '../constants/equality.js'
 import { VALUE_ROLL } from '../constants/motion.js'
 import { collapseInto, flipIn, rollValue, shakeError } from '../motion/levelMotion.js'
 import { formatNumber, formatOperand, numberSegments } from '../logic/equality.js'
-import { canPlacePower, canPlaceRoot, powerOf, rootEndLimit } from '../logic/tools.js'
+import { canPlaceTool, powerOf, rangeEndLimit, rangeMinEnd, rangesOf } from '../logic/tools.js'
 import ChipPicker from './ChipPicker.jsx'
 import PowerBadge from './PowerBadge.jsx'
-import RootRoof from './RootRoof.jsx'
-
-const CAN_PLACE = {
-  [TOOL.ROOT]: canPlaceRoot,
-  [TOOL.POWER]: canPlacePower,
-}
+import RangeMark from './RangeMark.jsx'
 
 /**
  * An element's box relative to `row`, from its layout position: transforms (a badge popping in, a pressed chip)
@@ -56,7 +51,7 @@ const FOLDING_PARTS = '.eq-op, .op-chip, .num, .eq-eq, .roof-layer'
  * The equation card: `current  op  number ...  =  result`, the reason when it can't be calculated, and CONFIRM.
  * Operators and numbers with several options are chips that open a picker. While a tool is being placed
  * (`placing`), the numbers it can go on become tap targets and the rest dims. Placed powers sit at their number's
- * top-right; placed roots draw a roof over their numbers. A completed route shows only that the target was reached.
+ * top-right; placed roots draw a roof over their numbers, placed parentheses a bracket on each side (see RangeMark). A completed route shows only that the target was reached.
  *
  * Motion: a changed result flips in, a new error shakes the row, and the current value rolls when it changes
  * (Undo, Clear, another route). CONFIRM's sequence is run by the Level screen through `ref`:
@@ -77,6 +72,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   const { currentValue, selection, preview, completed, steps } = game
   const routeId = game.activeRoute.id
   const { tools } = selection
+  const ranges = rangesOf(tools)
   const hasError = 'error' in preview
   const numbers = numberSegments(level.equality)
   // The basic guide points at the first number / operator the player can change
@@ -127,11 +123,11 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
     if (hasError && !before.error) shakeError(scrollRef.current, messageRef.current)
   }, [routeId, steps.length, currentValue, resultText, hasError, completed])
 
-  // Roofs are drawn from the chips' real positions: measure after every render (a picked option or a placed tool
-  // moves things) and whenever the row resizes or the fonts finish loading.
+  // Roofs and parentheses are drawn from the chips' real positions: measure after every render (a picked option or
+  // a placed tool moves things) and whenever the row resizes or the fonts finish loading.
   useLayoutEffect(() => {
     const row = rowRef.current
-    if (!row || tools.roots.length === 0) return
+    if (!row || ranges.length === 0) return
     const update = () => {
       const next = measureRow(row, numbers.map((_, n) => numberRefs.current[n]))
       setLayout((prev) => (prev && sameLayout(prev, next) ? prev : next))
@@ -144,8 +140,8 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   })
 
   function place(n) {
-    if (placing === TOOL.ROOT) game.placeRoot(n)
     if (placing === TOOL.POWER) game.placePower(n)
+    else game.placeRange(placing, n)
     setJustPlaced({ tool: placing, n })
     onPlaced()
   }
@@ -192,8 +188,9 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
             const numberSegment = level.equality[segmentIndex]
             const value = numberSegment.options[selection.options[segmentIndex]]
             const power = powerOf(tools, n)
-            const startsRoot = tools.roots.some((root) => root.from === n)
-            const isTarget = placing && CAN_PLACE[placing](tools, n)
+            const startsRange = ranges.find((range) => range.from === n)
+            const endsParen = ranges.some((range) => range.tool === TOOL.PAREN && range.to === n)
+            const isTarget = placing && canPlaceTool(tools, placing, n, numbers.length)
             const multi = numberSegment.options.length > 1
 
             let chip
@@ -235,7 +232,8 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
 
             const numberClass = [
               'num',
-              startsRoot && 'is-root-start',
+              startsRange && `is-${startsRange.tool}-start`,
+              endsParen && 'is-paren-end',
               power && 'has-pow',
               placing && (isTarget ? 'is-target' : 'is-not-target'),
               dropTarget === n && 'is-drop',
@@ -292,21 +290,23 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
             <span>{resultText}</span>
           </span>
 
-          {layout && tools.roots.length > 0 && (
+          {layout && ranges.length > 0 && (
             <div className="roof-layer">
-              {tools.roots.map((root) => (
-                <RootRoof
-                  key={root.from}
+              {ranges.map((range) => (
+                <RangeMark
+                  key={`${range.tool}-${range.from}`}
+                  tool={range.tool}
                   rowRef={rowRef}
                   layout={layout}
-                  from={root.from}
-                  to={root.to}
-                  limit={rootEndLimit(tools, root.from, numbers.length)}
-                  onResize={(to) => game.resizeRoot(root.from, to)}
-                  onRemove={() => game.removeRoot(root.from)}
+                  from={range.from}
+                  to={range.to}
+                  minEnd={rangeMinEnd(range.tool, range.from)}
+                  limit={rangeEndLimit(tools, range.from, numbers.length)}
+                  onResize={(to) => game.resizeRange(range.tool, range.from, to)}
+                  onRemove={() => game.removeRange(range.tool, range.from)}
                   onDropTarget={setDropTarget}
                   interactive={interactive}
-                  animateIn={justPlaced?.tool === TOOL.ROOT && justPlaced.n === root.from}
+                  animateIn={justPlaced?.tool === range.tool && justPlaced.n === range.from}
                 />
               ))}
             </div>

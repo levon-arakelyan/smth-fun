@@ -9,7 +9,7 @@ import { STARS_PERFECT, STARS_SOLVED } from '../constants/game.js'
 import { celebrate } from '../motion/celebrate.js'
 
 /**
- * Content of the level-complete pop-up: a badge (a trophy for a perfect solve, else a check), the stars earned,
+ * Content of the level-complete pop-up: a badge (a gold trophy for a perfect solve, else a silver one), the stars earned,
  * how it went, the coins this solve earned, the player's best against the minimum, and what to do next.
  * It celebrates when it opens: the badge pops, the stars spin in, the coin chips pop, and confetti bursts out
  * (a perfect solve adds a sheen, a ring and more confetti).
@@ -59,7 +59,7 @@ export default function LevelComplete({
   return (
     <div className={`level-complete ${perfect ? 'is-perfect' : ''}`}>
       <div ref={badgeRef} className="win-badge" aria-hidden="true">
-        <FontAwesomeIcon icon={perfect ? ICONS.PERFECT : ICONS.SOLVED} />
+        <FontAwesomeIcon icon={ICONS.TROPHY} />
         {perfect && <span ref={sheenRef} className="win-sheen" />}
       </div>
       <div ref={starsRef} className="win-stars" role="img" aria-label={t('level.stars', { count: earnedStars, max: STARS_PERFECT })}>

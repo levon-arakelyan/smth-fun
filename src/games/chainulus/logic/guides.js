@@ -96,21 +96,19 @@ export function helpGuide(canRevealMin) {
 }
 
 /**
- * The level's tools, like the help guide: the player opens the Tools dropdown, then each tool and buying a use
- * are described in turn. It covers all the level's tools, so it marks each tool's guide done.
+ * The tools, like the help guide: the player opens the Tools dropdown, then all the level's tools are outlined
+ * together with one general text (each tool shows its own hint on screen once picked), then buying a use.
  *
- *   id       the tool guide that runs (GUIDE_ID.tool(...))
  *   toolIds  the level's tools, in the list's order
  */
-export function toolsGuide(id, toolIds) {
+export function toolsGuide(toolIds) {
   return {
-    id,
+    id: GUIDE_ID.TOOLS,
     ns: NAMESPACES.CHAINULUS,
-    doneIds: toolIds.map(GUIDE_ID.tool),
     steps: [
       { target: TOOLS_CONTROL, text: 'guide.tools.open', advance: CLICK },
       openGroupStep(ACTION_GROUP.TOOLS, 'guide.tools.openGroup'),
-      ...toolIds.map((toolId) => ({ target: GUIDE_TARGET.toolOption(toolId), text: `guide.tools.${toolId}`, advance: NEXT, backIfMissing: true })),
+      { target: toolIds.map(GUIDE_TARGET.toolOption), highlightAll: true, text: 'guide.tools.all', advance: NEXT, backIfMissing: true },
       // All the "+1" options together
       { target: toolIds.map(GUIDE_TARGET.toolBuyOption), highlightAll: true, text: 'guide.tools.buyUse', advance: NEXT, backIfMissing: true },
     ],
