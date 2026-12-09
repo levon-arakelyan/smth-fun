@@ -1,16 +1,20 @@
 {
   "worldTexts": {
     "addition": {
-      "name": "Addition"
+      "name": "First-grader",
+      "description": "plus, minus, up to 20"
     },
     "multiplication": {
-      "name": "Multiplication"
+      "name": "Smart kid",
+      "description": "Mix + and × to grow faster."
     },
     "subtractionDivision": {
-      "name": "Subtraction & Division"
+      "name": "Subtraction & Division",
+      "description": "Bring big numbers down: − and ÷ (exact division only)."
     },
     "powerRoot": {
-      "name": "Power & Square root"
+      "name": "Power & Square root",
+      "description": "Raise numbers to powers and take square roots to make big jumps."
     }
   },
   "difficulty": {
@@ -31,7 +35,6 @@
   "worlds": {
     "title": "Worlds",
     "back": "Back",
-    "worldNo": "World {{no}}",
     "lockedRegion": "World {{no}}: {{name}}, locked",
     "progress": "{{solved}}/{{total}}",
     "progressLabel": "Progress",

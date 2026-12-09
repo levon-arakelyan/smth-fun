@@ -15,7 +15,7 @@ import LevelTile from './LevelTile.jsx'
 import UnlockCover from './UnlockCover.jsx'
 
 /**
- * A world: number, name, progress chain, and its level tiles. A locked world shows striped, with
+ * A world: number, name, description, progress chain, and its level tiles. A locked world shows striped, with
  * what it takes to open it; the next locked world can also be bought open.
  *
  * Props:
@@ -28,10 +28,14 @@ import UnlockCover from './UnlockCover.jsx'
  *   onBuyWorld(world) the player wants to buy this world open
  */
 export default function WorldCard({ world, unlocking = false, unlockingLevelIds = [], delay, onUnlocked, onBuyLevel, onBuyWorld }) {
-  const { t } = useTranslation(NAMESPACES.CHAINULUS)
+  const { t, i18n } = useTranslation(NAMESPACES.CHAINULUS)
   const { progress } = useProgress()
   const headingId = useId()
+  const descriptionId = useId()
   const name = t(`worldTexts.${world.key}.name`)
+  const descriptionKey = `worldTexts.${world.key}.description`
+  // A world without a description shows none (not the raw key).
+  const description = i18n.exists(descriptionKey, { ns: NAMESPACES.CHAINULUS }) ? t(descriptionKey) : null
   const unlocked = isWorldUnlocked(progress, world)
   const prevWorld = getWorld(world.worldNo - 1)
   const solvedLevels = world.levels.filter((level) => isSolved(progress, level.id))
@@ -43,6 +47,7 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
       className={`world-card ${unlocked ? '' : 'is-locked'}`}
       data-world-no={world.worldNo}
       aria-labelledby={unlocked ? headingId : undefined}
+      aria-describedby={description ? descriptionId : undefined}
       aria-label={unlocked ? undefined : t('worlds.lockedRegion', { no: world.worldNo, name })}
     >
       <div className="world-top">
@@ -50,8 +55,12 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
           {world.worldNo}
         </span>
         <div className="world-meta">
-          <p className="world-kicker">{t('worlds.worldNo', { no: world.worldNo })}</p>
           <h2 id={headingId}>{name}</h2>
+          {description && (
+            <p id={descriptionId} className="world-desc">
+              {description}
+            </p>
+          )}
         </div>
         <div className="world-side">
           <span className="world-count" aria-hidden="true">

@@ -1,16 +1,20 @@
 {
   "worldTexts": {
     "addition": {
-      "name": "Գումարում"
+      "name": "Գումարում",
+      "description": "Գումարելով հասեք նպատակին։"
     },
     "multiplication": {
-      "name": "Արտադրյալ"
+      "name": "Արտադրյալ",
+      "description": "Համադրեք + և ×՝ ավելի արագ աճելու համար։"
     },
     "subtractionDivision": {
-      "name": "Հանում և բաժանում"
+      "name": "Հանում և բաժանում",
+      "description": "Իջեցրեք մեծ թվերը՝ − և ÷ (միայն առանց մնացորդի բաժանում)։"
     },
     "powerRoot": {
-      "name": "Աստիճան և արմատ"
+      "name": "Աստիճան և արմատ",
+      "description": "Բարձրացրեք թվերը աստիճան և հանեք քառակուսի արմատ՝ մեծ թռիչքներ անելու համար։"
     }
   },
   "difficulty": {
@@ -31,7 +35,6 @@
   "worlds": {
     "title": "Աշխարհներ",
     "back": "Հետ",
-    "worldNo": "Աշխարհ {{no}}",
     "lockedRegion": "Աշխարհ {{no}}՝ {{name}}, փակ է",
     "progress": "{{solved}}/{{total}}",
     "progressLabel": "Պրոգրես",

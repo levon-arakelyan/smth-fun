@@ -9,9 +9,14 @@ const { ADD, SUB, MUL, DIV } = OP
  * ✏️  Chainulus content: edit this file to add or change worlds and levels.
  *
  * World:
- *   key           names the world's texts: its name is in
- *                 src/locales/<language>/chainulus.json under "worldTexts.<key>" (add them for every language)
+ *   key           names the world's texts: its name and description (shown under the name on the Worlds page)
+ *                 are in src/locales/<language>/chainulus.json under "worldTexts.<key>.name" / ".description"
+ *                 (add them for every language)
  *   unlockPercent optional: % of this world's levels to solve before the NEXT world opens (default 70)
+ *   coins         optional: coins for solving a level of this world, per difficulty id; difficulties left out
+ *                 keep their default (DIFFICULTY in constants/difficulty.js). A level's own `coins` still wins.
+ *                   coins: { [HARD.id]: 60, [NIGHTMARE.id]: 100 }
+ *   bonusCoins    optional: min-steps bonus for this world's levels (default 10). A level's own `bonusCoins` still wins.
  *   levels        the world's levels, in order. The number of levels = length of this array.
  *
  * Level:
@@ -26,8 +31,9 @@ const { ADD, SUB, MUL, DIV } = OP
  *                 when the step is calculated. Tools go on numbers only, never on the current value.
  *                   root:  { uses }             a square root over one or more neighbouring numbers
  *                   power: { uses, exponents }  raises one number to one of `exponents`
- *   coins         optional: coins for solving the level (default: the difficulty's coins)
- *   bonusCoins    optional: extra coins for solving it in minSteps (default 10)
+ *   coins         optional: coins for solving the level (default: the world's `coins` for its difficulty,
+ *                 else the difficulty's coins)
+ *   bonusCoins    optional: extra coins for solving it in minSteps (default: the world's `bonusCoins`, else 10)
  *
  * Writing segments: the full form and the short helpers are the same thing:
  *   { type: SEGMENT.OP, options: [OP.ADD] }      ===  op(OP.ADD)

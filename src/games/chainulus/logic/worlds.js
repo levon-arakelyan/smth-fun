@@ -1,11 +1,21 @@
 import { WORLDS } from '../data/worlds.js'
 import { DEFAULT_UNLOCK_PERCENT, FIRST_LEVEL, FIRST_WORLD, MIN_STEPS_BONUS_COINS } from '../constants/game.js'
 import { makeLevelId } from '../constants/routes.js'
+import { DIFFICULTY } from '../constants/difficulty.js'
 import { validateLevel } from './equality.js'
+
+const DIFFICULTY_IDS = new Set(Object.values(DIFFICULTY).map((difficulty) => difficulty.id))
+
+/** Reports keys of a world's `coins` table that aren't difficulty ids (a typo would be silently ignored). */
+function checkWorldCoins(world, worldNo) {
+  const unknown = Object.keys(world.coins ?? {}).filter((id) => !DIFFICULTY_IDS.has(id))
+  if (unknown.length > 0) console.error(`[Chainulus] World ${worldNo}: unknown difficulties in \`coins\`: ${unknown.join(', ')}`)
+}
 
 // Turn the raw content into ready-to-use objects: fill defaults, add numbers and ids.
 const worlds = WORLDS.map((world, worldIndex) => {
   const worldNo = worldIndex + FIRST_WORLD
+  checkWorldCoins(world, worldNo)
   return {
     ...world,
     worldNo,
@@ -24,8 +34,9 @@ const worlds = WORLDS.map((world, worldIndex) => {
         levelNo,
         id,
         errors,
-        coins: level.coins ?? level.difficulty.coins,
-        bonusCoins: level.bonusCoins ?? MIN_STEPS_BONUS_COINS,
+        // The level's own value, else the world's, else the default.
+        coins: level.coins ?? world.coins?.[level.difficulty.id] ?? level.difficulty.coins,
+        bonusCoins: level.bonusCoins ?? world.bonusCoins ?? MIN_STEPS_BONUS_COINS,
       }
     }),
   }
