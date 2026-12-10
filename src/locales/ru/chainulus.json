@@ -61,6 +61,7 @@
     "progress": "{{solved}}/{{total}}",
     "progressLabel": "Прогресс",
     "progressText": "Решено {{solved}} из {{total}}",
+    "solvedTotal": "Решено {{solved}}/{{total}}",
     "lockedHint_one": "Реши {{count}} уровень в мире «{{world}}», чтобы открыть",
     "lockedHint_few": "Реши {{count}} уровня в мире «{{world}}», чтобы открыть",
     "lockedHint_many": "Реши {{count}} уровней в мире «{{world}}», чтобы открыть",

@@ -55,6 +55,7 @@
     "progress": "{{solved}}/{{total}}",
     "progressLabel": "Progress",
     "progressText": "{{solved}} of {{total}} solved",
+    "solvedTotal": "{{solved}}/{{total}} solved",
     "lockedHint_one": "Solve {{count}} level in {{world}} to unlock",
     "lockedHint_other": "Solve {{count}} levels in {{world}} to unlock",
     "locked": "Locked",

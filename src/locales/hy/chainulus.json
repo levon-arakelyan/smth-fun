@@ -55,6 +55,7 @@
     "progress": "{{solved}}/{{total}}",
     "progressLabel": "Պրոգրես",
     "progressText": "Լուծված է {{total}}-ից {{solved}}-ը",
+    "solvedTotal": "Լուծված է {{solved}}/{{total}}",
     "lockedHint_one": "Լուծիր {{count}} մակարդակ «{{world}}» աշխարհում՝ բացելու համար",
     "lockedHint_other": "Լուծիր {{count}} մակարդակ «{{world}}» աշխարհում՝ բացելու համար",
     "locked": "Փակ է",

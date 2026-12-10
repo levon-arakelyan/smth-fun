@@ -12,7 +12,7 @@ import { ICONS } from '../constants/icons.js'
 import { NEW_STARS, WORLDS_ENTER } from '../constants/motion.js'
 import { getWorlds } from '../logic/worlds.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
-import { coinsBalance } from '../logic/progress.js'
+import { coinsBalance, solvedTotal } from '../logic/progress.js'
 import { buyLevel, buyWorld, canAfford } from '../logic/shop.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import CoinsBadge from '../components/CoinsBadge.jsx'
@@ -72,6 +72,7 @@ export default function Worlds() {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const { progress, lastSolve, clearLastSolve, purchase } = useProgress()
   const worlds = getWorlds()
+  const { solved, total } = solvedTotal(progress, worlds)
   const pageRef = useRef(null)
   usePageEnter(pageRef, PAGE_DEPTH.GAME_HOME)
 
@@ -126,19 +127,23 @@ export default function Worlds() {
 
   return (
     <main className="worlds" ref={pageRef}>
-      {/* The top bar, title and coins stay at the top while the worlds scroll under them */}
+      {/* The top bar (with the coins) and the title (with the levels solved in all worlds) stay at the top while
+          the worlds scroll under them */}
       <div className="worlds-head">
         <div className="topbar">
           <Link to={ROUTES.HOME} className="btn">
             <FontAwesomeIcon icon={ICONS.BACK} /> {t('worlds.back')}
           </Link>
           <span className="topbar-spacer" />
+          <CoinsBadge coins={coinsBalance(progress, worlds)} />
           <SettingsMenu />
         </div>
 
         <div className="page-head">
           <h1 className="page-title">{t('worlds.title')}</h1>
-          <CoinsBadge coins={coinsBalance(progress, worlds)} />
+          <span className="solved-badge" role="img" aria-label={t('worlds.progressText', { solved, total })}>
+            {t('worlds.solvedTotal', { solved, total })}
+          </span>
         </div>
       </div>
 

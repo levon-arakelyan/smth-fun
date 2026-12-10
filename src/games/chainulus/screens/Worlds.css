@@ -36,7 +36,21 @@
   margin: 0;
 }
 
-/* Narrow screens: a smaller title, so it fits beside the coins badge */
+/* Levels solved in all worlds, beside the title (like the coins badge, in the success color) */
+.solved-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--success) 45%, transparent) inset;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Narrow screens: a smaller title, so it fits beside the solved badge */
 @container app (max-width: 499px) {
   .page-head .page-title {
     font-size: var(--fs-d2);

@@ -81,6 +81,12 @@ export function levelStars(progress, level) {
 export const solvedCount = (progress, world) =>
   world.levels.filter((level) => isSolved(progress, level.id)).length
 
+/** Solved levels of the whole game, locked worlds included ({ solved, total }); a boss world has no levels. */
+export const solvedTotal = (progress, worlds) => ({
+  solved: worlds.reduce((sum, world) => sum + solvedCount(progress, world), 0),
+  total: worlds.reduce((sum, world) => sum + world.levels.length, 0),
+})
+
 /** How many levels of `world` must be solved to open the next world. */
 export const requiredToUnlock = (world) => Math.ceil((world.levels.length * world.unlockPercent) / PERCENT)
 
