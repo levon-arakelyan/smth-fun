@@ -8,7 +8,7 @@ import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
 import { GUIDE_TARGET } from '../constants/guides.js'
-import { ROUTE_NAME_MAX_LENGTH } from '../constants/game.js'
+import { ROUTE_NAME_MAX_LENGTH, ROUTES_PER_PAGE } from '../constants/game.js'
 
 const RENAME_KEYS = { SAVE: 'Enter', CANCEL: 'Escape' }
 
@@ -23,7 +23,8 @@ function RouteMeta({ route, completed }) {
 }
 
 /**
- * The active route (tap it to switch routes or start a new one), with rename, delete and new-route buttons.
+ * The active route (tap it to switch routes), with rename, delete and new-route buttons.
+ * The dropdown lists ROUTES_PER_PAGE routes per page, opening on the active route's page.
  * Renaming swaps the row for a text field with a character counter.
  * `game` is the level game (useLevelGame).
  */
@@ -33,11 +34,14 @@ export default function RouteRow({ game }) {
   const listId = useId()
   const buttonRef = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [page, setPage] = useState(0)
   const [draft, setDraft] = useState(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   const closeDelete = useCallback(() => setDeleteOpen(false), [])
   const completed = game.isRouteCompleted(activeRoute)
+  const pages = Math.ceil(levelRoutes.list.length / ROUTES_PER_PAGE)
+  const pageRoutes = levelRoutes.list.slice(page * ROUTES_PER_PAGE, (page + 1) * ROUTES_PER_PAGE)
   // A route the player didn't name shows as "Route N" in their language.
   const nameOf = (route) => route.name ?? t('routes.defaultName', { no: route.no })
 
@@ -55,6 +59,11 @@ export default function RouteRow({ game }) {
   function handleDelete() {
     if (activeRoute.steps.length === 0) game.deleteRoute(activeRoute.id)
     else setDeleteOpen(true)
+  }
+
+  function toggleMenu() {
+    if (!menuOpen) setPage(Math.floor(levelRoutes.list.indexOf(activeRoute) / ROUTES_PER_PAGE))
+    setMenuOpen(!menuOpen)
   }
 
   function pick(run) {
@@ -98,7 +107,7 @@ export default function RouteRow({ game }) {
         ref={buttonRef}
         type="button"
         className="btn route-btn"
-        onClick={() => setMenuOpen((open) => !open)}
+        onClick={toggleMenu}
         aria-haspopup="listbox"
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? listId : undefined}
@@ -125,7 +134,14 @@ export default function RouteRow({ game }) {
           <FontAwesomeIcon icon={ICONS.DELETE} />
         </button>
       )}
-      <button type="button" className="btn icon-btn" onClick={game.newRoute} aria-label={t('routes.new')} title={t('routes.new')}>
+      <button
+        type="button"
+        className="btn icon-btn"
+        onClick={game.newRoute}
+        aria-label={t('routes.new')}
+        title={t('routes.new')}
+        {...guideTarget(GUIDE_TARGET.NEW_ROUTE_BUTTON)}
+      >
         <FontAwesomeIcon icon={ICONS.NEW_ROUTE} />
       </button>
 
@@ -134,7 +150,7 @@ export default function RouteRow({ game }) {
           {t('routes.label')}
         </p>
         <div className="popover-list" role="listbox" aria-label={t('routes.label')}>
-          {levelRoutes.list.map((route) => (
+          {pageRoutes.map((route) => (
             <button
               key={route.id}
               type="button"
@@ -150,16 +166,33 @@ export default function RouteRow({ game }) {
             </button>
           ))}
         </div>
-        <hr className="popover-divider" />
-        <button
-          type="button"
-          className="popover-option route-add"
-          onClick={() => pick(game.newRoute)}
-          {...guideTarget(GUIDE_TARGET.NEW_ROUTE_OPTION)}
-        >
-          <FontAwesomeIcon icon={ICONS.NEW_ROUTE} />
-          <span className="route-name">{t('routes.new')}</span>
-        </button>
+        {pages > 1 && (
+          <div className="route-pages">
+            <button
+              type="button"
+              className="btn btn-ghost icon-btn"
+              onClick={() => setPage(page - 1)}
+              disabled={page === 0}
+              aria-label={t('routes.prevPage')}
+              title={t('routes.prevPage')}
+            >
+              <FontAwesomeIcon icon={ICONS.PREV_PAGE} />
+            </button>
+            <span className="route-page" aria-live="polite">
+              {t('routes.page', { page: page + 1, pages })}
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost icon-btn"
+              onClick={() => setPage(page + 1)}
+              disabled={page === pages - 1}
+              aria-label={t('routes.nextPage')}
+              title={t('routes.nextPage')}
+            >
+              <FontAwesomeIcon icon={ICONS.NEXT_PAGE} />
+            </button>
+          </div>
+        )}
       </Popover>
 
       <ConfirmModal

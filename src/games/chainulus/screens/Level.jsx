@@ -18,7 +18,6 @@ import { ICONS } from '../constants/icons.js'
 import { CANCEL_PLACING_KEY, TOOL_ORDER } from '../constants/tools.js'
 import { CONFIRM_MOTION } from '../constants/motion.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
-import { AUTO_STEP_PLAN } from '../constants/solver.js'
 import { ACTION_GROUP } from '../constants/actions.js'
 import { GUIDE_ID, GUIDE_LEVEL, GUIDE_MENU_ITEM } from '../constants/guides.js'
 import { basicGuide, helpGuide, routesGuide, toolsGuide } from '../logic/guides.js'
@@ -69,8 +68,8 @@ function toolTargets(tools, numberCount, fixed, powered) {
  * current value while the step flies into History, and, if the goal was reached, the "Completed" badge pops and
  * the level-complete pop-up celebrates.
  *
- * Paid help (tool uses, the minimum, auto step) asks first in a PurchaseModal. A bought auto step puts its move
- * in the equation (on a new route if the goal can't be reached from the current value) and plays CONFIRM.
+ * Paid help (tool uses, the minimum, the first step) asks first in a PurchaseModal. A bought first step is put in
+ * the equation (on a new route if the active one has steps) and plays CONFIRM.
  */
 function LevelView({ level }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
@@ -93,12 +92,10 @@ function LevelView({ level }) {
   const [placingState, setPlacing] = useState(null)
   const placing = game.completed ? null : placingState
   const stopPlacing = useCallback(() => setPlacing(null), [])
-  // The purchase being asked about: { kind, icon, message, affordable, toolId?, plan? }, or null.
+  // The purchase being asked about: { kind, icon, message, affordable, toolId? }, or null.
   const [purchase, setPurchase] = useState(null)
   const closePurchase = useCallback(() => setPurchase(null), [])
-  // The last auto step found no way to the goal.
-  const [hintUnavailable, setHintUnavailable] = useState(false)
-  // A bought auto step's move is in the equation: CONFIRM it once the screen shows it.
+  // A bought first step is in the equation: CONFIRM it once the screen shows it.
   const [autoConfirm, setAutoConfirm] = useState(false)
 
   // Escape cancels placing a tool.
@@ -198,7 +195,7 @@ function LevelView({ level }) {
     },
   ]
 
-  // Runs after the render that shows the bought move, so CONFIRM calculates it.
+  // Runs after the render that shows the bought step, so CONFIRM calculates it.
   useEffect(() => {
     if (!autoConfirm) return
     setAutoConfirm(false)
@@ -214,21 +211,18 @@ function LevelView({ level }) {
       setPurchase({ ...request, toolId, icon: ICONS.BUY_USE, message: t('shop.toolUse.confirm', { tool: t(`tools.names.${toolId}`), price }) })
     } else if (kind === PURCHASE.REVEAL_MIN) {
       setPurchase({ ...request, icon: ICONS.REVEAL_MIN, message: t('shop.revealMin.confirm', { price }) })
-    } else if (kind === PURCHASE.AUTO_STEP) {
-      const plan = game.planAutoStep()
-      setHintUnavailable(plan.type === AUTO_STEP_PLAN.NONE)
-      if (plan.type === AUTO_STEP_PLAN.NONE) return
-      const key = plan.type === AUTO_STEP_PLAN.NEW_ROUTE ? 'shop.autoStep.confirmNewRoute' : 'shop.autoStep.confirm'
-      setPurchase({ ...request, plan, icon: ICONS.AUTO_STEP, message: t(key, { price }) })
+    } else if (kind === PURCHASE.FIRST_STEP) {
+      const key = game.firstStepOnNewRoute ? 'shop.firstStep.confirmNewRoute' : 'shop.firstStep.confirm'
+      setPurchase({ ...request, icon: ICONS.FIRST_STEP, message: t(key, { price }) })
     }
   }
 
   function confirmPurchase() {
-    const { kind, toolId, plan } = purchase
+    const { kind, toolId } = purchase
     setPurchase(null)
     if (kind === PURCHASE.TOOL_USE) game.buyToolUse(toolId)
     if (kind === PURCHASE.REVEAL_MIN) game.buyRevealMin()
-    if (kind === PURCHASE.AUTO_STEP && game.buyAutoStep(plan)) {
+    if (kind === PURCHASE.FIRST_STEP && game.buyFirstStep()) {
       setPlacing(null)
       setResultOpen(false)
       setAutoConfirm(true)
@@ -280,10 +274,10 @@ function LevelView({ level }) {
           <FontAwesomeIcon icon={ICONS.BACK} /> <span className="topbar-back-label">{t('level.back')}</span>
         </Link>
         <span className="topbar-spacer" />
-        {/* Once the level is solved (on any route), the next level is one tap away */}
+        {/* Once the level is solved (on any route), the next level is one tap away (just the arrow on small screens) */}
         {record && nextPath && (
-          <Link to={nextPath} className="btn btn-sm btn-primary">
-            {t('level.next')} <FontAwesomeIcon icon={ICONS.NEXT} />
+          <Link to={nextPath} className="btn btn-sm btn-primary" aria-label={t('level.next')}>
+            <span className="topbar-next-label">{t('level.next')}</span> <FontAwesomeIcon icon={ICONS.NEXT} />
           </Link>
         )}
         <CoinsBadge coins={coinsBalance(progress, getWorlds())} />
@@ -307,14 +301,13 @@ function LevelView({ level }) {
               canBuy={canBuyUse}
               onBuyUse={buyUse}
             />
-            <HelpRow game={game} unavailable={hintUnavailable} onBuy={askPurchase} />
+            <HelpRow game={game} onBuy={askPurchase} />
           </div>
           <div className="side-controls is-narrow">
             <ActionsMenu
               groups={actionGroups}
               placing={placing}
               placingLeft={placing ? game.usesLeft[placing] : 0}
-              unavailable={hintUnavailable}
               onCancelPlacing={() => setPlacing(null)}
             />
           </div>

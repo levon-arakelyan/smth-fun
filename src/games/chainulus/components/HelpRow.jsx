@@ -15,11 +15,10 @@ import HelpOptions, { availableHelpCount, hasUsableHelp } from './HelpOptions.js
  * used now.
  *
  * Props:
- *   game         the level game (useLevelGame)
- *   unavailable  the last auto step found no way to the goal (a note under the button says so)
- *   onBuy        called with PURCHASE.REVEAL_MIN or PURCHASE.AUTO_STEP
+ *   game   the level game (useLevelGame)
+ *   onBuy  called with PURCHASE.REVEAL_MIN or PURCHASE.FIRST_STEP
  */
-export default function HelpRow({ game, unavailable, onBuy }) {
+export default function HelpRow({ game, onBuy }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const listId = useId()
   const buttonRef = useRef(null)
@@ -60,11 +59,6 @@ export default function HelpRow({ game, unavailable, onBuy }) {
         <HelpOptions game={game} onPick={pick} />
       </Popover>
 
-      {unavailable && (
-        <p className="help-note" role="status">
-          {t('shop.autoStep.unavailable')}
-        </p>
-      )}
     </div>
   )
 }

@@ -90,7 +90,7 @@ export function helpGuide(canRevealMin) {
       ...(canRevealMin
         ? [{ target: GUIDE_TARGET.helpOption(PURCHASE.REVEAL_MIN), text: 'guide.help.minimum', advance: NEXT, backIfMissing: true }]
         : []),
-      { target: GUIDE_TARGET.helpOption(PURCHASE.AUTO_STEP), text: 'guide.help.autoStep', advance: NEXT, backIfMissing: true },
+      { target: GUIDE_TARGET.helpOption(PURCHASE.FIRST_STEP), text: 'guide.help.firstStep', advance: NEXT, backIfMissing: true },
     ],
   }
 }
@@ -116,8 +116,8 @@ export function toolsGuide(toolIds) {
 }
 
 /**
- * Routes, like the help guide: the player opens the routes dropdown, then the route list and "New route" are
- * described, and last the rename button (after the dropdown, so the open list doesn't cover it).
+ * Routes, like the help guide: the player opens the routes dropdown, then the route list is described, and last the
+ * rename and new-route buttons (after the dropdown, so the open list doesn't cover them).
  */
 export function routesGuide() {
   return {
@@ -126,8 +126,8 @@ export function routesGuide() {
     steps: [
       { target: GUIDE_TARGET.ROUTES_BUTTON, text: 'guide.routes.open', advance: CLICK },
       { target: GUIDE_TARGET.ROUTE_OPTION, highlightAll: true, text: 'guide.routes.list', advance: NEXT, backIfMissing: true },
-      { target: GUIDE_TARGET.NEW_ROUTE_OPTION, text: 'guide.routes.newRoute', advance: NEXT, backIfMissing: true },
       { target: GUIDE_TARGET.ROUTE_RENAME, text: 'guide.routes.rename', advance: NEXT },
+      { target: GUIDE_TARGET.NEW_ROUTE_BUTTON, text: 'guide.routes.newRoute', advance: NEXT },
     ],
   }
 }

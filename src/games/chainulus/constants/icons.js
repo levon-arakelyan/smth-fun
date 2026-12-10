@@ -6,6 +6,8 @@ import {
   faArrowsLeftRight,
   faCheck,
   faChevronDown,
+  faChevronLeft,
+  faChevronRight,
   faClockRotateLeft,
   faCirclePlus,
   faCoins,
@@ -58,6 +60,8 @@ export const ICONS = {
   RECORD: faMedal,
   ROUTE: faRoute,
   ROUTE_MENU: faChevronDown,
+  PREV_PAGE: faChevronLeft,
+  NEXT_PAGE: faChevronRight,
   NEW_ROUTE: faPlus,
   RENAME: faPen,
   DELETE: faTrashCan,
@@ -76,11 +80,11 @@ export const ICONS = {
   STEP_LINK: faLink,
   UNDO: faRotateLeft,
   CLEAR: faEraser,
-  /** Shop: help on the level screen, buying a tool use, revealing the minimum, the auto step. */
+  /** Shop: help on the level screen, buying a tool use, revealing the minimum, the first step. */
   HELP: faLightbulb,
   BUY_USE: faCirclePlus,
   REVEAL_MIN: faEye,
-  AUTO_STEP: faWandMagicSparkles,
+  FIRST_STEP: faWandMagicSparkles,
   UNLOCK: faLockOpen,
   /** Small screens: the one button holding the tools and help. */
   ACTIONS: faSliders,

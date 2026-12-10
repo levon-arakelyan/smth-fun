@@ -24,6 +24,8 @@ export const FIRST_LEVEL = 1
 export const FIRST_ROUTE_NO = 1
 export const ROUTE_ID_PREFIX = 'r'
 export const ROUTE_NAME_MAX_LENGTH = 24
+/** Routes shown per page of the routes dropdown (more get page arrows). */
+export const ROUTES_PER_PAGE = 7
 /** Older saves stored unnamed routes as this English text: those become unnamed (see normalizeProgress). */
 export const LEGACY_ROUTE_NAME = (no) => `Route ${no}`
 

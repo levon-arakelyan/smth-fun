@@ -15,9 +15,10 @@
   background: none;
 }
 
-/* Small screens: the back button is just its arrow, so the top bar fits */
+/* Small screens: the back and next-level buttons are just their arrows, so the top bar fits */
 @container app (max-width: 759px) {
-  .topbar-back-label {
+  .topbar-back-label,
+  .topbar-next-label {
     display: none;
   }
 }
@@ -310,8 +311,20 @@
   color: inherit;
 }
 
-.route-add {
-  color: var(--accent-ink);
+/* Page arrows under the route list, when there are more routes than fit one page */
+.route-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--s1);
+  padding-top: var(--s1);
+  border-top: 1px solid var(--line);
+}
+
+.route-page {
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
 
 @container app (max-width: 380px) {
@@ -1464,13 +1477,6 @@ button.fact::before {
 /* ---------- Paid help (see HelpRow.jsx): a dropdown styled like the tools one ---------- */
 .help-symbol {
   font-size: 17px;
-}
-
-.help-note {
-  margin: 0;
-  color: var(--ink-3);
-  font-size: var(--fs-xs);
-  font-weight: 600;
 }
 
 /* ---------- Small screens: one Actions button (see ActionsMenu.jsx) instead of the Tools and Help dropdowns ---------- */

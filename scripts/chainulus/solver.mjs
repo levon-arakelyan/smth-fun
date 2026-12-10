@@ -1,6 +1,17 @@
-import { MAX_EVALUATIONS, SOLVER_GAVE_UP } from '../constants/solver.js'
-import { RANGE_TOOLS, TOOL, TOOL_ORDER } from '../constants/tools.js'
-import { choicesFor, evaluate, numberSegments } from './equality.js'
+// The shortest-way search, for building levels (not part of the game): check-levels.mjs uses it to check every
+// level's `minSteps` and to write each level's first step (data/firstSteps.generated.js, the "First step" help).
+
+/**
+ * The most equations one search may calculate. A level with many numbers and tools has a huge number of
+ * possible moves; past this the search gives up (returns SOLVER_GAVE_UP).
+ */
+export const MAX_EVALUATIONS = 800000
+
+/** Returned when the search was too big to finish (see MAX_EVALUATIONS). */
+export const SOLVER_GAVE_UP = 'gaveUp'
+
+import { RANGE_TOOLS, TOOL, TOOL_ORDER } from '../../src/games/chainulus/constants/tools.js'
+import { choicesFor, evaluate, numberSegments } from '../../src/games/chainulus/logic/equality.js'
 import {
   NO_TOOLS,
   applyTools,
@@ -14,11 +25,10 @@ import {
   savedFact,
   toolCounts,
   toolsFit,
-} from './tools.js'
+} from '../../src/games/chainulus/logic/tools.js'
 
 /*
- * Finds a shortest way to a level's goal, so the game can play its next step for the player (and so
- * scripts/chainulus/check-levels.mjs can check every level's `minSteps`).
+ * Finds a shortest way to a level's goal.
  *
  * A state is the current value plus the tool uses left: { value, [toolId]: uses left }. A move is one CONFIRM: an
  * option for every segment (operators, numbers, exponents) plus the tools placed on the numbers (nested with the level's

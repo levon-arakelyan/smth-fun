@@ -21,10 +21,9 @@ import PlacingHint from './PlacingHint.jsx'
  *                options; it wraps each option's handler in `pick(handler)`, which closes the modal first.
  *   placing      id of the tool being placed, or null
  *   placingLeft  uses left of that tool
- *   unavailable  the last auto step found no way to the goal (a note under the button says so)
  *   onCancelPlacing  cancels placing the tool
  */
-export default function ActionsMenu({ groups, placing, placingLeft, unavailable, onCancelPlacing }) {
+export default function ActionsMenu({ groups, placing, placingLeft, onCancelPlacing }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const listId = useId()
   const buttonRef = useRef(null)
@@ -107,11 +106,6 @@ export default function ActionsMenu({ groups, placing, placingLeft, unavailable,
       </Popover>
 
       {placing && <PlacingHint placing={placing} onCancel={onCancelPlacing} />}
-      {unavailable && (
-        <p className="help-note" role="status">
-          {t('shop.autoStep.unavailable')}
-        </p>
-      )}
 
       <Modal open={openId !== null} onClose={closeGroup} title={shown?.label} icon={shown?.icon} className="actions-modal">
         {shown && <div className="actions-section">{shown.render(pick)}</div>}

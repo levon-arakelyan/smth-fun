@@ -8,13 +8,14 @@ import { PRICE, PURCHASE } from '../constants/shop.js'
 import PriceTag from './PriceTag.jsx'
 
 /**
- * The paid help on offer now: "Show minimum" (only while it's hidden) and "Auto step" (off on a completed route).
+ * The paid help on offer now: "Show minimum" (only while it's hidden) and "First step" (only if the level has one:
+ * see logic/firstSteps.js; off on a completed route).
  * `disabled` = can't be used now, whatever the coins.
  */
 export const helpOptions = (game) =>
   [
     game.canRevealMin && { kind: PURCHASE.REVEAL_MIN, icon: ICONS.REVEAL_MIN, disabled: false },
-    { kind: PURCHASE.AUTO_STEP, icon: ICONS.AUTO_STEP, disabled: game.completed },
+    game.hasFirstStep && { kind: PURCHASE.FIRST_STEP, icon: ICONS.FIRST_STEP, disabled: game.completed },
   ].filter(Boolean)
 
 /** Any help can be used now (ignoring coins)? */
@@ -32,7 +33,7 @@ export const availableHelpCount = (game) => helpOptions(game).filter((option) =>
  *
  * Props:
  *   game    the level game (useLevelGame)
- *   onPick  called with PURCHASE.REVEAL_MIN or PURCHASE.AUTO_STEP
+ *   onPick  called with PURCHASE.REVEAL_MIN or PURCHASE.FIRST_STEP
  */
 export default function HelpOptions({ game, onPick }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)

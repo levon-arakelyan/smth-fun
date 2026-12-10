@@ -190,7 +190,10 @@
     "new": "New route",
     "rename": "Rename route",
     "delete": "Delete route",
-    "confirmDelete": "Delete “{{name}}”?"
+    "confirmDelete": "Delete “{{name}}”?",
+    "page": "{{page}} / {{pages}}",
+    "prevPage": "Previous page",
+    "nextPage": "Next page"
   },
   "result": {
     "title": "Level complete!",
@@ -224,12 +227,11 @@
       "button": "Show minimum",
       "confirm": "See the fewest steps this level can be solved in, for {{price}}?"
     },
-    "autoStep": {
-      "title": "Auto step",
-      "button": "Auto step",
-      "confirm": "Play the next step of a shortest way to the goal for {{price}}?",
-      "confirmNewRoute": "The goal can't be reached from your current value. Start a new route with the first step of a shortest way, for {{price}}?",
-      "unavailable": "No hint is available for this level."
+    "firstStep": {
+      "title": "First step",
+      "button": "First step",
+      "confirm": "Play the first step of a shortest way to the goal for {{price}}?",
+      "confirmNewRoute": "Start a new route with the first step of a shortest way to the goal for {{price}}? Your current route stays as it is."
     },
     "unlockLevel": {
       "title": "Unlock level",
@@ -265,7 +267,7 @@
       "open": "Stuck? Help costs coins. Open it here.",
       "openGroup": "Open Help.",
       "minimum": "Shows the fewest steps this level can be solved in.",
-      "autoStep": "Plays the next step of a shortest way to the goal for you."
+      "firstStep": "Plays the first step of a shortest way to the goal, on a new route if this one has steps."
     },
     "tools": {
       "open": "Tools change numbers in the equation. Open them here.",

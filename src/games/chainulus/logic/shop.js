@@ -7,7 +7,7 @@ import { getWorld, getWorlds } from './worlds.js'
 /*
  * Spending coins. Every `buy*` takes the progress and returns a NEW one with the purchase paid for and recorded,
  * or the SAME one if it isn't allowed or affordable (rules are enforced here, not only in the UI).
- * The auto step's move itself is played by the level screen (see solver.js and useLevelGame.js).
+ * The first step itself is put in the equation by the level game (see firstSteps.js and useLevelGame.js).
  */
 
 export const canAfford = (progress, kind) => coinsBalance(progress, getWorlds()) >= PRICE[kind]
@@ -43,9 +43,9 @@ export const buyRevealMin = (progress, level) =>
     minRevealed: { ...p.minRevealed, [level.id]: true },
   }))
 
-// ---------- Auto step ----------
+// ---------- First step ----------
 
-export const buyAutoStep = (progress) => buy(progress, PURCHASE.AUTO_STEP, true, (p) => p)
+export const buyFirstStep = (progress) => buy(progress, PURCHASE.FIRST_STEP, true, (p) => p)
 
 // ---------- Unlocks ----------
 

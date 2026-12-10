@@ -40,7 +40,7 @@ export const GUIDE_TARGET = {
   /** The routes dropdown, its route options (all of them), its "New route" option, and the rename button. */
   ROUTES_BUTTON: 'chainulus.routesButton',
   ROUTE_OPTION: 'chainulus.routeOption',
-  NEW_ROUTE_OPTION: 'chainulus.newRouteOption',
+  NEW_ROUTE_BUTTON: 'chainulus.newRouteButton',
   ROUTE_RENAME: 'chainulus.routeRename',
 }
 

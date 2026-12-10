@@ -1,13 +1,12 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useProgress } from './ProgressContext.jsx'
 import { extraUsesOf, getLevelRoutes, getRecord, isMinKnown, isPerfect } from './progress.js'
 import { choicesFor, evaluate, numberSegments, sanitizeSelection } from './equality.js'
 import * as Tools from './tools.js'
 import * as RouteLogic from './routes.js'
 import * as Shop from './shop.js'
-import { findNextMove } from './solver.js'
-import { TOOL, TOOL_ORDER } from '../constants/tools.js'
-import { AUTO_STEP_PLAN, SOLVER_GAVE_UP } from '../constants/solver.js'
+import { firstStepOf } from './firstSteps.js'
+import { TOOL } from '../constants/tools.js'
 import { PURCHASE } from '../constants/shop.js'
 
 /**
@@ -52,29 +51,16 @@ export function useLevelGame(level) {
     Object.fromEntries(toolIds.map((id) => [id, Tools.usesLeft(level, routeSteps, placed, id, extraUsesOf(progress, level.id, id))]))
   const usesLeft = usesLeftWith(steps, selection.tools)
 
-  /**
-   * What an auto step would do now: { type: AUTO_STEP_PLAN.*, move } (move: the selection to calculate).
-   * From the current value if the goal can still be reached from it (with the tool uses left), else from the
-   * start on a new route.
-   */
-  function planAutoStep() {
-    const solverUses = (left) => Object.fromEntries(TOOL_ORDER.map((id) => [id, left[id] ?? 0]))
-    const here = findNextMove(level, currentValue, solverUses(usesLeftWith(steps, Tools.NO_TOOLS)))
-    if (here === SOLVER_GAVE_UP) return { type: AUTO_STEP_PLAN.NONE }
-    if (here !== null) return { type: AUTO_STEP_PLAN.NEXT, move: here.move }
-    const fresh = findNextMove(level, level.start, solverUses(usesLeftWith([], Tools.NO_TOOLS)))
-    if (fresh === SOLVER_GAVE_UP || fresh === null) return { type: AUTO_STEP_PLAN.NONE }
-    return { type: AUTO_STEP_PLAN.NEW_ROUTE, move: fresh.move }
-  }
+  // The "First step" help: found ahead of time (see firstSteps.js), null if this level has none
+  const firstStep = useMemo(() => firstStepOf(level), [level])
+  // It goes on the active route while it has no steps, else on a new route
+  const firstStepOnNewRoute = steps.length > 0
 
-  /** Pays for the auto step and puts its move in the equation (on a new route if planned so); CONFIRM follows. */
-  function buyAutoStep(plan) {
-    if (completed || plan.type === AUTO_STEP_PLAN.NONE || !Shop.canAfford(progress, PURCHASE.AUTO_STEP)) return false
-    purchase(Shop.buyAutoStep)
-    update((lr) => {
-      const routes = plan.type === AUTO_STEP_PLAN.NEW_ROUTE ? RouteLogic.addRoute(lr, level) : lr
-      return RouteLogic.setSelection(routes, level, plan.move)
-    })
+  /** Pays for the first step and puts it in the equation (on a new route if this one has steps); CONFIRM follows. */
+  function buyFirstStep() {
+    if (completed || !firstStep || !Shop.canAfford(progress, PURCHASE.FIRST_STEP)) return false
+    purchase(Shop.buyFirstStep)
+    update((lr) => RouteLogic.setSelection(firstStepOnNewRoute ? RouteLogic.addRoute(lr, level) : lr, level, firstStep))
     return true
   }
 
@@ -116,8 +102,9 @@ export function useLevelGame(level) {
     canRevealMin: Shop.canRevealMin(progress, level),
     buyToolUse: (id) => purchase(Shop.buyToolUse, level, id),
     buyRevealMin: () => purchase(Shop.buyRevealMin, level),
-    planAutoStep,
-    buyAutoStep,
+    hasFirstStep: firstStep !== null,
+    firstStepOnNewRoute,
+    buyFirstStep,
     numberCount,
     fixed,
     powered,
