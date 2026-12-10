@@ -1,6 +1,6 @@
 import { OP } from '../constants/operations.js'
 import { DIFFICULTY } from '../constants/difficulty.js'
-import { op, num, pow } from '../constants/equality.js'
+import { op, num, pow, parenStart, parenEnd, rootStart, rootEnd, absStart, absEnd, fact } from '../constants/equality.js'
 
 const { EASY, MEDIUM, HARD, NIGHTMARE } = DIFFICULTY
 const { ADD, SUB, MUL, DIV, CAT } = OP
@@ -35,8 +35,31 @@ const { ADD, SUB, MUL, DIV, CAT } = OP
  *                   root:  { uses }             a square root over one or more neighbouring numbers
  *                   paren: { uses }             parentheses around two or more neighbouring numbers
  *                   abs:   { uses }             an absolute value around one or more neighbouring numbers
- *                   fact:  { uses }             the factorial of one number (before its power, if any: 3!² = 36)
- *                 Roots, parentheses and absolute values never overlap one another.
+ *                   fact:  { uses }             a factorial: of a number (before its power, 3!² = 36, or after it,
+ *                                               (3²)! = 720), or of a range (after its bracket or root: (2 + 3)!,
+ *                                               √9!; with the power it takes, before it or after: (2 + 3)!², ((1 + 1)²)!)
+ *                 Roots, parentheses and absolute values may nest (the player's too) but never cross.
+ *                 Fixed tools: the level can put tools on its numbers itself by writing markers inside `equality`
+ *                 (import them from constants/equality.js). They're always there, the player can't move or remove
+ *                 them, they need no `tools` entry and spend no uses; the player's tools can't overlap them.
+ *                   parenStart() ... parenEnd()   parentheses around the numbers between (at least 2)
+ *                   rootStart() ... rootEnd()     a square root over the numbers between (at least 1)
+ *                   absStart() ... absEnd()       an absolute value around the numbers between (at least 1)
+ *                   fact()                        the factorial of what's right before it: a number, a pow, or an ...End()
+ *                 A ...Start() goes right before a number (never before the current value); an ...End() goes after
+ *                 a number, after its pow if it has one. A pow right after an ...End() raises the whole range instead
+ *                 of its last number (a root then shows in brackets: (√4)³; a number still has only one pow).
+ *                 fact() before a pow comes first, fact() after a pow comes after it; one fact() on each.
+ *                 Ranges may nest, up to MAX_RANGE_DEPTH deep (constants/tools.js), but never cross. Ranges on the very
+ *                 same numbers go parentheses outside, then root, then absolute value: rootStart(), absStart() ... absEnd(), rootEnd().
+ *                   equality: [op(ADD), parenStart(), num(5), op(ADD), rootStart(), num(1), op(ADD), num(3), rootEnd(), parenEnd()]
+ *                     → current + (5 + √(1 + 3))
+ *                   equality: [op(MUL), num(2, 3), op(ADD), parenStart(), num(1, 4), op(MUL), num(5), parenEnd()]
+ *                     → current × 2 + (1 × 5)
+ *                   equality: [op(ADD), num(3), fact(), pow(2)]   → current + 3!²
+ *                   equality: [op(ADD), num(3), pow(2), fact()]   → current + (3²)!
+ *                   equality: [op(ADD), absStart(), num(1), op(SUB), num(3), absEnd(), pow(2)]   → current + |1 − 3|²
+ *                   equality: [op(ADD), parenStart(), num(1), op(ADD), num(2), parenEnd(), fact()]   → current + (1 + 2)!
  *   coins         optional: coins for solving the level (default: the world's `coins` for its difficulty,
  *                 else the difficulty's coins)
  *   bonusCoins    optional: extra coins for solving it in minSteps (default: the world's `bonusCoins`, else 10)
@@ -60,15 +83,15 @@ const { ADD, SUB, MUL, DIV, CAT } = OP
 export const WORLDS = [
   {
     key: 'w1',
-    levels: [{ start: 2, goal: 15, equality: [op(ADD, SUB), num(3, 5)], minSteps: 3, difficulty: EASY }],
+    levels: [{ start: 2, goal: 15, equality: [op(ADD, SUB), parenStart(), absStart(), rootStart(), num(5, 4), fact(), pow(2), rootEnd(), op(SUB), num(3), absEnd(), parenEnd(), pow(3)], minSteps: 3, difficulty: EASY }],
   },
   {
     key: 'w2',
-    levels: [{ start: 1, goal: 40, equality: [op(ADD), num(4, 7), op(ADD, SUB), num(2, 3)], minSteps: 4, difficulty: EASY }],
+    levels: [{ start: 1, goal: 40, equality: [op(ADD), num(4, 7), op(ADD, SUB), num(2, 3), op(ADD, SUB), num(2, 3),fact()], minSteps: 4, difficulty: EASY, tools: {paren: {uses: 1}} }],
   },
   {
     key: 'w3',
-    levels: [{ start: 2, goal: 60, equality: [op(MUL, DIV), num(2, 3, 5)], minSteps: 3, difficulty: EASY }],
+    levels: [{ start: 2, goal: 60, equality: [op(MUL), num(2), op(MUL), num(2, 5), pow(2, 3)], minSteps: 3, difficulty: EASY, tools: {paren: {uses: 1}, abs: {uses: 1}} }],
   },
   {
     key: 'w4',
@@ -83,7 +106,7 @@ export const WORLDS = [
   {
     key: 'w5',
     // With ∥ it takes 3 steps; with + and × instead, 5.
-    levels: [{ start: 1, goal: 86, equality: [op(ADD, CAT), num(3, 7)], minSteps: 3, difficulty: EASY }],
+    levels: [{ start: 1, goal: 86, equality: [op(ADD, CAT), num(3, 7), op(ADD, CAT), num(3, 7),  ], tools: {paren: {uses: 1}},minSteps: 3, difficulty: EASY }],
   },
   {
     key: 'w6',
@@ -94,7 +117,7 @@ export const WORLDS = [
     // 3 steps with its tools (4 without); there are several ways, so none of the tools is required on its own.
     levels: [
       {
-        start: 1, goal: 256, equality: [op(ADD, MUL), num(2, 3), pow(2, 3), op(SUB), num(7, 9)], minSteps: 3, difficulty: EASY,
+        start: 1, goal: 256, equality: [op(ADD, MUL), num(2, 10),op(SUB), num(3, 9),  pow(2, 3)], minSteps: 3, difficulty: EASY,
         tools: { abs: { uses: 1 }, fact: { uses: 1 }, paren: { uses: 1 }, root: { uses: 1 } },
       },
     ],

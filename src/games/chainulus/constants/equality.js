@@ -1,3 +1,5 @@
+import { TOOL } from './tools.js'
+
 // Building blocks of a level's equality: `current value  op  number [pow]  op  number [pow] ...`
 
 /** Segment types in a level's `equality` array. A `pow` raises the number right before it. */
@@ -5,6 +7,16 @@ export const SEGMENT = {
   OP: 'op',
   NUMBER: 'number',
   POW: 'pow',
+}
+
+/**
+ * Markers that put a fixed tool on the equation's numbers, written between its segments in the level data (see
+ * data/worlds.js). They're read once when the game loads (logic/fixedTools.js) and taken out of `equality`.
+ */
+export const MARKER = {
+  RANGE_START: 'rangeStart',
+  RANGE_END: 'rangeEnd',
+  FACT: 'fact',
 }
 
 /** Which segment types may come next: at the start, then after each type. */
@@ -61,3 +73,20 @@ export const num = (...options) => ({ type: SEGMENT.NUMBER, options })
 
 /** Shorthand for level data: pow(2, 3) → { type: 'pow', options: [2, 3] }, the exponents of the number before it. */
 export const pow = (...options) => ({ type: SEGMENT.POW, options })
+
+/** Level data marker: a fixed range of `tool` starts at the next number. */
+const rangeStart = (tool) => () => ({ type: MARKER.RANGE_START, tool })
+
+/** Level data marker: the fixed range of `tool` ends at the number before (after its power, if any). */
+const rangeEnd = (tool) => () => ({ type: MARKER.RANGE_END, tool })
+
+/** Level data markers: parenStart(), num(1, 2), op(MUL), num(5), parenEnd() → a fixed "(1 × 5)". */
+export const parenStart = rangeStart(TOOL.PAREN)
+export const parenEnd = rangeEnd(TOOL.PAREN)
+export const rootStart = rangeStart(TOOL.ROOT)
+export const rootEnd = rangeEnd(TOOL.ROOT)
+export const absStart = rangeStart(TOOL.ABS)
+export const absEnd = rangeEnd(TOOL.ABS)
+
+/** Level data marker: a fixed factorial on the number right before it (before that number's pow): num(3), fact(), pow(2). */
+export const fact = () => ({ type: MARKER.FACT })

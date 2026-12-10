@@ -13,6 +13,12 @@ export const RANGE_TEXT = {
   [TOOL.ABS]: { remove: 'tools.removeAbs', releaseRemove: 'tools.releaseRemoveAbs', resizeStart: 'tools.resizeStartAbs', resize: 'tools.resizeAbs', end: 'tools.absEnd' },
 }
 
+/**
+ * What a handle's stop lands next to, inside the mark (it lights up while dragging): the number's chip, its "!" or
+ * its power badge. The END lands right after it, the START right before it (always a chip).
+ */
+export const STOP_EDGE = { CHIP: 'chip', FACT: 'fact', POW: 'pow' }
+
 /** A range mark's two drag handles: on its first number's side and on its last number's side. */
 export const HANDLE = { START: 'start', END: 'end' }
 
@@ -22,17 +28,20 @@ export const MARK_HIT_STROKE = 22
 /** A selected tool's Remove chip floats this far above the tool's mark. */
 export const REMOVE_CHIP_ABOVE = 8
 
+/** Keys on a focused mark that puts a factorial on it (while placing one), as tapping it does. */
+export const PLACE_KEYS = ['Enter', ' ']
+
 /** Keys on a focused handle that remove its tool (as tapping it and then Remove does). */
 export const REMOVE_KEYS = ['Delete', 'Backspace']
 
 // ---------- Brackets (parentheses, absolute value) ----------
 
 /**
- * Space between a bracket and its neighbours (the number inside, the operator outside), in em of the equation's
- * font size: more next to a picker chip or a power badge (PICK), whose backgrounds would crowd the bracket.
- * Equation leaves this room around the numbers (see bracketRoom in RangeMark.jsx), RangeMark draws inside it.
+ * Space between a bracket and its neighbours (the chip or mark inside, the operator or mark outside), in em of the
+ * equation's font size. Equation leaves this room around the numbers (see rangeRoom in RangeMark.jsx), RangeMark
+ * draws inside it.
  */
-export const BRACKET_GAP_EM = { PLAIN: 0.06, PICK: 0.18 }
+export const BRACKET_GAP_EM = 0.18
 
 /**
  * How far each bracket's middle bows out from its ends, in em of the equation's font size: parentheses curve,
@@ -42,6 +51,15 @@ export const BRACKET_BULGE_EM = {
   [TOOL.PAREN]: 0.22,
   [TOOL.ABS]: 0,
 }
+
+/**
+ * Room a factorial's "!" takes after a mark (a range's bracket or roof, or the brackets of (3²)!), in em of the
+ * equation's font size: the space before it and the sign itself (see .fact in Level.css).
+ */
+export const MARK_FACT_ROOM_EM = 0.43
+
+/** Space (px) between a mark and a mark right inside it (√|x|, (√x + 1)), on every side. */
+export const MARK_NEST_GAP = 4
 
 /** The brackets' line thickness (the root's roof keeps its own, in CSS). */
 export const BRACKET_STROKE = 3.2
@@ -54,7 +72,10 @@ export const BRACKET_OVERSHOOT = 3
 /** Height (and width) of the √ sign, in em of the equation's font size. */
 export const ROOF_SIGN_SIZE_EM = 0.6
 
-/** The bar sits this far above the highest covered chip (or power badge). */
+/** Room a root's first number leaves before it for the √ sign, in em of the equation's font size. */
+export const ROOF_ROOM_EM = 0.62
+
+/** The bar sits this far above the highest covered chip (or power badge, or mark inside it). */
 export const ROOF_GAP_ABOVE = 5
 
 /** The sign's bottom tip ends this far above the bottom of the first covered chip. */

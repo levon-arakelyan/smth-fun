@@ -4,7 +4,7 @@
  * The most equations one search may calculate. A level with many numbers and tools has a huge number of
  * possible moves; past this the search gives up (returns SOLVER_GAVE_UP) instead of freezing the page.
  */
-export const MAX_EVALUATIONS = 400000
+export const MAX_EVALUATIONS = 800000
 
 /** Returned when the search was too big to finish (see MAX_EVALUATIONS). */
 export const SOLVER_GAVE_UP = 'gaveUp'

@@ -1,14 +1,28 @@
 import { MAX_EVALUATIONS, SOLVER_GAVE_UP } from '../constants/solver.js'
 import { RANGE_TOOLS, TOOL, TOOL_ORDER } from '../constants/tools.js'
 import { choicesFor, evaluate, numberSegments } from './equality.js'
-import { NO_TOOLS, applyTools, rangeLists, rangeMinEnd, toolCounts } from './tools.js'
+import {
+  NO_TOOLS,
+  applyTools,
+  factedNumbers,
+  fixedToolsOf,
+  openFactTargets,
+  poweredNumbers,
+  rangeLists,
+  rangeMinEnd,
+  rangeTakes,
+  savedFact,
+  toolCounts,
+  toolsFit,
+} from './tools.js'
 
 /*
  * Finds a shortest way to a level's goal, so the game can play its next step for the player (and so
  * scripts/chainulus/check-levels.mjs can check every level's `minSteps`).
  *
  * A state is the current value plus the tool uses left: { value, [toolId]: uses left }. A move is one CONFIRM: an
- * option for every segment (operators, numbers, exponents) plus the tools placed on the numbers. The search goes breadth first, so the first
+ * option for every segment (operators, numbers, exponents) plus the tools placed on the numbers (nested with the level's
+ * fixed tools at most, never crossing them; calculating adds those). The search goes breadth first, so the first
  * time it reaches the goal it has done so in the fewest steps.
  *
  * Results:
@@ -25,42 +39,55 @@ function product(lists) {
   return lists.reduce((combos, list) => combos.flatMap((combo) => list.map((item) => [...combo, item])), [[]])
 }
 
-/**
- * Every way to put non-overlapping ranges (roots, parentheses, absolute values) on numbers `from`..`count - 1`, at most
- * `max[tool]` of each range tool the level offers: lists of { tool, from, to }.
- */
-function rangeSets(count, max, from = 0) {
-  if (from >= count) return [[]]
-  // Number `from` starts no range (go on with the next), or a range starts on it and ends on some `to`.
-  const sets = rangeSets(count, max, from + 1)
-  for (const tool of RANGE_TOOLS) {
-    if (!(max[tool] > 0)) continue
-    const fewer = { ...max, [tool]: max[tool] - 1 }
-    for (let to = rangeMinEnd(tool, from); to < count; to++) {
-      for (const rest of rangeSets(count, fewer, to + 1)) sets.push([{ tool, from, to }, ...rest])
-    }
-  }
-  return sets
+/** Every way to pick at most `max` items of `items` (keeping their order). */
+function subsets(items, max, from = 0) {
+  if (max === 0 || from >= items.length) return [[]]
+  const without = subsets(items, max, from + 1)
+  const withIt = subsets(items, max - 1, from + 1).map((rest) => [items[from], ...rest])
+  return [...without, ...withIt]
 }
 
-/** Every way to put a factorial on at most `max` of numbers `from`..`count - 1`. */
-function factSets(count, max, from = 0) {
-  if (from >= count || max === 0) return [[]]
-  const without = factSets(count, max, from + 1)
-  const withIt = factSets(count, max - 1, from + 1).map((rest) => [{ number: from }, ...rest])
-  return [...without, ...withIt]
+/**
+ * Every way to put ranges (roots, parentheses, absolute values) on the `count` numbers, at most `max[tool]` of each
+ * range tool the level offers, that may be there together with the `fixed` ranges (nested, never crossing): lists
+ * of { tool, from, to, powOut?, factOut? }. A range ending on a `powered` number may also take its power, and on a
+ * number with a fixed factorial that factorial (see rangeTakes).
+ */
+function rangeSets(count, max, fixed, powered) {
+  const facted = factedNumbers(fixed)
+  const perTool = RANGE_TOOLS.map((tool) => {
+    const spans = []
+    for (let from = 0; from < count; from++) {
+      for (let to = rangeMinEnd(tool, from); to < count; to++) {
+        rangeTakes(tool, to, powered, facted).forEach((takes) => spans.push({ tool, from, to, ...takes }))
+      }
+    }
+    return subsets(spans, max[tool] ?? 0)
+  })
+  // Too many to even list: stop before building them
+  if (perTool.reduce((total, sets) => total * sets.length, 1) > MAX_EVALUATIONS) throw new GaveUp()
+  return product(perTool)
+    .map((sets) => sets.flat())
+    .filter((ranges) => toolsFit(rangeLists(ranges), fixed))
 }
 
 /** Every move that needs at most `uses` of each tool, ready to calculate. Throws GaveUp if there are too many. */
 function buildMoves(level, uses) {
   const optionCombos = product(level.equality.map((segment) => segment.options.map((_, i) => i)))
   const count = numberSegments(level.equality).length
+  const fixed = fixedToolsOf(level)
+  const powered = poweredNumbers(level)
   const rangeMax = Object.fromEntries(RANGE_TOOLS.map((tool) => [tool, level.tools?.[tool] ? uses[tool] : 0]))
-  const ranges = rangeSets(count, rangeMax)
-  const facts = level.tools?.[TOOL.FACT] ? factSets(count, uses[TOOL.FACT]) : [[]]
-  if (optionCombos.length * ranges.length * facts.length > MAX_EVALUATIONS) throw new GaveUp()
+  const ranges = rangeSets(count, rangeMax, fixed, powered)
 
-  const toolSets = ranges.flatMap((r) => facts.map((f) => ({ ...rangeLists(r), facts: f })))
+  // With each set of ranges, every way to put factorials on what's there (numbers, powers, ranges: see factTargets)
+  const toolSets = []
+  for (const set of ranges) {
+    const rangeTools = rangeLists(set)
+    const facts = level.tools?.[TOOL.FACT] ? subsets(openFactTargets(rangeTools, count, fixed, powered), uses[TOOL.FACT]) : [[]]
+    if (optionCombos.length * (toolSets.length + facts.length) > MAX_EVALUATIONS) throw new GaveUp()
+    facts.forEach((list) => toolSets.push({ ...rangeTools, facts: list.map(savedFact) }))
+  }
   return optionCombos.flatMap((options) => {
     const choices = choicesFor(level, { options })
     return toolSets.map((tools) => {

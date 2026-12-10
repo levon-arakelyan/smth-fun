@@ -29,6 +29,10 @@ export function useLevelGame(level) {
   const applied = level.tools ? Tools.applyTools(selection.tools) : Tools.NO_TOOLS
   const preview = evaluate(currentValue, level, choices, applied)
   const numberCount = numberSegments(level.equality).length
+  // The level's own tools: always there, the player's ones can't overlap them
+  const fixed = Tools.fixedToolsOf(level)
+  // Numbers with a power: a range ending on one can take it (see tools.js)
+  const powered = Tools.poweredNumbers(level)
 
   const update = (updater) => updateLevelRoutes(level, updater)
 
@@ -115,13 +119,16 @@ export function useLevelGame(level) {
     planAutoStep,
     buyAutoStep,
     numberCount,
-    // Ranges: a square root or parentheses (`tool`), known by the number they start on
-    placeRange: (tool, number) => usesLeft[tool] > 0 && changeTools((t) => Tools.placeRange(t, tool, number, numberCount)),
-    resizeRange: (tool, from, to) => changeTools((t) => Tools.resizeRange(t, tool, from, to, numberCount)),
-    moveRangeStart: (tool, from, start) => changeTools((t) => Tools.moveRangeStart(t, tool, from, start)),
-    removeRange: (tool, from) => changeTools((t) => Tools.removeRange(t, tool, from)),
-    placeFact: (number) => usesLeft[TOOL.FACT] > 0 && changeTools((t) => Tools.placeFact(t, number)),
-    removeFact: (number) => changeTools((t) => Tools.removeFact(t, number)),
+    fixed,
+    powered,
+    // Ranges: a square root, parentheses or an absolute value (`tool`), known by their first and last numbers
+    placeRange: (tool, number) => usesLeft[tool] > 0 && changeTools((t) => Tools.placeRange(t, tool, number, numberCount, fixed)),
+    resizeRange: (tool, from, to, end) => changeTools((t) => Tools.resizeRange(t, tool, from, to, end, numberCount, fixed, powered)),
+    moveRangeStart: (tool, from, to, newFrom) => changeTools((t) => Tools.moveRangeStart(t, tool, from, to, newFrom, fixed)),
+    removeRange: (tool, from, to) => changeTools((t) => Tools.removeRange(t, tool, from, to)),
+    // `target`: a number, a number's power, a range or a range's power (see factTargets in tools.js)
+    placeFact: (target) => usesLeft[TOOL.FACT] > 0 && changeTools((t) => Tools.placeFact(t, target, numberCount, fixed, powered)),
+    removeFact: (target) => changeTools((t) => Tools.removeFact(t, target)),
     calculate,
     undo: () => update((lr) => RouteLogic.popStep(lr, level)),
     clear: () => update((lr) => RouteLogic.clearSteps(lr, level)),

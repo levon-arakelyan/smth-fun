@@ -11,14 +11,20 @@ import ChipPicker from './ChipPicker.jsx'
  *   exponentIndex  the chosen one
  *   onChange       called with a new exponent index
  *   interactive    false: shown only (completed route, or placing a tool)
+ *   onPlace        a factorial is being placed and can go after this power: the badge becomes a tap target that calls it
+ *   placeLabel     the tap target's label
  */
-export default function PowerBadge({ exponents, exponentIndex, onChange, interactive }) {
+export default function PowerBadge({ exponents, exponentIndex, onChange, interactive, onPlace = null, placeLabel }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const exponent = exponents[exponentIndex]
 
   return (
     <span className="pow">
-      {interactive && exponents.length > 1 ? (
+      {onPlace ? (
+        <button type="button" className="chip pow-btn is-place-target" onClick={onPlace} aria-label={placeLabel}>
+          <span>{exponent}</span>
+        </button>
+      ) : interactive && exponents.length > 1 ? (
         <ChipPicker
           className="pow-btn"
           options={exponents}

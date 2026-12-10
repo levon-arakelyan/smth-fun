@@ -25,7 +25,7 @@ import { basicGuide, helpGuide, routesGuide, toolsGuide } from '../logic/guides.
 import { travelToChain } from '../motion/levelMotion.js'
 import { getLevel, getNextLevel, getWorlds } from '../logic/worlds.js'
 import { coinsBalance, getRecord, isLevelUnlocked, isPerfect } from '../logic/progress.js'
-import { canPlaceTool, levelToolIds } from '../logic/tools.js'
+import { levelToolIds, placesFor } from '../logic/tools.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import { useLevelGame } from '../logic/useLevelGame.js'
 import CoinsBadge from '../components/CoinsBadge.jsx'
@@ -55,10 +55,9 @@ export default function Level() {
   return <LevelView key={level.id} level={level} />
 }
 
-/** How many numbers each tool could still go on. */
-function toolTargets(tools, numberCount) {
-  const count = (id) => Array.from({ length: numberCount }, (_, n) => n).filter((n) => canPlaceTool(tools, id, n, numberCount)).length
-  return Object.fromEntries(TOOL_ORDER.map((id) => [id, count(id)]))
+/** How many places each tool could still go on (see placesFor in tools.js). */
+function toolTargets(tools, numberCount, fixed, powered) {
+  return Object.fromEntries(TOOL_ORDER.map((id) => [id, placesFor(tools, id, numberCount, fixed, powered)]))
 }
 
 /**
@@ -237,7 +236,7 @@ function LevelView({ level }) {
   }
 
   const { tools } = game.selection
-  const targets = toolTargets(tools, game.numberCount)
+  const targets = toolTargets(tools, game.numberCount, game.fixed, game.powered)
   const togglePlacing = (id) => setPlacing((current) => (current === id ? null : id))
   const canBuyUse = game.canAfford(PURCHASE.TOOL_USE)
   const buyUse = (id) => askPurchase(PURCHASE.TOOL_USE, id)

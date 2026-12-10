@@ -5,25 +5,25 @@ import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
 import { GUIDE_TARGET } from '../constants/guides.js'
-import { BRACKET_TOOLS, CANCEL_PLACING_KEY as UNSELECT_KEY, TOOL } from '../constants/tools.js'
+import {
+  BRACKET_TOOLS,
+  BRACKETED_POW_TOOLS,
+  CANCEL_PLACING_KEY as UNSELECT_KEY,
+  GROUP_SPAN_RANK,
+  SAME_SPAN_ORDER,
+  TOOL,
+} from '../constants/tools.js'
 import { OP_ID } from '../constants/operations.js'
 import { VALUE_RANGE } from '../constants/equality.js'
 import { VALUE_ROLL } from '../constants/motion.js'
+import { ROOF_OVERHANG, STOP_EDGE } from '../constants/rangeMark.js'
 import { collapseInto, expandToGoal, flipIn, rollValue, showError } from '../motion/levelMotion.js'
-import { formatNumber, formatOperand, nextOpSegment, numberSegments, powSegmentOf } from '../logic/equality.js'
-import {
-  canPlaceTool,
-  hasFact,
-  rangeEndLimit,
-  rangeMaxStart,
-  rangeMinEnd,
-  rangeStartLimit,
-  rangesOf,
-} from '../logic/tools.js'
+import { formatNumber, formatOperand, needsNegativeBrackets, numberSegments, powSegmentOf } from '../logic/equality.js'
+import { canPlaceFact, canPlaceTool, factKey, hasFact, isInside, nestOrder, rangeEnds, rangeMinEnd, rangeStarts, rangesOf } from '../logic/tools.js'
 import ChipPicker from './ChipPicker.jsx'
 import FactMark from './FactMark.jsx'
 import PowerBadge from './PowerBadge.jsx'
-import RangeMark, { bracketRoom } from './RangeMark.jsx'
+import RangeMark, { contentBox, markBoxes, rangeRoom } from './RangeMark.jsx'
 import { REMOVE_CHIP_ATTR } from './RemoveChip.jsx'
 
 /**
@@ -51,8 +51,6 @@ function measureRow(row, numberEls) {
       const chip = el.querySelector(':scope > .chip')
       return {
         chip: layoutBox(chip, row),
-        // A picker chip has a background: brackets keep more space from it
-        pick: chip.classList.contains('is-pick'),
         fact: fact ? layoutBox(fact, row) : null,
         pow: pow ? layoutBox(pow, row) : null,
       }
@@ -62,14 +60,21 @@ function measureRow(row, numberEls) {
 
 const sameLayout = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
+/** The class a number gets while a mark's end would land right after its chip, "!" or power badge (see STOP_EDGE). */
+const DROP_CLASS = { [STOP_EDGE.CHIP]: 'is-drop', [STOP_EDGE.FACT]: 'is-drop-fact', [STOP_EDGE.POW]: 'is-drop-pow' }
+
 /** What folds into the result on CONFIRM: everything between the current value and the result. */
-const FOLDING_PARTS = '.eq-op, .op-chip, .num, .eq-eq, .roof-layer'
+const FOLDING_PARTS = '.op-chip, .num, .eq-eq, .roof-layer'
 
 /**
  * The equation card: `current  op  number ...  =  result`, the reason when it can't be calculated, and CONFIRM.
  * Operators and numbers with several options are chips that open a picker. While a tool is being placed
- * (`placing`), the numbers it can go on become tap targets and the rest dims. A placed factorial shows "!" after its number; a level's power sits at its number's
- * top-right (a picker if it offers several exponents); placed roots draw a roof over their numbers, placed parentheses and absolute values a bracket on each side (see RangeMark). A completed route shows only that the target was reached.
+ * (`placing`), the numbers it can go on become tap targets and the rest dims (a factorial can also go after a power
+ * or a range: their badge or mark becomes a tap target too). A level's power sits at its number's top-right (a picker
+ * if it offers several exponents); placed roots draw a roof over their numbers, placed parentheses and absolute values
+ * a bracket on each side (see RangeMark). A factorial shows "!" after what it's on: the number (before its power,
+ * 3!²), a range's mark, or brackets around a power and what it raises ((3²)!, ((2 + 3)²)!). A completed route shows
+ * only that the target was reached.
  *
  * Motion: a changed result flips in, a new error's reason fades in, and the current value rolls when it changes
  * (Undo, Clear, another route). CONFIRM's sequence is run by the Level screen through `ref`:
@@ -91,9 +96,50 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   const { currentValue, selection, preview, completed, steps } = game
   const routeId = game.activeRoute.id
   const { tools } = selection
-  const ranges = rangesOf(tools)
+  const { fixed, powered } = game
   const hasError = 'error' in preview
   const numbers = numberSegments(level.equality)
+  // A factorial on `target` (see factTargets in tools.js): { target, fixed } (the level's own, or the player's), or null
+  const factOn = (target) => (hasFact(fixed, target) ? { target, fixed: true } : hasFact(tools, target) ? { target, fixed: false } : null)
+  const rangeTarget = ({ tool, from, to }) => ({ tool, from, to })
+  // The player's ranges and the level's fixed ones (marked `fixed`: shown only), with their factorials (their own,
+  // or their last number's fixed one that they take: factOut)
+  const ranges = [...rangesOf(fixed).map((range) => ({ ...range, fixed: true })), ...rangesOf(tools)].map((range) => ({
+    ...range,
+    fact: factOn(rangeTarget(range)) ?? (range.factOut ? factOn({ number: range.to }) : null),
+  }))
+  // A factorial after a power has brackets around the power and what it raises, (3²)!, ((2 + 3)²)!: drawn as a
+  // range's parentheses (`group`, shown only), nested by GROUP_SPAN_RANK
+  const group = (from, to, spanRank, fact) => ({ tool: TOOL.PAREN, from, to, group: true, spanRank, fixed: fact.fixed, fact })
+  const rankOf = (range, offset) => SAME_SPAN_ORDER.indexOf(range.tool) + offset
+  const groups = [
+    // A root taking a power has brackets before it, (√9)² (BRACKETED_POW_TOOLS): they `wrap` the root, the power
+    // badge comes after them
+    ...ranges
+      .filter((range) => range.powOut && BRACKETED_POW_TOOLS.includes(range.tool))
+      .map((range) => ({
+        tool: TOOL.PAREN,
+        from: range.from,
+        to: range.to,
+        group: true,
+        wraps: range,
+        spanRank: rankOf(range, GROUP_SPAN_RANK.BEFORE_POW_OFFSET),
+        fixed: range.fixed,
+        fact: null,
+      })),
+    ...powered.flatMap((n) => {
+      const fact = factOn({ number: n, afterPow: true })
+      return fact ? [group(n, n, GROUP_SPAN_RANK.AROUND_NUMBER, fact)] : []
+    }),
+    ...ranges
+      .filter((range) => range.powOut)
+      .flatMap((range) => {
+        const fact = factOn({ ...rangeTarget(range), afterPow: true })
+        return fact ? [group(range.from, range.to, rankOf(range, GROUP_SPAN_RANK.AROUND_RANGE_OFFSET), fact)] : []
+      }),
+  ]
+  // Every mark drawn over the numbers, each before the ones inside it
+  const marks = [...ranges, ...groups].sort(nestOrder)
   // The basic guide points at the first number / operator the player can change
   const changeable = (segmentIndex) => level.equality[segmentIndex].options.length > 1
   const guideNumber = numbers.findIndex(changeable)
@@ -152,7 +198,7 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   // a placed tool moves things) and whenever the row resizes or the fonts finish loading.
   useLayoutEffect(() => {
     const row = rowRef.current
-    if (!row || ranges.length === 0) return
+    if (!row || marks.length === 0) return
     const update = () => {
       const next = measureRow(row, numbers.map((_, n) => numberRefs.current[n]))
       setLayout((prev) => (prev && sameLayout(prev, next) ? prev : next))
@@ -164,7 +210,36 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
     return () => observer.disconnect()
   })
 
-  // The tool mark the player tapped (a range by its first number, a factorial by its number): it turns red and
+  /** The range taking number n's power (see tools.js), or undefined: then the power is the number's own. */
+  const powTakerAt = (n) => marks.find((range) => range.powOut && range.to === n)
+  /**
+   * Does `range`, ending on number `to`, go around that number's power badge? Not if it, a range around it or the
+   * brackets that wrap it take the power.
+   */
+  const withEndPow = (range, to) => {
+    const taker = powTakerAt(to)
+    return !taker || (range !== taker && !isInside(range, taker) && range.wraps !== taker)
+  }
+  // Each mark's outer box, laid out from the inside out (see markBoxes)
+  const boxes = layout ? markBoxes(marks, layout, (range) => withEndPow(range, range.to)) : null
+  /** What `range`'s mark goes around over numbers `from`..`to` (its own, or where a drag would take it): the marks inside. */
+  const contentOf = (range, from, to) =>
+    contentBox(
+      layout,
+      from,
+      to,
+      marks.filter((other) => other !== range && !isInside(range, other) && from <= other.from && other.to <= to).map((other) => boxes.get(other)),
+      withEndPow(range, to),
+    )
+  const rangeId = (range) => `${range.from}-${range.to}`
+  const rangeKey = (range) => {
+    if (range.wraps) return `wrap-${range.wraps.tool}-${range.wraps.fixed ? 'fixed-' : ''}${rangeId(range)}`
+    if (range.group) return `group-${factKey(range.fact.target)}`
+    if (range.fixed) return `fixed-${range.tool}-${rangeId(range)}`
+    return `${range.tool}-${marks.filter((other) => !other.fixed && !other.group && other.tool === range.tool).indexOf(range)}`
+  }
+
+  // The tool mark the player tapped (a range by its tool and numbers, a factorial by its factKey): it turns red and
   // shows a Remove chip. Only while the equation is interactive, and only until the next change.
   const [selected, setSelected] = useState(null)
   const selectionKey = (tool, n) => `${tool}:${n}`
@@ -202,11 +277,48 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
   }
 
   function place(n) {
-    if (placing === TOOL.FACT) game.placeFact(n)
-    else game.placeRange(placing, n)
+    if (placing === TOOL.FACT) {
+      placeFact({ number: n })
+      return
+    }
+    game.placeRange(placing, n)
     setJustPlaced({ tool: placing, n })
     onPlaced()
   }
+
+  /** Puts the factorial being placed on `target` (see factTargets in tools.js). */
+  function placeFact(target) {
+    game.placeFact(target)
+    setJustPlaced({ tool: TOOL.FACT, key: factKey(target) })
+    onPlaced()
+  }
+
+  /**
+   * What a range's end stop `end` ({ to, powOut, factOut }) lands right after (STOP_EDGE): the number if it takes
+   * its "!", the "!" if it takes only the power, else whatever comes last: the power badge, the "!" or the number.
+   */
+  function stopEdge({ to, powOut, factOut }) {
+    const hasFact = factOn({ number: to }) !== null
+    if (factOut) return STOP_EDGE.CHIP
+    if (powOut) return hasFact ? STOP_EDGE.FACT : STOP_EDGE.CHIP
+    if (powered.includes(to)) return STOP_EDGE.POW
+    return hasFact ? STOP_EDGE.FACT : STOP_EDGE.CHIP
+  }
+
+  /** A factorial being placed can go on `target` now. */
+  const canPlaceFactOn = (target) => placing === TOOL.FACT && canPlaceFact(tools, target, numbers.length, fixed, powered)
+
+  /** The "!" of factorial `fact` ({ target, fixed }: see factOn). */
+  const factMark = ({ target, fixed: isFixed }) => (
+    <FactMark
+      selected={isSelected(TOOL.FACT, factKey(target))}
+      onSelect={() => setSelected(selectionKey(TOOL.FACT, factKey(target)))}
+      onRemove={() => removeTool(() => game.removeFact(target))}
+      interactive={interactive && !isFixed}
+      fixed={isFixed}
+      animateIn={justPlaced?.tool === TOOL.FACT && justPlaced.key === factKey(target)}
+    />
+  )
 
   // Completed: just "Goal achieved". With no current value box here, the solving step's value doesn't fly in
   // (see travelToChain); the step still flies into History.
@@ -253,35 +365,63 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
             const value = numberSegment.options[selection.options[segmentIndex]]
             const powIndex = powSegmentOf(level.equality, segmentIndex)
             const power = powIndex !== null
-            const fact = hasFact(tools, n)
-            const startsRange = ranges.find((range) => range.from === n)
-            // Room for the √ sign, or for a bracket (parentheses, absolute value) on each side
-            const startsRoot = startsRange?.tool === TOOL.ROOT
-            const startsBracket = startsRange && BRACKET_TOOLS.includes(startsRange.tool)
-            const endsBracket = ranges.find((range) => BRACKET_TOOLS.includes(range.tool) && range.to === n)
-            const isTarget = placing && canPlaceTool(tools, placing, n, numbers.length)
             const multi = numberSegment.options.length > 1
-            // A bracket keeps more space from a picker chip (this number, or the operator beside it) or a power badge
-            const isPickOp = (opSegmentIndex) => level.equality[opSegmentIndex]?.options.length > 1
-            const bracketStyle = {
-              ...(startsBracket && { '--bracket-room-start': bracketRoom(startsRange.tool, multi, isPickOp(segmentIndex - 1)) }),
-              ...(endsBracket && { '--bracket-room-end': bracketRoom(endsBracket.tool, multi || power, isPickOp(nextOpSegment(level.equality, segmentIndex))) }),
+            // Its own "!", unless a range takes it (then that range draws it after its bracket)
+            const fact = marks.some((range) => range.factOut && range.to === n) ? null : factOn({ number: n })
+            // Room for the marks opening here (√ signs, brackets) and closing here (brackets, and a root's bar
+            // reaching past the number inside another mark closing here); nested ones add up
+            const opening = marks.filter((range) => range.from === n)
+            const closing = marks.filter((range) => range.to === n)
+            /** The room the marks of `marks` (all closing here) take after the number. */
+            const closingRoom = (marks) =>
+              rangeRoom(
+                marks.filter((range) => BRACKET_TOOLS.includes(range.tool)).map((range) => range.tool),
+                // Each mark but the innermost holds the next one
+                Math.max(marks.length - 1, 0),
+                // A root's bar reaches a little past the number inside another mark
+                marks.filter((range) => range.tool === TOOL.ROOT && marks.some((other) => isInside(range, other))).length * ROOF_OVERHANG,
+                // Their factorials' "!"
+                marks.filter((range) => range.fact).length,
+              )
+            const roomStart = rangeRoom(
+              opening.map((range) => range.tool),
+              Math.max(opening.length - 1, 0),
+            )
+            const roomEnd = closingRoom(closing)
+            // A range taking the power: the badge moves past its bracket (and the marks inside it)
+            const taker = power ? powTakerAt(n) : undefined
+            const powShift = taker
+              ? closingRoom(closing.filter((range) => range === taker || isInside(range, taker) || range.wraps === taker))
+              : null
+            const roomStyle = {
+              ...(roomStart && { '--range-room-start': roomStart }),
+              ...(roomEnd && { '--range-room-end': roomEnd }),
+              ...(powShift && { '--pow-shift': powShift }),
             }
+            // A negative single number: in brackets after its operator, unless a range opens right before it (a
+            // power taken by a range isn't the number's own)
+            const bracketed = !multi && needsNegativeBrackets(opening.length > 0, power && !taker)
+            const isTarget = placing && canPlaceTool(tools, placing, n, numbers.length, fixed, powered)
+            // Placing a factorial: after the power too (the number's own, or the one the range taking it has)
+            const powTarget = taker ? { ...rangeTarget(taker), afterPow: true } : { number: n, afterPow: true }
+            const exponent = power ? level.equality[powIndex].options[selection.options[powIndex]] : null
+            // One option: an outlined chip that can't be tapped (a picker has a background)
+            const chipClass = `chip ${multi ? 'is-pick' : 'is-fixed'}`
 
             let chip
             if (placing) {
               chip = isTarget ? (
                 <button
                   type="button"
-                  className={`chip ${multi ? 'is-pick' : ''}`}
+                  className={chipClass}
                   onClick={() => place(n)}
                   aria-label={t(`tools.placeOn.${placing}`, { value })}
                 >
-                  <span>{formatOperand(value, !multi)}</span>
+                  <span>{formatOperand(value, bracketed)}</span>
                 </button>
               ) : (
-                <span className={`chip ${multi ? 'is-pick' : ''}`}>
-                  <span>{formatOperand(value, !multi)}</span>
+                <span className={chipClass}>
+                  <span>{formatOperand(value, bracketed)}</span>
                 </span>
               )
             } else if (multi) {
@@ -299,20 +439,18 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
               )
             } else {
               chip = (
-                <span className="chip">
-                  <span>{formatOperand(value, !multi)}</span>
+                <span className={chipClass}>
+                  <span>{formatOperand(value, bracketed)}</span>
                 </span>
               )
             }
 
             const numberClass = [
               'num',
-              startsRoot && 'is-root-start',
-              startsBracket && 'is-bracket-start',
-              endsBracket && 'is-bracket-end',
               power && 'has-pow',
               placing && (isTarget ? 'is-target' : 'is-not-target'),
-              dropTarget === n && 'is-drop',
+              // While dragging a mark's end: the item that would be its edge inside (see STOP_EDGE), one at a time
+              dropTarget?.n === n && DROP_CLASS[dropTarget.edge],
             ]
               .filter(Boolean)
               .join(' ')
@@ -320,8 +458,8 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
             return (
               <Fragment key={n}>
                 {opSegment.options.length === 1 ? (
-                  <span className="eq-op" aria-label={operatorName(op)}>
-                    {op}
+                  <span className="chip is-fixed op-chip" aria-label={operatorName(op)}>
+                    <span>{op}</span>
                   </span>
                 ) : interactive ? (
                   <ChipPicker
@@ -340,23 +478,17 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
                     <span>{op}</span>
                   </span>
                 )}
-                <span ref={(el) => (numberRefs.current[n] = el)} className={numberClass} style={bracketStyle}>
+                <span ref={(el) => (numberRefs.current[n] = el)} className={numberClass} style={roomStyle}>
                   {chip}
-                  {fact && (
-                    <FactMark
-                      selected={isSelected(TOOL.FACT, n)}
-                      onSelect={() => setSelected(selectionKey(TOOL.FACT, n))}
-                      onRemove={() => removeTool(() => game.removeFact(n))}
-                      interactive={interactive}
-                      animateIn={justPlaced?.tool === TOOL.FACT && justPlaced.n === n}
-                    />
-                  )}
+                  {fact && factMark(fact)}
                   {power && (
                     <PowerBadge
                       exponents={level.equality[powIndex].options}
                       exponentIndex={selection.options[powIndex]}
                       onChange={(index) => game.select(powIndex, index)}
                       interactive={interactive}
+                      onPlace={canPlaceFactOn(powTarget) ? () => placeFact(powTarget) : null}
+                      placeLabel={t('tools.placeFactAfterPower', { value: exponent })}
                     />
                   )}
                 </span>
@@ -373,34 +505,46 @@ export default function Equation({ level, game, placing, onPlaced, onConfirm, re
             <span>{resultText}</span>
           </span>
 
-          {layout && ranges.length > 0 && (
+          {layout && marks.length > 0 && (
             <div className="roof-layer">
-              {ranges.map((range, i) => (
+              {marks.map((range) => (
                 <RangeMark
-                  // By its place, not its first number: moving its start keeps the same mark (and a handle's focus).
-                  // Ranges never pass each other, so the places stay in order
-                  key={`${range.tool}-${i}`}
+                  // By its place among its tool's ranges, not its numbers: moving a side keeps the same mark (and a
+                  // handle's focus)
+                  key={rangeKey(range)}
                   tool={range.tool}
                   rowRef={rowRef}
                   layout={layout}
                   from={range.from}
                   to={range.to}
-                  startLimit={rangeStartLimit(tools, range.from)}
-                  maxStart={rangeMaxStart(range.tool, range.to)}
-                  minEnd={rangeMinEnd(range.tool, range.from)}
-                  limit={rangeEndLimit(tools, range.from, numbers.length)}
+                  contentOf={(from, to) => contentOf(range, from, to)}
+                  starts={range.fixed || range.group ? [range.from] : rangeStarts(tools, range.tool, range.from, range.to, fixed)}
+                  powOut={Boolean(range.powOut)}
+                  factOut={Boolean(range.factOut)}
+                  ends={(range.fixed || range.group
+                    ? [{ to: range.to, powOut: Boolean(range.powOut), factOut: Boolean(range.factOut) }]
+                    : rangeEnds(tools, range.tool, range.from, range.to, numbers.length, fixed, powered)
+                  ).map((end) => ({ ...end, edge: stopEdge(end) }))}
                   onMoveStart={(from) => {
                     // Its first number changes: don't let it draw in again as if just placed there
                     setJustPlaced(null)
-                    game.moveRangeStart(range.tool, range.from, from)
+                    game.moveRangeStart(range.tool, range.from, range.to, from)
                   }}
-                  onResize={(to) => game.resizeRange(range.tool, range.from, to)}
+                  onResize={(to) => game.resizeRange(range.tool, range.from, range.to, to)}
                   onDropTarget={setDropTarget}
-                  selected={isSelected(range.tool, range.from)}
-                  onSelect={() => setSelected(selectionKey(range.tool, range.from))}
-                  onRemove={() => removeTool(() => game.removeRange(range.tool, range.from))}
-                  interactive={interactive}
-                  animateIn={justPlaced?.tool === range.tool && justPlaced.n === range.from}
+                  selected={isSelected(range.tool, rangeId(range))}
+                  onSelect={() => setSelected(selectionKey(range.tool, rangeId(range)))}
+                  onRemove={() => removeTool(() => game.removeRange(range.tool, range.from, range.to))}
+                  interactive={interactive && !range.fixed && !range.group}
+                  fixed={range.fixed}
+                  animateIn={
+                    range.group
+                      ? Boolean(range.fact) && justPlaced?.tool === TOOL.FACT && justPlaced.key === factKey(range.fact.target)
+                      : !range.fixed && justPlaced?.tool === range.tool && justPlaced.n === range.from && range.to === rangeMinEnd(range.tool, range.from)
+                  }
+                  factMark={range.fact && factMark(range.fact)}
+                  onPlace={!range.group && canPlaceFactOn(rangeTarget(range)) ? () => placeFact(rangeTarget(range)) : null}
+                  placeLabel={t(`tools.placeFactAfter.${range.tool}`)}
                 />
               ))}
             </div>

@@ -23,8 +23,58 @@ export const TOOL_SYMBOL = {
 /** The factorial mark after a number. */
 export const FACT_SIGN = '!'
 
-/** Tools that cover a range of neighbouring numbers; ranges never overlap, whatever their tool. */
+/** Marks a factorial after the power in a factorial's key (see factKey in logic/tools.js). */
+export const FACT_AFTER_POW_KEY = '^'
+
+/**
+ * Tools that cover a range of neighbouring numbers. Ranges may nest (one inside another), never cross
+ * (see rangesProblem in logic/tools.js).
+ */
 export const RANGE_TOOLS = [TOOL.ROOT, TOOL.PAREN, TOOL.ABS]
+
+/** Most ranges inside one another (1 = no nesting). */
+export const MAX_RANGE_DEPTH = 3
+
+/**
+ * Different tools may cover exactly the same numbers only in this order, outer first: (√|x|), (√x), (|x|), √|x|.
+ * The other way round they change nothing (|√x| is just √x), and neither does a second range of the same tool.
+ * Parentheses around a range on the same numbers change nothing either, but they let a range grow over all the
+ * numbers in parentheses.
+ */
+export const SAME_SPAN_ORDER = [TOOL.PAREN, TOOL.ROOT, TOOL.ABS]
+
+/**
+ * The brackets drawn around what a factorial after a power takes, (3²)!, ((2 + 3)²)!, nest on the same numbers as a
+ * range: around a number, inside every range (after the last of SAME_SPAN_ORDER); around a range, right outside it
+ * (this much before that range's place in SAME_SPAN_ORDER). The brackets of a range taking a power that need them
+ * ((√9)², see BRACKETED_POW_TOOLS) sit between the two (BEFORE_POW_OFFSET): ((√9)²)!.
+ */
+export const GROUP_SPAN_RANK = { AROUND_NUMBER: SAME_SPAN_ORDER.length, AROUND_RANGE_OFFSET: -0.5, BEFORE_POW_OFFSET: -0.25 }
+
+/** Why a set of ranges isn't allowed (see rangesProblem in logic/tools.js). */
+export const RANGE_PROBLEM = {
+  CROSS: 'cross',
+  SAME_SPAN: 'sameSpan',
+  TOO_DEEP: 'tooDeep',
+  POW_TOOL: 'powTool',
+  POW_TWICE: 'powTwice',
+  FACT_TWICE: 'factTwice',
+  FACT_TOOL: 'factTool',
+}
+
+/**
+ * Range tools that can take their last number's power, so it raises the whole range: (5 + 6)², |5 − 9|³, (√9)².
+ */
+export const POW_TAKING_TOOLS = [TOOL.PAREN, TOOL.ABS, TOOL.ROOT]
+
+/**
+ * Range tools drawn (and written in History) with brackets around them when they take a power: √9² would read as
+ * √(9²), so it's (√9)².
+ */
+export const BRACKETED_POW_TOOLS = [TOOL.ROOT]
+
+/** Range tools that can take their last number's fixed factorial: (4 + 2)!, |1 − 3|! (not a root). */
+export const FACT_TAKING_TOOLS = [TOOL.PAREN, TOOL.ABS]
 
 /** Fewest numbers a range tool covers: parentheses around a single number would change nothing. */
 export const MIN_RANGE_SPAN = {

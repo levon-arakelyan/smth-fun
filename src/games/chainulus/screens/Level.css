@@ -509,48 +509,24 @@
   opacity: 0.45;
 }
 
-.eq-op {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  min-width: 0.9em;
-  color: var(--ink-2);
-}
-
 .num {
   position: relative;
   display: inline-flex;
   flex: none;
 }
 
-/* Room for the √ sign before a root's first number, for the brackets around parentheses' and absolute values' numbers, and for a
-   power badge after a number (plus the closing bracket after it) */
+/* Room for the marks of the ranges opening and closing on a number (√ signs, brackets: set on the element by
+   Equation, see rangeRoom in RangeMark.jsx; nested ranges add up), and for a power badge after it */
 .num {
   /* ✏️ Space between a number and its power badge */
   --pow-gap: 0.1em;
   --pow-room: calc(0.72em + var(--pow-gap));
-}
-
-.num.is-root-start {
-  margin-left: 0.62em;
-}
-
-/* The bracket rooms are set on the element by Equation (bracketRoom in RangeMark.jsx): they depend on the bracket
-   and on whether its neighbours are picker chips */
-.num.is-bracket-start {
-  margin-left: var(--bracket-room-start);
-}
-
-.num.is-bracket-end {
-  margin-right: var(--bracket-room-end);
+  margin-left: var(--range-room-start, 0px);
+  margin-right: var(--range-room-end, 0px);
 }
 
 .num.has-pow {
-  margin-right: var(--pow-room);
-}
-
-.num.has-pow.is-bracket-end {
-  margin-right: calc(var(--pow-room) + var(--bracket-room-end));
+  margin-right: calc(var(--pow-room) + var(--range-room-end, 0px));
 }
 
 /* Number / operator chips */
@@ -584,6 +560,11 @@
     transform var(--d-fast) var(--e-out),
     box-shadow var(--d-fast),
     background var(--d-base);
+}
+
+/* One option (number or operator): outlined like a picker, but see-through and not tappable */
+.chip.is-fixed {
+  box-shadow: 0 0 0 1px var(--line-2) inset;
 }
 
 button.chip {
@@ -627,8 +608,9 @@ button.chip.is-pick:active {
   opacity: 0.38;
 }
 
-/* Placing a tool: the numbers it can go on breathe; the rest dims */
-.num.is-target > .chip {
+/* Placing a tool: the numbers it can go on breathe; the rest dims. A factorial can also go after a power badge */
+.num.is-target > .chip,
+.chip.pow-btn.is-place-target {
   background: var(--accent-soft);
   box-shadow: 0 0 0 0.09em var(--accent) inset;
   color: var(--accent-ink);
@@ -639,7 +621,8 @@ button.chip.is-pick:active {
   animation-delay: 0.25s;
 }
 
-.num.is-target > .chip::after {
+.num.is-target > .chip::after,
+.chip.pow-btn.is-place-target::after {
   display: none;
 }
 
@@ -647,8 +630,15 @@ button.chip.is-pick:active {
   opacity: 0.38;
 }
 
-/* While dragging a roof: the number it would end on */
-.num.is-drop > .chip {
+/* While dragging a mark's end: the number, its "!" or its power it would land next to (inside) */
+.num.is-drop-fact > .fact,
+.mark-fact.is-drop > .fact {
+  color: var(--accent);
+  filter: drop-shadow(0 0 0.12em var(--accent));
+}
+
+.num.is-drop > .chip,
+.num.is-drop-pow .chip.pow-btn {
   background: var(--accent-soft);
   box-shadow: 0 0 0 0.1em var(--accent) inset;
   color: var(--accent-ink);
@@ -677,7 +667,8 @@ button.chip.is-pick:active {
 .pow {
   position: absolute;
   top: -0.45em;
-  right: calc(-0.62em - var(--pow-gap));
+  /* A range taking the power (see Equation): past its closing bracket */
+  right: calc(-0.62em - var(--pow-gap) - var(--pow-shift, 0px));
   z-index: 3;
   display: flex;
   align-items: center;
@@ -751,6 +742,11 @@ button.chip.pow-btn::before {
   flex: none;
   width: var(--fact-dot);
   height: var(--fact-dot);
+}
+
+/* The level's own factorial (fixed): part of the equation, like its fixed numbers */
+.fact.is-fixed {
+  color: var(--ink);
 }
 
 /* Tapping the "!" selects it (red, with a Remove chip) */
@@ -840,6 +836,31 @@ button.fact::before {
 /* Selected (tapped): red, with a Remove chip above it */
 .roof-path.is-selected {
   stroke: var(--danger);
+}
+
+/* The level's own range (fixed): part of the equation, like its fixed numbers */
+.roof-path.is-fixed {
+  stroke: var(--ink);
+}
+
+/* Placing a factorial: a range it can go after breathes (tap the mark) */
+.roof-path.is-place-target {
+  stroke: var(--accent);
+  animation: mark-target-breathe 1.6s var(--e-in-out) infinite;
+}
+
+@keyframes mark-target-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* A factorial's "!" after a mark (a range's, or the brackets of (3²)!), placed by RangeMark on the numbers' middle */
+.mark-fact {
+  position: absolute;
+  display: flex;
+  translate: 0 -50%;
+  pointer-events: auto;
 }
 
 /* A wide invisible line over a mark (its width comes from RangeMark.jsx): tapping it selects the tool */

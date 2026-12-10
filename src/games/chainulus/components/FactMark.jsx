@@ -15,10 +15,11 @@ import RemoveChip from './RemoveChip.jsx'
  *   selected     it's selected: red, with a Remove chip
  *   onSelect     the "!" was tapped
  *   onRemove     removes the factorial
- *   interactive  false: shown only (completed route, or placing a tool)
+ *   interactive  false: shown only (completed route, placing a tool, or a fixed factorial)
+ *   fixed        the level's own factorial (see logic/fixedTools.js): drawn like the equation's fixed parts
  *   animateIn    it was just placed: pop in
  */
-export default function FactMark({ selected, onSelect, onRemove, interactive, animateIn }) {
+export default function FactMark({ selected, onSelect, onRemove, interactive, fixed = false, animateIn }) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const markRef = useRef(null)
 
@@ -35,7 +36,7 @@ export default function FactMark({ selected, onSelect, onRemove, interactive, an
   const sign = <span className="fact-sign" aria-hidden="true" />
   if (!interactive) {
     return (
-      <span ref={markRef} className="fact" role="img" aria-label={t('tools.names.fact')}>
+      <span ref={markRef} className={`fact ${fixed ? 'is-fixed' : ''}`} role="img" aria-label={t('tools.names.fact')}>
         {sign}
       </span>
     )

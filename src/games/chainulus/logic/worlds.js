@@ -3,6 +3,7 @@ import { DEFAULT_UNLOCK_PERCENT, FIRST_LEVEL, FIRST_WORLD, MIN_STEPS_BONUS_COINS
 import { makeLevelId } from '../constants/routes.js'
 import { DIFFICULTY } from '../constants/difficulty.js'
 import { validateLevel } from './equality.js'
+import { readFixedTools } from './fixedTools.js'
 
 const DIFFICULTY_IDS = new Set(Object.values(DIFFICULTY).map((difficulty) => difficulty.id))
 
@@ -20,12 +21,15 @@ const worlds = WORLDS.map((world, worldIndex) => {
     ...world,
     worldNo,
     unlockPercent: world.unlockPercent ?? DEFAULT_UNLOCK_PERCENT,
-    levels: world.levels.map((level, levelIndex) => {
+    levels: world.levels.map((written, levelIndex) => {
       const levelNo = levelIndex + FIRST_LEVEL
       const id = makeLevelId(worldNo, levelNo)
+      // Fixed tool markers come out of `equality` and become `fixedTools`
+      const { equality, sourceIndex, fixedTools, errors: markerErrors } = readFixedTools(written.equality)
+      const level = { ...written, equality, fixedTools }
 
       // Catch config mistakes early; an invalid level can't be opened.
-      const errors = validateLevel(level)
+      const errors = [...markerErrors, ...validateLevel(level, sourceIndex)]
       if (errors.length > 0) console.error(`[Chainulus] Level ${id} is invalid:\n- ${errors.join('\n- ')}`)
 
       return {
