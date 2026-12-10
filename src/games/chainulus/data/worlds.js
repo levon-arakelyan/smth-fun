@@ -1,9 +1,9 @@
 import { OP } from '../constants/operations.js'
 import { DIFFICULTY } from '../constants/difficulty.js'
-import { op, num } from '../constants/equality.js'
+import { op, num, pow } from '../constants/equality.js'
 
 const { EASY, MEDIUM, HARD, NIGHTMARE } = DIFFICULTY
-const { ADD, SUB, MUL, DIV } = OP
+const { ADD, SUB, MUL, DIV, CAT } = OP
 
 /*
  * ✏️  Chainulus content: edit this file to add or change worlds and levels.
@@ -24,7 +24,8 @@ const { ADD, SUB, MUL, DIV } = OP
  * Level:
  *   start, goal   integers
  *   equality      what the player builds each step, after their current value:
- *                 a list of segments alternating operator, number, operator, number...
+ *                 a list of segments alternating operator, number, operator, number... A number may be followed
+ *                 by a pow segment: the exponents it is raised to (shown at its top-right).
  *                 Each segment has `options`; one option = fixed, several = the player picks one.
  *                 The first option is selected by default.
  *   minSteps      fewest steps needed (nothing checks it: keep it right!). Solving in this many earns the bonus.
@@ -33,8 +34,9 @@ const { ADD, SUB, MUL, DIV } = OP
  *                 when the step is calculated. Tools go on numbers only, never on the current value.
  *                   root:  { uses }             a square root over one or more neighbouring numbers
  *                   paren: { uses }             parentheses around two or more neighbouring numbers
- *                   power: { uses, exponents }  raises one number to one of `exponents`
- *                 Roots and parentheses never overlap one another.
+ *                   abs:   { uses }             an absolute value around one or more neighbouring numbers
+ *                   fact:  { uses }             the factorial of one number (before its power, if any: 3!² = 36)
+ *                 Roots, parentheses and absolute values never overlap one another.
  *   coins         optional: coins for solving the level (default: the world's `coins` for its difficulty,
  *                 else the difficulty's coins)
  *   bonusCoins    optional: extra coins for solving it in minSteps (default: the world's `bonusCoins`, else 10)
@@ -42,11 +44,13 @@ const { ADD, SUB, MUL, DIV } = OP
  * Writing segments: the full form and the short helpers are the same thing:
  *   { type: SEGMENT.OP, options: [OP.ADD] }      ===  op(OP.ADD)
  *   { type: SEGMENT.NUMBER, options: [3, 4] }    ===  num(3, 4)
+ *   { type: SEGMENT.POW, options: [2, 3] }       ===  pow(2, 3)
  *
- * Example: current + [3 or 4] then × or + [7 or 8]. Normal math order applies (× ÷ before + −).
+ * Example: current + [3 or 4] squared or cubed, then × or + [7 or 8]. Normal math order applies (powers first,
+ * then × ÷, then + −).
  *   { start: 1, goal: 50, minSteps: 3, difficulty: HARD, coins: 45, bonusCoins: 20,
- *     equality: [op(ADD), num(3, 4), op(MUL, ADD), num(7, 8)],
- *     tools: { root: { uses: 1 }, power: { uses: 2, exponents: [2, 3] } } }
+ *     equality: [op(ADD), num(3, 4), pow(2, 3), op(MUL, ADD), num(7, 8)],
+ *     tools: { root: { uses: 1 }, fact: { uses: 2 } } }
  *
  * Every result must be a whole number from -999 to 999 (see VALUE_RANGE in constants/equality.js),
  * and the number under a square root must be a perfect square.
@@ -78,8 +82,8 @@ export const WORLDS = [
   },
   {
     key: 'w5',
-    // TODO: concatenation (‖) isn't built yet; a plain level until then.
-    levels: [{ start: 1, goal: 70, equality: [op(ADD, MUL), num(3, 7)], minSteps: 3, difficulty: EASY }],
+    // With ∥ it takes 3 steps; with + and × instead, 5.
+    levels: [{ start: 1, goal: 86, equality: [op(ADD, CAT), num(3, 7)], minSteps: 3, difficulty: EASY }],
   },
   {
     key: 'w6',
@@ -87,11 +91,11 @@ export const WORLDS = [
   },
   {
     key: 'w7',
-    // TODO: abs and factorial aren't built yet; only power and square root for now.
+    // 3 steps with its tools (4 without); there are several ways, so none of the tools is required on its own.
     levels: [
       {
-        start: 1, goal: 34, equality: [op(ADD), num(3, 5)], minSteps: 3, difficulty: EASY,
-        tools: { power: { uses: 1, exponents: [2] } },
+        start: 1, goal: 256, equality: [op(ADD, MUL), num(2, 3), pow(2, 3), op(SUB), num(7, 9)], minSteps: 3, difficulty: EASY,
+        tools: { abs: { uses: 1 }, fact: { uses: 1 }, paren: { uses: 1 }, root: { uses: 1 } },
       },
     ],
   },

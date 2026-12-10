@@ -127,7 +127,11 @@ function LevelView({ level }) {
     flushSync(() => {
       solved = game.calculate()
     })
-    await travelToChain({ value, ...origin, currentBox: equationRef.current.currentBox(), stepEl: historyRef.current?.lastStep() })
+    // Solved: the result box widens into "Goal achieved" while the step flies into History.
+    await Promise.all([
+      travelToChain({ value, ...origin, currentBox: equationRef.current.currentBox(), stepEl: historyRef.current?.lastStep() }),
+      solved && equationRef.current.expandGoal({ ...origin, value }),
+    ])
     if (solved) {
       await wait(CONFIRM_MOTION.SOLVED_PAUSE)
       setSolveCount((count) => count + 1)

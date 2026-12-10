@@ -18,7 +18,7 @@
     },
     "w5": {
       "name": "Digits Together Strong",
-      "description": "1 ‖ 2 isn't 3, it's 12. Glue digits together and watch numbers grow sideways."
+      "description": "1 ∥ 2 isn't 3, it's 12. Glue digits together and watch numbers grow sideways."
     },
     "w6": {
       "name": "Rock Bottom",
@@ -106,44 +106,59 @@
       "tooSmall": "The result can’t be below {{min}}.",
       "tooLarge": "The result can’t be above {{max}}.",
       "notSquare": "The number under the square root must be a perfect square.",
-      "negativeRoot": "The number under the square root can’t be negative."
+      "negativeRoot": "The number under the square root can’t be negative.",
+      "negativeConcat": "Only non-negative numbers can be glued together.",
+      "negativeFactorial": "Factorial needs a non-negative number."
     }
   },
   "operators": {
     "add": "plus",
     "sub": "minus",
     "mul": "times",
-    "div": "divided by"
+    "div": "divided by",
+    "cat": "glued to"
   },
   "tools": {
     "title": "Tools",
     "names": {
       "root": "Square root",
-      "power": "Power",
-      "paren": "Parentheses"
+      "paren": "Parentheses",
+      "abs": "Absolute value",
+      "fact": "Factorial"
     },
     "left": "{{count}} left",
     "buttonLabel": "{{name}}, {{count}} left",
-    "nameWithExponents": "{{name}} ({{exponents}})",
     "placeOn": {
       "root": "Put a square root on {{value}}",
-      "power": "Raise to a power: {{value}}",
-      "paren": "Open parentheses before {{value}}"
+      "paren": "Open parentheses before {{value}}",
+      "abs": "Put an absolute value on {{value}}",
+      "fact": "Put a factorial on {{value}}"
     },
     "placeHint": {
       "root": "Tap the first number to put under the square root.",
-      "power": "Tap the number to raise to a power.",
-      "paren": "Tap the first number to put in parentheses."
+      "paren": "Tap the first number to put in parentheses.",
+      "abs": "Tap the first number to put inside the absolute value.",
+      "fact": "Tap the number to take the factorial of."
     },
     "cancel": "Cancel",
+    "remove": "Remove",
     "removeRoot": "Remove square root",
-    "removePower": "Remove power",
+    "removeFact": "Remove factorial",
     "removeParen": "Remove parentheses",
+    "removeAbs": "Remove absolute value",
+    "resizeStartRoot": "Drag to choose the first number under the square root",
+    "resizeStartParen": "Drag to choose the first number in the parentheses",
+    "resizeStartAbs": "Drag to choose the first number inside the absolute value",
     "resizeRoot": "Drag to choose the last number under the square root",
     "resizeParen": "Drag to choose the last number in the parentheses",
-    "resizeNowhere": "Release: no change",
+    "resizeAbs": "Drag to choose the last number inside the absolute value",
+    "releaseRemoveRoot": "Release: remove square root",
+    "releaseRemoveParen": "Release: remove parentheses",
+    "releaseRemoveAbs": "Release: remove absolute value",
+    "rangeStart": "Starts on number {{no}}",
     "rootEnd": "Ends on number {{no}}",
-    "parenEnd": "Closes after number {{no}}"
+    "parenEnd": "Closes after number {{no}}",
+    "absEnd": "Ends on number {{no}}"
   },
   "history": {
     "title": "History",

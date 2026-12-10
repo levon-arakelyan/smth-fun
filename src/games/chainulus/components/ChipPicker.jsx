@@ -14,8 +14,6 @@ import { guideTarget } from '../../../shared/guide/guideTarget.js'
  *   optionLabel    optional (value) => accessible name of an option (default: the value)
  *   renderOption   optional (value) => what an option shows (default: the value)
  *   className      extra class on the chip
- *   extra          optional extra content in the popover, outside the option list (e.g. a remove button);
- *                  called with `close`
  *   guideId        optional guide target id of the chip (see shared/guide)
  *   optionGuideId  optional (value) => guide target id of an option
  */
@@ -28,7 +26,6 @@ export default function ChipPicker({
   optionLabel = String,
   renderOption = (value) => value,
   className = '',
-  extra,
   guideId,
   optionGuideId,
 }) {
@@ -75,7 +72,6 @@ export default function ChipPicker({
             </button>
           ))}
         </div>
-        {extra?.(close)}
       </Popover>
     </>
   )

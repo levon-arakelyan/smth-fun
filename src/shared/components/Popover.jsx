@@ -9,7 +9,7 @@ const ITEMS = 'button:not(:disabled)'
 
 /**
  * A small floating panel next to the element that opened it (its anchor): below it, or above when there's no
- * room below. Rendered at the end of <body> so a card's `overflow: hidden` can't cut it off.
+ * room below but there is above (with room on neither side, below). Rendered at the end of <body> so a card's `overflow: hidden` can't cut it off.
  * On open, the selected item (`[aria-selected="true"]`) or the first button gets the focus. Arrow keys / Home /
  * End move between its buttons. Escape or Tab closes it and returns the focus to the anchor; a click outside
  * (except inside a POPOVER_KEEP_OPEN_ATTR element), a scroll or a resize just closes it.
@@ -44,8 +44,12 @@ export default function Popover({ anchorRef, open, onClose, id, align = POPOVER_
     const preferred = align === POPOVER_ALIGN.START ? anchor.left : anchor.left + anchor.width / 2 - width / 2
     const left = Math.min(Math.max(preferred, POPOVER_EDGE), window.innerWidth - width - POPOVER_EDGE)
     const below = anchor.bottom + POPOVER_GAP
-    const above = below + height > window.innerHeight - POPOVER_EDGE
-    const top = above ? anchor.top - height - POPOVER_GAP : below
+    const aboveTop = anchor.top - height - POPOVER_GAP
+    const fitsBelow = below + height <= window.innerHeight - POPOVER_EDGE
+    const fitsAbove = aboveTop >= POPOVER_EDGE
+    // Above only when it doesn't fit below but does fit above; fitting neither way, it opens below
+    const above = !fitsBelow && fitsAbove
+    const top = above ? aboveTop : below
     setPlacement({ left, top, above, originX: anchor.left + anchor.width / 2 - left })
   }, [open, align, anchorRef])
 

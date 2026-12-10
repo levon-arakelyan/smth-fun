@@ -2,7 +2,7 @@
 // They all go through animate(), so reduced motion turns them into short fades or nothing.
 import { animate, prefersReducedMotion } from '../../../shared/animate.js'
 import { EASING } from '../../../shared/constants/motion.js'
-import { COMPLETED_POP, CONFIRM_MOTION as M, ERROR_SHAKE, RESULT_FLIP, STEP_UNDO, VALUE_ROLL } from '../constants/motion.js'
+import { COMPLETED_POP, CONFIRM_MOTION as M, ERROR_MESSAGE, GOAL_EXPAND, RESULT_FLIP, STEP_UNDO, VALUE_ROLL } from '../constants/motion.js'
 
 const centerOf = (rect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
 
@@ -153,12 +153,10 @@ export function flipIn(el) {
   )
 }
 
-/** `el` (the equation's scroll box) shakes (the result became "?"), and the reason fades in. */
-export function shakeError(el, message) {
-  const offsets = ERROR_SHAKE.OFFSETS.map((x) => ({ transform: `translateX(${x}px)` }))
-  animate(el, [{ transform: 'none' }, ...offsets, { transform: 'none' }], { duration: ERROR_SHAKE.DURATION, easing: EASING.IN_OUT })
-  animate(message, [{ opacity: 0, transform: `translateY(${ERROR_SHAKE.MESSAGE_OFFSET}px)` }, { opacity: 1, transform: 'none' }], {
-    duration: ERROR_SHAKE.MESSAGE_DURATION,
+/** The result became "?": the reason (`message`) fades in. */
+export function showError(message) {
+  animate(message, [{ opacity: 0, transform: `translateY(${ERROR_MESSAGE.OFFSET}px)` }, { opacity: 1, transform: 'none' }], {
+    duration: ERROR_MESSAGE.DURATION,
   })
 }
 
@@ -181,3 +179,47 @@ export const popBadge = (el) =>
     ],
     { duration: COMPLETED_POP.DURATION, easing: EASING.SPRING },
   )
+
+/**
+ * The solving CONFIRM: the "Goal achieved" `pill` (already rendered in place) starts as the result box it
+ * replaces (`from`, its viewport rect, with `radius` and showing `value`), glides to its own spot while it widens,
+ * the number fading out and `label` fading in, then pops.
+ */
+export async function expandToGoal({ pill, label, from, radius, value }) {
+  if (!pill) return
+  if (prefersReducedMotion()) return
+  const to = pill.getBoundingClientRect()
+  const start = centerOf(from)
+  const end = centerOf(to)
+  const shift = `translate(${start.x - end.x}px, ${start.y - end.y}px)`
+  const endRadius = `${to.height / 2}px`
+
+  const number = document.createElement('span')
+  number.className = 'goal-reached-value'
+  number.setAttribute('aria-hidden', 'true')
+  number.textContent = value
+  pill.appendChild(number)
+
+  const timing = { duration: GOAL_EXPAND.DURATION, easing: EASING.IN_OUT }
+  const box = animate(
+    pill,
+    [
+      { width: `${from.width}px`, height: `${from.height}px`, borderRadius: radius, transform: shift },
+      { width: `${to.width}px`, height: `${to.height}px`, borderRadius: endRadius, transform: 'none' },
+    ],
+    timing,
+  )
+  const numberOut = animate(
+    number,
+    [{ opacity: 1 }, { opacity: 0, offset: GOAL_EXPAND.VALUE_OUT_AT }, { opacity: 0 }],
+    { ...timing, fill: 'forwards' },
+  )
+  const labelIn = animate(label, [{ opacity: 0 }, { opacity: 0, offset: GOAL_EXPAND.LABEL_IN_FROM }, { opacity: 1 }], timing)
+  await Promise.all([box, numberOut, labelIn])
+  number.remove()
+
+  await animate(pill, [{ scale: 1 }, { scale: GOAL_EXPAND.POP_SCALE }, { scale: 1 }], {
+    duration: GOAL_EXPAND.POP_DURATION,
+    easing: EASING.SPRING,
+  })
+}

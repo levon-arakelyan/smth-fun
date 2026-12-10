@@ -2,17 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { animate } from '../../../shared/animate.js'
-import { EASING } from '../../../shared/constants/motion.js'
+import { EASING, REDUCED_MOTION_QUERY } from '../../../shared/constants/motion.js'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
-import { TOOL } from '../constants/tools.js'
+import { BRACKET_TOOLS, TOOL } from '../constants/tools.js'
 import {
+  BRACKET_BULGE_EM,
+  BRACKET_GAP_EM,
+  BRACKET_OVERSHOOT,
+  BRACKET_STROKE,
   GRIP_BOUNCE,
-  PAREN_BULGE_EM,
-  PAREN_GAP,
-  PAREN_INSET_Y,
+  HANDLE,
+  MARK_HIT_STROKE,
+  RANGE_SETTLE,
   RANGE_TEXT,
+  REMOVE_CHIP_ABOVE,
+  REMOVE_KEYS,
   ROOF_DRAW,
   ROOF_GAP_ABOVE,
   ROOF_GRIP_MAX_REACH,
@@ -20,7 +26,7 @@ import {
   ROOF_GRIP_POWER_SHIFT,
   ROOF_HEIGHT,
   ROOF_KEYS,
-  ROOF_NOWHERE,
+  ROOF_REMOVE_REACH,
   ROOF_OVERHANG,
   ROOF_SIGN_MID,
   ROOF_SIGN_POINTS,
@@ -30,101 +36,178 @@ import {
   ROOF_TIP_EDGE,
   ROOF_TIP_INSET,
 } from '../constants/rangeMark.js'
+import RemoveChip from './RemoveChip.jsx'
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 
-/** Right edge of number box `box`: its chip, or its power badge if that sticks out further. */
-const numberRight = (box) => Math.max(box.chip.right, box.pow?.right ?? 0)
+/** Share 0..1 of the settle glide's way done at share `t` 0..1 of its time. */
+const settleEase = (t) => 1 - (1 - t) ** RANGE_SETTLE.EASE_OUT_POWER
 
-/**
- * Where the roof over numbers `from`..`to` goes, from the measured layout (see Equation): its path, its grip
- * (the bar's right end), where the drag tip floats above (`tipY`) and its remove button (on the bar's left end). `barEnd` (optional) overrides where the bar ends, while dragging.
+/** Right edge of number box `box`: its chip, or its factorial or power badge if those stick out further. */
+const numberRight = (box) => Math.max(box.chip.right, box.fact?.right ?? 0, box.pow?.right ?? 0)
+
+/*
+ * A mark's geometry, from the measured layout (see Equation), for numbers `from`..`to`. `over` (optional,
+ * while dragging or gliding back) puts the mark's START or END side at an x instead: { [HANDLE.*]: x }, plus
+ * `settled`: the share 0..1 of the glide done (the resting grip may sit a little apart from its side's x).
+ * Returns { path, handles: { start, end } (points), tipY (where a drag tip floats above), top: { x, y } (the
+ * middle of the mark's top, where a Remove chip goes), rest: { start, end } (each side's x without `over`) }.
  */
-function roofGeometry(layout, from, to, barEnd) {
+
+/** The √ roof: the sign before the first chip, then the bar to past the last number. Handles: the sign's top corner, the bar's end. */
+function roofGeometry(layout, from, to, over = {}) {
   const { boxes, fontSize } = layout
   const covered = boxes.slice(from, to + 1)
   const top = Math.min(...covered.map((box) => Math.min(box.chip.top, box.pow?.top ?? Infinity)))
   const start = boxes[from].chip
   const end = boxes[to]
   const size = fontSize * ROOF_SIGN_SIZE_EM
-  const x0 = start.left - size
+  const rest = { [HANDLE.START]: start.left, [HANDLE.END]: numberRight(end) + ROOF_OVERHANG }
+  const x0 = (over[HANDLE.START] ?? rest[HANDLE.START]) - size
   const y = { [ROOF_HEIGHT.TOP]: top - ROOF_GAP_ABOVE, [ROOF_HEIGHT.BOTTOM]: start.bottom - ROOF_TIP_INSET }
   y[ROOF_HEIGHT.MID] = y[ROOF_HEIGHT.BOTTOM] - (y[ROOF_HEIGHT.BOTTOM] - y[ROOF_HEIGHT.TOP]) * ROOF_SIGN_MID
-  const right = barEnd ?? numberRight(end) + ROOF_OVERHANG
+  const right = over[HANDLE.END] ?? rest[HANDLE.END]
   const corners = ROOF_SIGN_POINTS.map(([share, height, nudge]) => ({ x: x0 + share * size, y: y[height] + nudge }))
   // The bar (the roof itself) starts at the sign's top corner
   const roofStart = corners.at(-1)
+  const barY = y[ROOF_HEIGHT.TOP]
   return {
-    path: `M${corners.map((c) => `${c.x},${c.y}`).join(' L')} L${right},${y[ROOF_HEIGHT.TOP]}`,
-    grip: { x: right + (end.pow && barEnd == null ? ROOF_GRIP_POWER_SHIFT : 0), y: y[ROOF_HEIGHT.TOP] },
-    tipY: y[ROOF_HEIGHT.TOP],
-    remove: { x: roofStart.x, y: roofStart.y },
+    path: `M${corners.map((c) => `${c.x},${c.y}`).join(' L')} L${right},${barY}`,
+    handles: {
+      [HANDLE.START]: { x: roofStart.x, y: roofStart.y },
+      // Past a power badge at rest (or on the way there)
+      [HANDLE.END]: { x: right + (end.pow ? ROOF_GRIP_POWER_SHIFT * (over[HANDLE.END] == null ? 1 : (over.settled ?? 0)) : 0), y: barY },
+    },
+    tipY: barY,
+    top: { x: (x0 + right) / 2, y: barY },
+    rest,
   }
 }
 
 /**
- * Where the parentheses around numbers `from`..`to` go: "(" before the first chip, ")" after the last number,
- * the grip on the closing one's bottom end and the remove button on the opening one's top. `barEnd` (optional)
- * overrides where the closing one sits, while dragging.
+ * The brackets of `tool` (parentheses or absolute value): one before the first chip, one after the last number.
+ * Handles: on each bracket's top end.
  */
-function parenGeometry(layout, from, to, barEnd) {
+const bracketGeometry = (tool) => (layout, from, to, over = {}) => {
   const { boxes, fontSize } = layout
   const covered = boxes.slice(from, to + 1).map((box) => box.chip)
-  const top = Math.min(...covered.map((chip) => chip.top)) + PAREN_INSET_Y
-  const bottom = Math.max(...covered.map((chip) => chip.bottom)) - PAREN_INSET_Y
+  const top = Math.min(...covered.map((chip) => chip.top)) - BRACKET_OVERSHOOT
+  const bottom = Math.max(...covered.map((chip) => chip.bottom)) + BRACKET_OVERSHOOT
   const mid = (top + bottom) / 2
-  // A quadratic curve's middle bows out half as far as its control point
-  const bow = fontSize * PAREN_BULGE_EM * 2
-  const open = boxes[from].chip.left - PAREN_GAP
-  const close = barEnd ?? numberRight(boxes[to]) + PAREN_GAP
+  // A quadratic curve's middle bows out half as far as its control point (0: a straight bar)
+  const bow = fontSize * BRACKET_BULGE_EM[tool] * 2
+  // Centered on the line, so half the stroke sits on the inner side too
+  const gap = (pick) => fontSize * BRACKET_GAP_EM[pick ? 'PICK' : 'PLAIN'] + BRACKET_STROKE / 2
+  const first = boxes[from]
+  const last = boxes[to]
+  const rest = { [HANDLE.START]: first.chip.left - gap(first.pick), [HANDLE.END]: numberRight(last) + gap(last.pick || last.pow) }
+  const open = over[HANDLE.START] ?? rest[HANDLE.START]
+  const close = over[HANDLE.END] ?? rest[HANDLE.END]
   return {
     path: `M${open},${top} Q${open - bow},${mid} ${open},${bottom} M${close},${top} Q${close + bow},${mid} ${close},${bottom}`,
-    // The grip goes at the bottom, clear of a power badge at the last number's top-right
-    grip: { x: close, y: bottom },
+    handles: { [HANDLE.START]: { x: open, y: top }, [HANDLE.END]: { x: close, y: top } },
     tipY: top,
-    remove: { x: open, y: top },
+    top: { x: (open + close) / 2, y: top },
+    rest,
   }
 }
 
 const GEOMETRY = {
   [TOOL.ROOT]: roofGeometry,
-  [TOOL.PAREN]: parenGeometry,
+  [TOOL.PAREN]: bracketGeometry(TOOL.PAREN),
+  [TOOL.ABS]: bracketGeometry(TOOL.ABS),
 }
 
 /**
- * The mark of one range tool (`tool`: a square root's roof or parentheses) over numbers `from`..`to`. Drag the
- * grip at its right end to the last number to cover: the mark follows, the number it would end on lights up, and
- * a tip explains it. Releasing far from the numbers changes nothing (the mark turns grey and dashed to say so).
- * With focus, the arrow keys move the end.
+ * The room (a CSS length) a number leaves on one side for a bracket of `tool`: the gap to the number inside,
+ * the bracket itself and the gap to the operator outside. `pickInside` / `pickOutside`: that neighbour is a
+ * picker chip or a power badge, which gets more space (BRACKET_GAP_EM).
+ */
+export function bracketRoom(tool, pickInside, pickOutside) {
+  const gap = (pick) => BRACKET_GAP_EM[pick ? 'PICK' : 'PLAIN']
+  return `calc(${gap(pickInside) + BRACKET_BULGE_EM[tool] + gap(pickOutside)}em + ${BRACKET_STROKE}px)`
+}
+
+/**
+ * The mark of one range tool (`tool`: a square root's roof, parentheses or absolute-value bars) over numbers
+ * `from`..`to`, with a drag handle on each side: the START handle moves the first number covered, the END handle
+ * the last. While dragging, the mark follows, the number it would reach lights up, and a tip explains it; on
+ * release it glides to that number (or back). Releasing far from the numbers removes the tool (the mark turns red
+ * to say so). With focus, the
+ * arrow keys move a handle by one number, and Delete / Backspace removes the tool.
+ *
+ * Tapping the mark selects it: it turns red, its handles hide, and a Remove chip floats above it.
  *
  * Props:
- *   tool          TOOL.ROOT or TOOL.PAREN
+ *   tool          one of RANGE_TOOLS
  *   rowRef        the equation row (positions are relative to it)
- *   layout        { boxes: [{ chip, pow }] per number, fontSize, width } measured by Equation
+ *   layout        { boxes: [{ chip, pick, fact, pow }] per number, fontSize, width } measured by Equation
  *   from, to      the covered numbers
- *   minEnd        the nearest number the end can be on
- *   limit         the furthest number the end can reach
+ *   startLimit    the furthest left the start can go
+ *   maxStart      the furthest right the start can go
+ *   minEnd        the furthest left the end can go
+ *   limit         the furthest right the end can go
+ *   onMoveStart   called with the new first number
  *   onResize      called with the new last number
- *   onRemove      removes the mark's tool
- *   onDropTarget  called with the number a release would end on (or null) while dragging
+ *   onDropTarget  called with the number a release would reach (or null) while dragging
+ *   selected      it's selected: red, with a Remove chip
+ *   onSelect      the mark was tapped
+ *   onRemove      removes the tool
  *   interactive   false: shown only (completed route, or placing a tool)
  *   animateIn     it was just placed: draw it in
  */
-export default function RangeMark({ tool, rowRef, layout, from, to, minEnd, limit, onResize, onRemove, onDropTarget, interactive, animateIn }) {
+export default function RangeMark({
+  tool,
+  rowRef,
+  layout,
+  from,
+  to,
+  startLimit,
+  maxStart,
+  minEnd,
+  limit,
+  onMoveStart,
+  onResize,
+  onDropTarget,
+  selected,
+  onSelect,
+  onRemove,
+  interactive,
+  animateIn,
+}) {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const texts = RANGE_TEXT[tool]
   const pathRef = useRef(null)
-  const gripRef = useRef(null)
-  const removeRef = useRef(null)
-  // While dragging: { target, x, nowhere, rowLeft, rowTop } (the row's place on screen, for the tip).
+  const handleRefs = useRef({})
+  // While dragging: { side (HANDLE.*), target, x, removing, rowLeft, rowTop } (the row's place on screen, for the tip).
   const [drag, setDrag] = useState(null)
+  // After a release: { side, fromX (where it was let go), t (share 0..1 of the glide's time) }
+  const [settle, setSettle] = useState(null)
+  const settling = settle !== null
+
+  useEffect(() => {
+    if (!settling) return
+    let frame
+    const begin = performance.now()
+    const step = (now) => {
+      const t = (now - begin) / RANGE_SETTLE.DURATION
+      if (t >= 1) {
+        setSettle(null)
+        return
+      }
+      setSettle((s) => s && { ...s, t })
+      frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [settling])
 
   useEffect(() => {
     if (!animateIn) return
     const path = pathRef.current
     const length = path.getTotalLength()
     animate(path, [{ strokeDasharray: `0 ${length}` }, { strokeDasharray: `${length} 0` }], { duration: ROOF_DRAW.DURATION, easing: EASING.OUT })
-    ;[gripRef.current, removeRef.current].forEach((el) =>
+    Object.values(handleRefs.current).forEach((el) =>
       animate(el, [{ opacity: 0, scale: ROOF_DRAW.HANDLES_START_SCALE }, { opacity: 1, scale: 1 }], {
         duration: ROOF_DRAW.HANDLES_DURATION,
         delay: ROOF_DRAW.HANDLES_DELAY,
@@ -134,113 +217,158 @@ export default function RangeMark({ tool, rowRef, layout, from, to, minEnd, limi
     )
   }, [animateIn])
 
-  const shownEnd = drag ? Math.max(drag.target, to) : to
-  const geometry = GEOMETRY[tool](layout, from, shownEnd, drag?.x)
+  // Each handle: the number it's on, its range, and what moving it does
+  const sides = {
+    [HANDLE.START]: { value: from, min: startLimit, max: maxStart, move: onMoveStart, tip: texts.resizeStart, valueText: 'tools.rangeStart' },
+    [HANDLE.END]: { value: to, min: minEnd, max: limit, move: onResize, tip: texts.resize, valueText: texts.end },
+  }
 
-  function dragTo(clientX, clientY) {
+  const shownFrom = drag?.side === HANDLE.START ? Math.min(drag.target, from) : from
+  const shownTo = drag?.side === HANDLE.END ? Math.max(drag.target, to) : to
+  // Gliding after a release: from where it was let go to where it rests now (the layout may still be shifting)
+  let over = {}
+  if (drag) over = { [drag.side]: drag.x }
+  else if (settle) {
+    const restX = GEOMETRY[tool](layout, from, to).rest[settle.side]
+    const done = settleEase(settle.t)
+    over = { [settle.side]: settle.fromX + (restX - settle.fromX) * done, settled: done }
+  }
+  const geometry = GEOMETRY[tool](layout, shownFrom, shownTo, over)
+
+  function dragTo(side, clientX, clientY) {
+    const { min, max } = sides[side]
+    const isEnd = side === HANDLE.END
     const row = rowRef.current.getBoundingClientRect()
     const x = clientX - row.left
     const y = clientY - row.top
-    const chips = layout.boxes.slice(from, limit + 1).map((box) => box.chip)
+    // The numbers the drag can reach: from the far side's limit to this handle's furthest place
+    const chips = layout.boxes.slice(isEnd ? from : min, (isEnd ? max : to) + 1).map((box) => box.chip)
     const firstLeft = chips[0].left
     const lastRight = chips.at(-1).right
-    const nowhere =
-      y < -ROOF_NOWHERE.Y || y > row.height + ROOF_NOWHERE.Y || x < firstLeft - ROOF_NOWHERE.BEFORE || x > lastRight + ROOF_NOWHERE.AFTER
-    let target = minEnd
-    chips.forEach((chip, i) => {
-      if (from + i > minEnd && x >= chip.left + (chip.right - chip.left) * ROOF_TARGET_SHARE) target = from + i
-    })
-    setDrag({
-      target,
-      nowhere,
-      x: clamp(x, layout.boxes[minEnd].chip.left + ROOF_GRIP_MIN_INSET, lastRight + ROOF_GRIP_MAX_REACH),
-      rowLeft: row.left,
-      rowTop: row.top,
-    })
-    onDropTarget(nowhere ? null : target)
+    const [reachLeft, reachRight] = isEnd
+      ? [ROOF_REMOVE_REACH.BEFORE, ROOF_REMOVE_REACH.AFTER]
+      : [ROOF_REMOVE_REACH.AFTER, ROOF_REMOVE_REACH.BEFORE]
+    // Out of reach of the numbers: a release removes the tool
+    const removing =
+      y < -ROOF_REMOVE_REACH.Y || y > row.height + ROOF_REMOVE_REACH.Y || x < firstLeft - reachLeft || x > lastRight + reachRight
+
+    // The number a release would reach: the furthest one the pointer is past (a share into its chip)
+    let target = isEnd ? min : max
+    for (let n = min; n <= max; n++) {
+      const chip = layout.boxes[n].chip
+      const width = chip.right - chip.left
+      if (isEnd && x >= chip.left + width * ROOF_TARGET_SHARE) target = n
+      if (!isEnd && x <= chip.right - width * ROOF_TARGET_SHARE) target = Math.min(target, n)
+    }
+    const shownX = isEnd
+      ? clamp(x, layout.boxes[min].chip.left + ROOF_GRIP_MIN_INSET, lastRight + ROOF_GRIP_MAX_REACH)
+      : clamp(x, firstLeft - ROOF_GRIP_MAX_REACH, layout.boxes[max].chip.right - ROOF_GRIP_MIN_INSET)
+    setDrag({ side, target, removing, x: shownX, rowLeft: row.left, rowTop: row.top })
+    onDropTarget(removing ? null : target)
   }
 
-  function handlePointerDown(e) {
+  function handlePointerDown(side, e) {
     e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
-    dragTo(e.clientX, e.clientY)
+    setSettle(null)
+    dragTo(side, e.clientX, e.clientY)
   }
 
   function finishDrag(apply) {
-    if (apply && drag && !drag.nowhere && drag.target !== to) onResize(drag.target)
     setDrag(null)
     onDropTarget(null)
-    if (apply) {
-      animate(gripRef.current?.firstElementChild, [{ transform: `scale(${GRIP_BOUNCE.SCALE})` }, { transform: 'scale(1)' }], {
-        duration: GRIP_BOUNCE.DURATION,
-        easing: EASING.SPRING,
-      })
+    if (!drag) return
+    // Released out of reach: the tool goes (and its handles with it)
+    if (apply && drag.removing) {
+      onRemove()
+      return
     }
+    if (!window.matchMedia(REDUCED_MOTION_QUERY).matches) setSettle({ side: drag.side, fromX: drag.x, t: 0 })
+    if (!apply) return
+    if (drag.target !== sides[drag.side].value) sides[drag.side].move(drag.target)
+    animate(handleRefs.current[drag.side]?.firstElementChild, [{ transform: `scale(${GRIP_BOUNCE.SCALE})` }, { transform: 'scale(1)' }], {
+      duration: GRIP_BOUNCE.DURATION,
+      easing: EASING.SPRING,
+    })
   }
 
-  function handleKeyDown(e) {
+  function handleKeyDown(side, e) {
+    if (REMOVE_KEYS.includes(e.key)) {
+      e.preventDefault()
+      onRemove()
+      return
+    }
     const direction = { [ROOF_KEYS.SHORTER]: -1, [ROOF_KEYS.LONGER]: 1 }[e.key]
     if (!direction) return
     e.preventDefault()
-    onResize(to + direction)
+    sides[side].move(sides[side].value + direction)
   }
 
-  const state = drag ? `is-dragging ${drag.nowhere ? 'is-nowhere' : ''}` : ''
+  // Both handles turn red when a release would remove the tool; only the dragged one grows
+  const handleState = (side) => [drag?.side === side && 'is-dragging', drag?.removing && 'is-removing'].filter(Boolean).join(' ')
+  const strokeStyle = BRACKET_TOOLS.includes(tool) ? { strokeWidth: BRACKET_STROKE } : undefined
+  const showHandles = interactive && !selected
 
   return (
     <>
       <svg className="roof-svg" aria-hidden="true">
-        <path ref={pathRef} className={`roof-path ${drag?.nowhere ? 'is-nowhere' : ''}`} d={geometry.path} />
+        <path
+          ref={pathRef}
+          className={`roof-path ${drag?.removing ? 'is-removing' : ''} ${selected ? 'is-selected' : ''}`}
+          d={geometry.path}
+          style={strokeStyle}
+        />
+        {/* A wide invisible line over the mark: tapping it selects the tool */}
+        {interactive && !drag && <path className="roof-hit" d={geometry.path} style={{ strokeWidth: MARK_HIT_STROKE }} onClick={onSelect} />}
       </svg>
-      {interactive && (
-        <>
+      {showHandles &&
+        Object.entries(sides).map(([side, { value, min, max, tip, valueText }]) => (
           <button
-            ref={removeRef}
+            key={side}
+            ref={(el) => (handleRefs.current[side] = el)}
             type="button"
-            className="root-x"
-            style={{ left: geometry.remove.x, top: geometry.remove.y }}
-            onClick={onRemove}
-            aria-label={t(texts.remove)}
-            title={t(texts.remove)}
-          >
-            <FontAwesomeIcon icon={ICONS.REMOVE_TOOL} />
-          </button>
-          <button
-            ref={gripRef}
-            type="button"
-            className={`grip ${state}`}
-            style={{ left: geometry.grip.x, top: geometry.grip.y }}
+            className={`grip ${handleState(side)}`}
+            style={{ left: geometry.handles[side].x, top: geometry.handles[side].y }}
             role="slider"
-            aria-label={t(texts.resize)}
-            aria-valuemin={minEnd + 1}
-            aria-valuemax={limit + 1}
-            aria-valuenow={to + 1}
-            aria-valuetext={t(texts.end, { no: to + 1 })}
-            onPointerDown={handlePointerDown}
-            onPointerMove={(e) => drag && dragTo(e.clientX, e.clientY)}
+            aria-label={t(tip)}
+            aria-valuemin={min + 1}
+            aria-valuemax={max + 1}
+            aria-valuenow={value + 1}
+            aria-valuetext={t(valueText, { no: value + 1 })}
+            onPointerDown={(e) => handlePointerDown(side, e)}
+            onPointerMove={(e) => drag?.side === side && dragTo(side, e.clientX, e.clientY)}
             onPointerUp={() => finishDrag(true)}
             onPointerCancel={() => finishDrag(false)}
-            onKeyDown={handleKeyDown}
+            onKeyDown={(e) => handleKeyDown(side, e)}
           >
             <span className="grip-knob">
               <FontAwesomeIcon icon={ICONS.ROOF_GRIP} />
             </span>
           </button>
-          {/* On the page, not in the row: the equation's sideways scroll would clip it above the card */}
-          {drag &&
-            createPortal(
-              <span
-                className="grip-tip"
-                style={{
-                  left: clamp(drag.rowLeft + geometry.grip.x, ROOF_TIP_EDGE, window.innerWidth - ROOF_TIP_EDGE),
-                  top: drag.rowTop + geometry.tipY - ROOF_TIP_ABOVE,
-                }}
-              >
-                {drag.nowhere ? t('tools.resizeNowhere') : t(texts.resize)}
-              </span>,
-              document.body,
-            )}
-        </>
+        ))}
+      {/* On the page, not in the row: the equation's sideways scroll would clip it above the card */}
+      {drag &&
+        createPortal(
+          <span
+            className="grip-tip"
+            style={{
+              left: clamp(drag.rowLeft + geometry.handles[drag.side].x, ROOF_TIP_EDGE, window.innerWidth - ROOF_TIP_EDGE),
+              top: drag.rowTop + geometry.tipY - ROOF_TIP_ABOVE,
+            }}
+          >
+            {drag.removing ? t(texts.releaseRemove) : t(sides[drag.side].tip)}
+          </span>,
+          document.body,
+        )}
+      {interactive && selected && (
+        <RemoveChip
+          label={t(texts.remove)}
+          onRemove={onRemove}
+          at={(() => {
+            const row = rowRef.current.getBoundingClientRect()
+            return { x: row.left + geometry.top.x, y: row.top + geometry.top.y - REMOVE_CHIP_ABOVE }
+          })()}
+        />
       )}
     </>
   )

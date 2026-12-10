@@ -4,14 +4,14 @@ import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { guideTarget } from '../../../shared/guide/guideTarget.js'
 import { ICONS } from '../constants/icons.js'
 import { GUIDE_TARGET } from '../constants/guides.js'
-import { EXPONENT_LIST_SEPARATOR, TOOL, TOOL_SYMBOL } from '../constants/tools.js'
+import { TOOL_SYMBOL } from '../constants/tools.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
 import { levelToolIds } from '../logic/tools.js'
 import PriceTag from './PriceTag.jsx'
 
 /**
  * The level's tools as a list of options (in the Toolbox dropdown and in the Actions modal): each tool's symbol,
- * name and uses left as "×2" (a usable power tool also shows its exponents: "Power (2, 3)"), then, under a
+ * name and uses left as "×2", then, under a
  * divider, "+1 <tool>" with its price for each tool.
  *
  * Props:
@@ -35,12 +35,7 @@ export default function ToolOptions({ level, usesLeft, targets, placing, disable
           const left = usesLeft[id]
           const active = placing === id
           const unusable = left <= 0 || targets[id] === 0
-          // A usable power tool also lists the exponents it can raise to: "Power (2, 3)".
-          const toolName = t(`tools.names.${id}`)
-          const name =
-            id === TOOL.POWER && !unusable
-              ? t('tools.nameWithExponents', { name: toolName, exponents: level.tools[id].exponents.join(EXPONENT_LIST_SEPARATOR) })
-              : toolName
+          const name = t(`tools.names.${id}`)
           return (
             <button
               key={id}

@@ -1,16 +1,15 @@
-import { DEFAULT_OPTION_INDEX } from '../constants/equality.js'
-import { MIN_POWER, MIN_RANGE_SPAN, MIN_TOOL_USES, RANGE_TOOLS, TOOL, TOOL_LIST, TOOL_ORDER } from '../constants/tools.js'
+import { MIN_RANGE_SPAN, MIN_TOOL_USES, RANGE_TOOLS, TOOL, TOOL_LIST, TOOL_ORDER } from '../constants/tools.js'
 
 /*
  * The tools the player put on the equation's numbers, as saved in a route's selection:
- *   { roots: [{ from, to }], parens: [{ from, to }], powers: [{ number, exponentIndex }] }
+ *   { roots: [{ from, to }], parens: [{ from, to }], abs: [{ from, to }], facts: [{ number }] }
  *   - numbers are counted 0, 1, 2... over the equation's number segments (the current value is never one)
- *   - roots and parentheses are "ranges": each covers numbers `from`..`to` (both included), at least
- *     MIN_RANGE_SPAN of its tool; no two ranges overlap, whatever their tool
- *   - a number has at most one power; `exponentIndex` points into the level's `tools.power.exponents`
- * A calculated step saves the tools it used with the actual exponents ("applied" tools):
- *   { roots: [{ from, to }], parens: [{ from, to }], powers: [{ number, exponent }] }
- * Saved data from before parentheses has no `parens`: read it through listOf().
+ *   - roots, parentheses and absolute values are "ranges" (RANGE_TOOLS): each covers numbers `from`..`to` (both
+ *     included), at least MIN_RANGE_SPAN of its tool; no two ranges overlap, whatever their tool
+ *   - a number has at most one factorial; with a power (a pow segment of the level) too, the factorial comes
+ *     first: 3!² = 36
+ * A calculated step saves the tools it used ("applied" tools): the same lists.
+ * Saved data from before a tool existed has no list for it: read it through listOf().
  *
  * Every tool has a number of uses per route (level `tools.<tool>.uses`, plus any bought: see shop.js). Each placed
  * item spends one when the step is calculated; undo and clear give them back (uses are counted from the route's steps).
@@ -18,7 +17,13 @@ import { MIN_POWER, MIN_RANGE_SPAN, MIN_TOOL_USES, RANGE_TOOLS, TOOL, TOOL_LIST,
  * All functions are pure: they return a NEW object and never change the one passed in.
  */
 
-export const NO_TOOLS = { roots: [], parens: [], powers: [] }
+export const NO_TOOLS = Object.fromEntries(TOOL_ORDER.map((id) => [TOOL_LIST[id], []]))
+
+/** A list of ranges ({ tool, from, to }) → the tools object's range lists, each as { from, to } only: { roots, parens, abs }. */
+export const rangeLists = (ranges) =>
+  Object.fromEntries(
+    RANGE_TOOLS.map((tool) => [TOOL_LIST[tool], ranges.filter((range) => range.tool === tool).map(({ from, to }) => ({ from, to }))]),
+  )
 
 /** Tool ids the level offers, in toolbox order. */
 export const levelToolIds = (level) => TOOL_ORDER.filter((id) => level.tools?.[id])
@@ -80,41 +85,54 @@ export function resizeRange(tools, tool, from, to, numberCount) {
   return { ...tools, [TOOL_LIST[tool]]: listOf(tools, tool).map((range) => (range.from === from ? { ...range, to: end } : range)) }
 }
 
+/** The nearest number the range starting at `from` can start on: right after the range before it, or the first number. */
+export function rangeStartLimit(tools, from) {
+  const before = rangesOf(tools).filter((range) => range.from < from).at(-1)
+  return before ? before.to + 1 : 0
+}
+
+/** The furthest number a range of `tool` ending on `to` can start on: it still covers as few as it may. */
+export const rangeMaxStart = (tool, to) => to - MIN_RANGE_SPAN[tool] + 1
+
+/** Moves the start of `tool`'s range starting at `from` to `start` (kept between its start limit and its max start). */
+export function moveRangeStart(tools, tool, from, start) {
+  const range = listOf(tools, tool).find((r) => r.from === from)
+  if (!range) return tools
+  const newFrom = Math.min(Math.max(start, rangeStartLimit(tools, from)), rangeMaxStart(tool, range.to))
+  const list = listOf(tools, tool)
+    .map((r) => (r.from === from ? { ...r, from: newFrom } : r))
+    .sort((a, b) => a.from - b.from)
+  return { ...tools, [TOOL_LIST[tool]]: list }
+}
+
 export const removeRange = (tools, tool, from) => ({
   ...tools,
   [TOOL_LIST[tool]]: listOf(tools, tool).filter((range) => range.from !== from),
 })
 
-// ---------- Powers ----------
+// ---------- Factorials ----------
 
-export const powerOf = (tools, number) => tools.powers.find((power) => power.number === number) ?? null
+export const hasFact = (tools, number) => listOf(tools, TOOL.FACT).some((fact) => fact.number === number)
 
-export const canPlacePower = (tools, number) => !powerOf(tools, number)
+export const canPlaceFact = (tools, number) => !hasFact(tools, number)
 
-export function placePower(tools, number) {
-  if (!canPlacePower(tools, number)) return tools
-  return { ...tools, powers: [...tools.powers, { number, exponentIndex: DEFAULT_OPTION_INDEX }] }
+export function placeFact(tools, number) {
+  if (!canPlaceFact(tools, number)) return tools
+  return { ...tools, facts: [...listOf(tools, TOOL.FACT), { number }] }
 }
 
-export const setPowerExponent = (tools, number, exponentIndex) => ({
-  ...tools,
-  powers: tools.powers.map((power) => (power.number === number ? { ...power, exponentIndex } : power)),
-})
-
-export const removePower = (tools, number) => ({ ...tools, powers: tools.powers.filter((p) => p.number !== number) })
+export const removeFact = (tools, number) => ({ ...tools, facts: listOf(tools, TOOL.FACT).filter((f) => f.number !== number) })
 
 /** Can tool `id` go on `number` now? */
-export const canPlaceTool = (tools, id, number, numberCount) =>
-  RANGE_TOOLS.includes(id) ? canPlaceRange(tools, id, number, numberCount) : canPlacePower(tools, number)
+export function canPlaceTool(tools, id, number, numberCount) {
+  if (RANGE_TOOLS.includes(id)) return canPlaceRange(tools, id, number, numberCount)
+  return canPlaceFact(tools, number)
+}
 
 // ---------- Saved data ----------
 
-/** Placed tools → applied tools (actual exponents), for calculating and for the saved step. */
-export const applyTools = (level, tools) => ({
-  roots: listOf(tools, TOOL.ROOT),
-  parens: listOf(tools, TOOL.PAREN),
-  powers: tools.powers.map(({ number, exponentIndex }) => ({ number, exponent: level.tools.power.exponents[exponentIndex] })),
-})
+/** Placed tools → applied tools, for calculating and for the saved step: every tool's list, even an empty one. */
+export const applyTools = (tools) => Object.fromEntries(TOOL_ORDER.map((id) => [TOOL_LIST[id], listOf(tools, id)]))
 
 /** Keeps only the saved tools that still fit the level (the level data may have changed). */
 export function sanitizeTools(level, tools, numberCount) {
@@ -129,17 +147,15 @@ export function sanitizeTools(level, tools, numberCount) {
     )
     .sort((a, b) => a.from - b.from)
   const kept = ranges.filter((range, i) => i === 0 || ranges[i - 1].to < range.from)
-  const rangeList = (tool) => kept.filter((range) => range.tool === tool).map(({ from, to }) => ({ from, to }))
 
-  let powers = []
-  const exponents = level.tools?.[TOOL.POWER]?.exponents ?? []
-  if (Array.isArray(tools?.powers)) {
-    powers = tools.powers
-      .filter((p) => inRange(p?.number) && Number.isInteger(p.exponentIndex) && p.exponentIndex >= 0 && p.exponentIndex < exponents.length)
-      .filter((p, i, list) => list.findIndex((other) => other.number === p.number) === i)
-      .map(({ number, exponentIndex }) => ({ number, exponentIndex }))
-  }
-  return { roots: rangeList(TOOL.ROOT), parens: rangeList(TOOL.PAREN), powers }
+  // At most one factorial per number, and only if the level offers it
+  const facts = level.tools?.[TOOL.FACT]
+    ? listOf(tools, TOOL.FACT)
+        .filter((f) => inRange(f?.number))
+        .filter((f, i, list) => list.findIndex((other) => other.number === f.number) === i)
+        .map(({ number }) => ({ number }))
+    : []
+  return { ...rangeLists(kept), facts }
 }
 
 /** Problems with a level's `tools` config (empty = valid). */
@@ -153,13 +169,6 @@ export function validateTools(tools) {
     }
     if (!Number.isInteger(config?.uses) || config.uses < MIN_TOOL_USES) {
       errors.push(`\`tools.${id}.uses\` must be an integer of at least ${MIN_TOOL_USES}`)
-    }
-    if (id === TOOL.POWER) {
-      const exponents = config?.exponents
-      if (!Array.isArray(exponents) || exponents.length === 0) errors.push('`tools.power.exponents` needs at least one exponent')
-      else if (!exponents.every((e) => Number.isInteger(e) && e >= MIN_POWER)) {
-        errors.push(`\`tools.power.exponents\` must be integers of at least ${MIN_POWER}`)
-      }
     }
   }
   return errors

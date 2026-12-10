@@ -26,7 +26,7 @@ export function useLevelGame(level) {
   const selection = sanitizeSelection(level, activeRoute.selection)
   const choices = choicesFor(level, selection)
   const steps = activeRoute.steps
-  const applied = level.tools ? Tools.applyTools(level, selection.tools) : Tools.NO_TOOLS
+  const applied = level.tools ? Tools.applyTools(selection.tools) : Tools.NO_TOOLS
   const preview = evaluate(currentValue, level, choices, applied)
   const numberCount = numberSegments(level.equality).length
 
@@ -118,10 +118,10 @@ export function useLevelGame(level) {
     // Ranges: a square root or parentheses (`tool`), known by the number they start on
     placeRange: (tool, number) => usesLeft[tool] > 0 && changeTools((t) => Tools.placeRange(t, tool, number, numberCount)),
     resizeRange: (tool, from, to) => changeTools((t) => Tools.resizeRange(t, tool, from, to, numberCount)),
+    moveRangeStart: (tool, from, start) => changeTools((t) => Tools.moveRangeStart(t, tool, from, start)),
     removeRange: (tool, from) => changeTools((t) => Tools.removeRange(t, tool, from)),
-    placePower: (number) => usesLeft[TOOL.POWER] > 0 && changeTools((t) => Tools.placePower(t, number)),
-    setPowerExponent: (number, index) => changeTools((t) => Tools.setPowerExponent(t, number, index)),
-    removePower: (number) => changeTools((t) => Tools.removePower(t, number)),
+    placeFact: (number) => usesLeft[TOOL.FACT] > 0 && changeTools((t) => Tools.placeFact(t, number)),
+    removeFact: (number) => changeTools((t) => Tools.removeFact(t, number)),
     calculate,
     undo: () => update((lr) => RouteLogic.popStep(lr, level)),
     clear: () => update((lr) => RouteLogic.clearSteps(lr, level)),

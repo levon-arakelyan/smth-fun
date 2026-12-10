@@ -70,10 +70,10 @@ export const UNLOCK_COVER = {
   WORLD: 'world',
 }
 
-/** A power badge pops in when it's placed. */
-export const POWER_POP = {
+/** A factorial's "!" pops in when it's placed. */
+export const FACT_POP = {
   DURATION: 320,
-  PEAK_SCALE: 1.3,
+  PEAK_SCALE: 1.5,
 }
 
 // ---------- Level screen ----------
@@ -114,6 +114,20 @@ export const CONFIRM_MOTION = {
   SOLVED_PAUSE: 260,
 }
 
+/**
+ * The solving CONFIRM: the orange result box glides to the middle while it widens into the "Goal achieved" pill.
+ * Its number fades out early, the label fades in at the end, then the pill pops.
+ */
+export const GOAL_EXPAND = {
+  DURATION: 520,
+  /** Where in the widening (0–1) the number is gone, and where the label starts / finishes fading in. */
+  VALUE_OUT_AT: 0.3,
+  LABEL_IN_FROM: 0.55,
+  LABEL_IN_DURATION: 200,
+  POP_DURATION: 320,
+  POP_SCALE: 1.1,
+}
+
 /** The result flips in when it changes (rotates down from above). */
 export const RESULT_FLIP = {
   DURATION: 220,
@@ -122,13 +136,10 @@ export const RESULT_FLIP = {
   ANGLE: 75,
 }
 
-/** The equation shakes when its result turns into "?", and the reason fades in under it. */
-export const ERROR_SHAKE = {
-  DURATION: 360,
-  /** Sideways offsets (px) the row goes through before settling. */
-  OFFSETS: [-6, 6, -4, 3],
-  MESSAGE_DURATION: 220,
-  MESSAGE_OFFSET: -4,
+/** When the equation's result turns into "?", the reason fades in under it, sliding down from this far (px). */
+export const ERROR_MESSAGE = {
+  DURATION: 220,
+  OFFSET: -4,
 }
 
 /**

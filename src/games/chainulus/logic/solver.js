@@ -1,14 +1,14 @@
 import { MAX_EVALUATIONS, SOLVER_GAVE_UP } from '../constants/solver.js'
-import { RANGE_TOOLS, TOOL, TOOL_LIST, TOOL_ORDER } from '../constants/tools.js'
+import { RANGE_TOOLS, TOOL, TOOL_ORDER } from '../constants/tools.js'
 import { choicesFor, evaluate, numberSegments } from './equality.js'
-import { NO_TOOLS, applyTools, rangeMinEnd, toolCounts } from './tools.js'
+import { NO_TOOLS, applyTools, rangeLists, rangeMinEnd, toolCounts } from './tools.js'
 
 /*
  * Finds a shortest way to a level's goal, so the game can play its next step for the player (and so
  * scripts/chainulus/check-levels.mjs can check every level's `minSteps`).
  *
  * A state is the current value plus the tool uses left: { value, [toolId]: uses left }. A move is one CONFIRM: an
- * option for every segment plus the tools placed on the numbers. The search goes breadth first, so the first
+ * option for every segment (operators, numbers, exponents) plus the tools placed on the numbers. The search goes breadth first, so the first
  * time it reaches the goal it has done so in the fewest steps.
  *
  * Results:
@@ -26,7 +26,7 @@ function product(lists) {
 }
 
 /**
- * Every way to put non-overlapping ranges (roots, parentheses) on numbers `from`..`count - 1`, at most
+ * Every way to put non-overlapping ranges (roots, parentheses, absolute values) on numbers `from`..`count - 1`, at most
  * `max[tool]` of each range tool the level offers: lists of { tool, from, to }.
  */
 function rangeSets(count, max, from = 0) {
@@ -43,20 +43,12 @@ function rangeSets(count, max, from = 0) {
   return sets
 }
 
-/** A list of ranges → the tools object's lists ({ roots, parens }). */
-const rangeLists = (ranges) =>
-  Object.fromEntries(
-    RANGE_TOOLS.map((tool) => [TOOL_LIST[tool], ranges.filter((range) => range.tool === tool).map(({ from, to }) => ({ from, to }))]),
-  )
-
-/** Every way to raise at most `max` of numbers `from`..`count - 1` to one of `exponentCount` exponents. */
-function powerSets(count, exponentCount, max, from = 0) {
+/** Every way to put a factorial on at most `max` of numbers `from`..`count - 1`. */
+function factSets(count, max, from = 0) {
   if (from >= count || max === 0) return [[]]
-  const sets = powerSets(count, exponentCount, max, from + 1)
-  for (let exponentIndex = 0; exponentIndex < exponentCount; exponentIndex++) {
-    for (const rest of powerSets(count, exponentCount, max - 1, from + 1)) sets.push([{ number: from, exponentIndex }, ...rest])
-  }
-  return sets
+  const without = factSets(count, max, from + 1)
+  const withIt = factSets(count, max - 1, from + 1).map((rest) => [{ number: from }, ...rest])
+  return [...without, ...withIt]
 }
 
 /** Every move that needs at most `uses` of each tool, ready to calculate. Throws GaveUp if there are too many. */
@@ -65,11 +57,10 @@ function buildMoves(level, uses) {
   const count = numberSegments(level.equality).length
   const rangeMax = Object.fromEntries(RANGE_TOOLS.map((tool) => [tool, level.tools?.[tool] ? uses[tool] : 0]))
   const ranges = rangeSets(count, rangeMax)
-  const exponents = level.tools?.[TOOL.POWER]?.exponents ?? []
-  const powers = exponents.length > 0 ? powerSets(count, exponents.length, uses[TOOL.POWER]) : [[]]
-  if (optionCombos.length * ranges.length * powers.length > MAX_EVALUATIONS) throw new GaveUp()
+  const facts = level.tools?.[TOOL.FACT] ? factSets(count, uses[TOOL.FACT]) : [[]]
+  if (optionCombos.length * ranges.length * facts.length > MAX_EVALUATIONS) throw new GaveUp()
 
-  const toolSets = ranges.flatMap((r) => powers.map((p) => ({ ...rangeLists(r), powers: p })))
+  const toolSets = ranges.flatMap((r) => facts.map((f) => ({ ...rangeLists(r), facts: f })))
   return optionCombos.flatMap((options) => {
     const choices = choicesFor(level, { options })
     return toolSets.map((tools) => {
@@ -79,7 +70,7 @@ function buildMoves(level, uses) {
         choices,
         tools,
         used,
-        applied: TOOL_ORDER.some((id) => used[id] > 0) ? applyTools(level, tools) : NO_TOOLS,
+        applied: TOOL_ORDER.some((id) => used[id] > 0) ? applyTools(tools) : NO_TOOLS,
       }
     })
   })

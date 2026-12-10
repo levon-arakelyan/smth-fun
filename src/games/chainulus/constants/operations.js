@@ -4,9 +4,11 @@ export const OP = {
   SUB: '−',
   MUL: '×',
   DIV: '÷',
+  /** Concatenation: glues the digits of two numbers together (1 ∥ 2 = 12). */
+  CAT: '∥',
 
   all: function() {
-    return [this.ADD, this.SUB, this.MUL, this.DIV]
+    return [this.ADD, this.SUB, this.MUL, this.DIV, this.CAT]
   }
 }
 
@@ -16,4 +18,5 @@ export const OP_ID = {
   [OP.SUB]: 'sub',
   [OP.MUL]: 'mul',
   [OP.DIV]: 'div',
+  [OP.CAT]: 'cat',
 }
