@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Link } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
@@ -6,8 +7,10 @@ import { ICONS } from '../constants/icons.js'
 import { UNLOCK_COVER } from '../constants/motion.js'
 import { getWorld } from '../logic/worlds.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
-import { BOSS_HEARTS, BOSS_HP, BOSS_REWARD_COINS, BOSS_SECONDS } from '../constants/boss.js'
-import { isSolved, isWorldUnlocked, requiredToUnlock } from '../logic/progress.js'
+import { BOSS_HEARTS, BOSS_HP } from '../constants/boss.js'
+import { secondsRange } from '../logic/boss.js'
+import { BOSS_PATH } from '../constants/routes.js'
+import { bossStakes, isSolved, isWorldUnlocked, requiredToUnlock } from '../logic/progress.js'
 import { canAfford, canBuyWorld } from '../logic/shop.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import PriceTag from './PriceTag.jsx'
@@ -17,7 +20,8 @@ import UnlockCover from './UnlockCover.jsx'
 
 /**
  * A world: number, name, description, progress chain, and its level tiles. The final boss (`world.boss`) shows
- * its badge and its arena (stats and the Fight button) instead of the count, chain and tiles. A locked world shows striped, with
+ * its badge and its arena (stats, what the next fight wins and loses, and the Fight link) instead of the count, chain
+ * and tiles; once defeated, a "Defeated" pill. A locked world shows striped, with
  * what it takes to open it; the next locked world can also be bought open.
  *
  * Props:
@@ -43,6 +47,7 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
   const solvedLevels = world.levels.filter((level) => isSolved(progress, level.id))
   const solved = solvedLevels.length
   const total = world.levels.length
+  const stakes = bossStakes(progress)
 
   return (
     <section
@@ -70,6 +75,11 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
               {t('worlds.progress', { solved, total })}
             </span>
           )}
+          {world.boss && progress.boss.defeated && (
+            <span className="defeated-pill">
+              <FontAwesomeIcon icon={ICONS.BOSS_DEFEATED} /> {t('boss.defeated')}
+            </span>
+          )}
           {!unlocked && (
             <span className="locked-pill">
               <FontAwesomeIcon icon={ICONS.LOCK} /> {t('worlds.locked')}
@@ -93,16 +103,16 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
               <FontAwesomeIcon icon={ICONS.BOSS_HEARTS} /> {t('boss.hearts', { count: BOSS_HEARTS })}
             </li>
             <li>
-              <FontAwesomeIcon icon={ICONS.BOSS_TIMER} /> {t('boss.timer', { first: BOSS_SECONDS.FIRST, last: BOSS_SECONDS.LAST })}
+              <FontAwesomeIcon icon={ICONS.BOSS_TIMER} /> {t('boss.timer', secondsRange())}
             </li>
             <li>
-              <FontAwesomeIcon icon={ICONS.COINS} /> {t('boss.reward', { coins: t('coins.amount', { count: BOSS_REWARD_COINS }) })}
+              <FontAwesomeIcon icon={ICONS.COINS} />{' '}
+              {t('boss.stakes', { win: t('coins.amount', { count: stakes.WIN }), lose: t('coins.amount', { count: stakes.LOSE }) })}
             </li>
           </ul>
-          {/* TODO: start the fight once the boss mode is built */}
-          <button type="button" className="btn boss-fight">
-            <FontAwesomeIcon icon={ICONS.BOSS_FIGHT} /> {t('boss.fight')}
-          </button>
+          <Link to={BOSS_PATH} className="btn boss-fight">
+            <FontAwesomeIcon icon={ICONS.BOSS_FIGHT} /> {t(progress.boss.defeated ? 'boss.rematch' : 'boss.fight')}
+          </Link>
         </div>
       ) : unlocked ? (
         <div className="tiles">

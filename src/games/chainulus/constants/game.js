@@ -5,6 +5,9 @@ export const GAME_TITLE = 'Chainulus'
 export const DEFAULT_UNLOCK_PERCENT = 70
 export const PERCENT = 100
 
+/** Milliseconds in a second (timers). */
+export const MS_PER_SECOND = 1000
+
 /** TEMPORARY (dev): open every world and level, ignoring progress. Set back to false before release. */
 export const UNLOCK_ALL = true
 

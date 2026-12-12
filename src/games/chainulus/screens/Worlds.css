@@ -174,20 +174,33 @@
   color: var(--night);
 }
 
-.boss-fight {
+.btn.boss-fight {
   flex: none;
   background: var(--night);
   color: var(--night-soft);
   box-shadow: 0 4px 0 var(--night-ink);
 }
 
-.boss-fight:hover:not(:disabled) {
+.btn.boss-fight:hover:not(:disabled) {
   background: color-mix(in oklab, var(--night) 92%, white);
   box-shadow: 0 5px 0 var(--night-ink);
 }
 
-.boss-fight:active:not(:disabled) {
+.btn.boss-fight:active:not(:disabled) {
   box-shadow: 0 1px 0 var(--night-ink);
+}
+
+/* The boss card once Chainlord is defeated */
+.defeated-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s1) 10px;
+  border-radius: var(--r-pill);
+  background: var(--goal);
+  color: var(--on-goal);
+  font-size: var(--fs-xs);
+  font-weight: 800;
 }
 
 /* Narrow cards: stats in one column, the Fight button across the whole card */
@@ -196,7 +209,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .boss-fight {
+  .btn.boss-fight {
     flex: 1 1 100%;
   }
 }

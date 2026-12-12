@@ -66,9 +66,59 @@
     "hp_other": "{{count}} hits to win",
     "hearts_one": "{{count}} life",
     "hearts_other": "{{count}} lives",
-    "timer": "{{first}}s → {{last}}s per equation",
-    "reward": "Reward: {{coins}}",
-    "fight": "Fight!"
+    "timer": "{{min}}–{{max}}s per equation",
+    "fight": "Fight!",
+    "name": "Chainlord",
+    "phase": "Phase {{no}} · {{name}}",
+    "phases": {
+      "dozing": "Dozing",
+      "wakeUp": "Wake-up",
+      "tangled": "Tangled",
+      "galaxyBrain": "Galaxy Brain"
+    },
+    "hpLeft": "Chainlord has {{hp}} of {{max}} HP left",
+    "you": "You",
+    "livesLeft_one": "{{count}} of {{max}} lives left",
+    "livesLeft_other": "{{count}} of {{max}} lives left",
+    "equation": "Equation",
+    "seconds_one": "{{count}} s",
+    "seconds_other": "{{count}} s",
+    "answers": "Answers",
+    "answerNo": "Answer {{no}}",
+    "outcome": {
+      "hit": "Hit!",
+      "wrong": "Wrong! You lose a life",
+      "timeout": "Too slow! You lose a life"
+    },
+    "ready": {
+      "title": "Chainlord awaits...",
+      "text": "Pick what fills the gap in each equation before time runs out. A right answer hits Chainlord; a wrong one, or running out of time, costs you a life."
+    },
+    "stakeWin": "Win: +{{coins}}",
+    "stakeLose": "Lose: −{{coins}}",
+    "stakes": "Win {{win}} · lose {{lose}}",
+    "pauseRule": "Leave the game and the fight pauses",
+    "paused": {
+      "title": "Paused",
+      "text": "Chainlord waits for you. The equation is hidden until you continue.",
+      "continue": "Continue"
+    },
+    "flee": "Flee",
+    "fleeTitle": "Flee the fight?",
+    "fleeMessage": "Fleeing counts as a loss: you lose {{coins}}.",
+    "defeated": "Defeated",
+    "rematch": "Rematch",
+    "result": {
+      "label": "Fight result",
+      "wonTitle": "Chainlord defeated!",
+      "wonText": "Every gap filled. The chain is yours.",
+      "lostTitle": "Chainlord wins",
+      "lostText": "Out of lives this time. Catch your breath and try again.",
+      "coinsWon": "+{{coins}}",
+      "coinsLost": "−{{coins}}",
+      "back": "Back to worlds",
+      "again": "Fight again"
+    }
   },
   "level": {
     "label": "World {{world}} · Level {{level}}",

@@ -23,10 +23,13 @@ import {
   faLeaf,
   faLightbulb,
   faLink,
+  faListOl,
   faLock,
   faLockOpen,
   faMedal,
+  faPause,
   faPen,
+  faPlay,
   faPlus,
   faRotateLeft,
   faRoute,
@@ -95,6 +98,14 @@ export const ICONS = {
   BOSS_HEARTS: faHeart,
   BOSS_TIMER: faStopwatch,
   BOSS_FIGHT: faBolt,
+  /** The boss screen: its answers box, the paused fight and its Continue button, how a fight ended. */
+  BOSS_ANSWERS: faListOl,
+  BOSS_PAUSED: faPause,
+  BOSS_CONTINUE: faPlay,
+  BOSS_WON: faTrophy,
+  BOSS_LOST: faSkull,
+  /** The boss card once Chainlord is defeated. */
+  BOSS_DEFEATED: faTrophy,
   /** "Replay tutorial" in the settings menu. */
   GUIDE: faGraduationCap,
 }

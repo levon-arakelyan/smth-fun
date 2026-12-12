@@ -1,7 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { loadJSON, saveJSON } from '../../../shared/storage.js'
 import { PROGRESS_STORAGE_KEY } from '../constants/storage.js'
-import { EMPTY_PROGRESS, describeSolve, getLevelRoutes, normalizeProgress, recordSolve } from './progress.js'
+import {
+  EMPTY_PROGRESS,
+  describeSolve,
+  finishBossFight,
+  getLevelRoutes,
+  normalizeProgress,
+  recordSolve,
+  settleAbandonedFight,
+  startBossFight,
+} from './progress.js'
 import { getWorlds } from './worlds.js'
 
 const ProgressContext = createContext(null)
@@ -12,7 +21,10 @@ const ProgressContext = createContext(null)
  * celebrate it once; the page clears it with `clearLastSolve`.
  */
 export function ProgressProvider({ children }) {
-  const [progress, setProgress] = useState(() => normalizeProgress(loadJSON(PROGRESS_STORAGE_KEY, EMPTY_PROGRESS)))
+  // A boss fight still marked as in progress was left by closing or reloading the game: it's lost.
+  const [progress, setProgress] = useState(() =>
+    settleAbandonedFight(normalizeProgress(loadJSON(PROGRESS_STORAGE_KEY, EMPTY_PROGRESS)), getWorlds()),
+  )
   const [lastSolve, setLastSolve] = useState(null)
   const progressRef = useRef(progress)
 
@@ -41,8 +53,16 @@ export function ProgressProvider({ children }) {
   /** Applies a purchase: `buy(progress, ...args)`, one of the `buy*` functions in shop.js. */
   const purchase = useCallback((buy, ...args) => setProgress((p) => buy(p, ...args)), [])
 
+  /** A boss fight starts (see startBossFight in progress.js). */
+  const beginBossFight = useCallback(() => setProgress(startBossFight), [])
+
+  /** The boss fight in progress ends, won or lost, with its coins. */
+  const endBossFight = useCallback((won) => setProgress((p) => finishBossFight(p, getWorlds(), won)), [])
+
   return (
-    <ProgressContext.Provider value={{ progress, solveLevel, updateLevelRoutes, purchase, lastSolve, clearLastSolve }}>
+    <ProgressContext.Provider
+      value={{ progress, solveLevel, updateLevelRoutes, purchase, lastSolve, clearLastSolve, beginBossFight, endBossFight }}
+    >
       {children}
     </ProgressContext.Provider>
   )

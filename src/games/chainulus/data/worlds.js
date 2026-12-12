@@ -18,8 +18,8 @@ const { ADD, SUB, MUL, DIV, CAT } = OP
  *                   coins: { [HARD.id]: 60, [NIGHTMARE.id]: 100 }
  *   bonusCoins    optional: min-steps bonus for this world's levels (default 10). A level's own `bonusCoins` still wins.
  *   levels        the world's levels, in order. The number of levels = length of this array.
- *   boss          optional: true for the final boss (a timed fight, still to be built): no levels, its card
- *                 shows the boss instead of tiles
+ *   boss          optional: true for the final boss, Chainlord (a timed fight: see constants/boss.js): no levels,
+ *                 its card shows the boss instead of tiles
  *
  * Level:
  *   start, goal   integers
@@ -122,6 +122,6 @@ export const WORLDS = [
       },
     ],
   },
-  // The final boss: a timed fight, not levels (still to be built). Its card shows it's coming.
+  // The final boss, Chainlord: a timed fight, not levels (screens/Boss.jsx). Its card links to the fight.
   { key: 'w8', boss: true, levels: [] },
 ]

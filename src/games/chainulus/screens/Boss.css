@@ -1,0 +1,607 @@
+/* Boss fight screen. It reuses the level screen's page and top bar (Level.css): this file styles what's its own.
+ * Both boxes take their colors from the phase's difficulty class (--d, --d-ink, --d-soft: see styles.css). */
+
+.boss {
+  --boss-answer-height: 64px;
+  /* Tallest an answer grows to fill the answers box */
+  --boss-answer-max-height: 140px;
+  /* Chainlord's face: never smaller or bigger than this, whatever room the equation box has */
+  --boss-face-min: 88px;
+  --boss-face-max: 240px;
+  --boss-hp-width: 220px;
+  --boss-timer-height: 8px;
+  /* The game area coming in after "FIGHT!": the face and equation fade in, the answers box rises */
+  --boss-enter-rise: 40px;
+  /* The gap in the equation: a tile that breathes until it's filled */
+  --boss-gap-pad-x: 0.3em;
+  --boss-gap-pad-y: 0.08em;
+  --boss-gap-margin: 0.08em;
+  --boss-gap-breathe-ms: 1600ms;
+  /* The countdown: how big its numbers are, and how far off they start (share of the box, resolved in the box) */
+  --boss-count-size: 160px;
+  --boss-count-go-size: 72px;
+  --boss-count-offset-x: 60cqw;
+  --boss-count-offset-y: 60cqh;
+}
+
+/* ---------- Layout: the equation box above the answers box ---------- */
+.boss-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 0 var(--s3) var(--s3);
+  overflow-y: auto;
+}
+
+@container app (min-width: 1080px) {
+  .boss-body {
+    gap: 14px;
+    padding-bottom: var(--s6);
+  }
+}
+
+/* Each box takes half; one that needs more room (a short screen) keeps it, and the page scrolls */
+.boss-box {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--d-soft);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--d) 50%, transparent) inset,
+    var(--sh-1);
+  transition:
+    background var(--d-base) var(--e-out),
+    box-shadow var(--d-base) var(--e-out);
+}
+
+/* ---------- Equation box: name, phase and face on top, the equation below ---------- */
+.boss-equation {
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s4);
+}
+
+/* Before the fight only the rules show: keep them in the middle of the box */
+.is-ready .boss-equation {
+  justify-content: center;
+}
+
+/* The face takes the room the box has left */
+.boss-face {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: var(--boss-face-min);
+  max-height: var(--boss-face-max);
+}
+
+.boss-equation-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.boss-formula {
+  display: block;
+  padding: var(--s2) 0;
+  font-size: 32px;
+  text-align: center;
+}
+
+@container app (min-width: 760px) {
+  .boss-formula {
+    font-size: 40px;
+  }
+}
+
+/* The gap: a rounded tile in the phase's colors, dashed until the answer fills it */
+.boss-gap,
+.boss-gap-filled {
+  display: inline-block;
+  margin: 0 var(--boss-gap-margin);
+  padding: var(--boss-gap-pad-y) var(--boss-gap-pad-x);
+  border-radius: var(--r-md);
+  line-height: 1;
+}
+
+.boss-gap {
+  border: 2px dashed var(--d);
+  background: color-mix(in oklab, var(--d) 18%, var(--surface));
+  color: var(--d-ink);
+  font-weight: 800;
+  animation: boss-gap-breathe var(--boss-gap-breathe-ms) var(--e-in-out) infinite;
+}
+
+.boss-gap-filled {
+  border: 2px solid var(--success);
+  background: var(--success);
+  color: var(--on-success);
+  animation: boss-gap-fill var(--d-base) var(--e-spring);
+}
+
+/* A wrong pick or no answer: the right answer shakes in */
+.boss-equation.is-wrong .boss-gap-filled,
+.boss-equation.is-timeout .boss-gap-filled {
+  animation: boss-gap-shake var(--d-enter) var(--e-out);
+}
+
+@keyframes boss-gap-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--d) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--d) 0%, transparent);
+  }
+}
+
+@keyframes boss-gap-fill {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@keyframes boss-gap-shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+/* The game area comes in once the countdown is over */
+.boss-face,
+.boss-equation-bottom {
+  animation: boss-fade-in var(--d-enter) var(--e-out) both;
+}
+
+.boss-answers {
+  animation: boss-rise var(--d-enter) var(--e-out) both;
+}
+
+@keyframes boss-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes boss-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--boss-enter-rise));
+  }
+}
+
+/* While the answers box rises it pokes out below the body: no scrollbar for that moment */
+.boss-body:not(.is-ready) {
+  animation: boss-no-scroll var(--d-enter) step-end;
+}
+
+@keyframes boss-no-scroll {
+  from {
+    overflow: hidden;
+  }
+}
+
+.boss-outcome {
+  min-height: 1.4em;
+  margin: 0;
+  font-weight: 800;
+}
+
+.boss-outcome.is-hit {
+  color: var(--success);
+}
+
+.boss-outcome.is-wrong,
+.boss-outcome.is-timeout {
+  color: var(--danger);
+}
+
+/* ---------- Countdown: 3 from the top, 2 from the left, 1 from the right, then "Fight!" ---------- */
+/* Its time per number (--boss-count-ms) comes from BOSS_COUNTDOWN_STEP_MS, set on the element */
+.boss-countdown {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  container-type: size;
+  flex: 1;
+  overflow: hidden;
+}
+
+.boss-count {
+  --from-x: 0;
+  --from-y: 0;
+  color: var(--d-ink);
+  font: 800 var(--boss-count-size) / 1 var(--font-display);
+  animation: boss-count-in var(--boss-count-ms) var(--e-out) both;
+}
+
+.boss-count.from-top {
+  --from-y: calc(-1 * var(--boss-count-offset-y));
+}
+
+.boss-count.from-left {
+  --from-x: calc(-1 * var(--boss-count-offset-x));
+}
+
+.boss-count.from-bottom {
+  --from-y: var(--boss-count-offset-y);
+}
+
+.boss-count.from-right {
+  --from-x: var(--boss-count-offset-x);
+}
+
+.boss-count.is-go {
+  font-size: var(--boss-count-go-size);
+  text-transform: uppercase;
+}
+
+@keyframes boss-count-in {
+  0% {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y)) scale(0.6);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.1);
+  }
+  50%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* Reduced motion: the numbers just fade in and out */
+@media (prefers-reduced-motion: reduce) {
+  .boss-count {
+    animation-name: boss-count-fade;
+    animation-timing-function: linear;
+  }
+
+  .boss-gap,
+  .boss-gap-filled,
+  .boss-face,
+  .boss-equation-bottom,
+  .boss-answers {
+    animation: none;
+  }
+}
+
+@keyframes boss-count-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+}
+
+/* Before the fight, and paused */
+.boss-ready,
+.boss-paused {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  max-width: 520px;
+  text-align: center;
+}
+
+.boss-ready h2,
+.boss-paused h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  font: 800 var(--fs-d3) var(--font-display);
+}
+
+/* The face is hidden before the fight, so the title carries the screen */
+.boss-ready h2 {
+  font-size: var(--fs-d1);
+}
+
+.boss-ready p,
+.boss-paused p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.boss-rules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.boss-rules svg {
+  color: var(--d-ink);
+}
+
+.boss-stakes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+}
+
+.boss-stake {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  font-weight: 800;
+}
+
+.boss-stake.is-win {
+  background: var(--goal);
+  color: var(--on-goal);
+}
+
+.boss-stake.is-lose {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn.boss-start {
+  height: auto;
+  padding: var(--s4) var(--s8);
+  font-size: var(--fs-d3);
+  font-weight: 800;
+  background: var(--night);
+  color: var(--night-soft);
+  box-shadow: 0 4px 0 var(--night-ink);
+}
+
+.btn.boss-start:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--night) 92%, white);
+  box-shadow: 0 5px 0 var(--night-ink);
+}
+
+.btn.boss-start:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--night-ink);
+}
+
+/* ---------- Answers box: the answers, then the HP and lives ---------- */
+.boss-answers {
+  gap: var(--s3);
+  padding: 14px;
+}
+
+.boss-answer-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* The rows share the room the box has (the timer and meters keep theirs), each no taller than the max */
+  grid-auto-rows: minmax(var(--boss-answer-height), var(--boss-answer-max-height));
+  align-content: start;
+  min-height: 0;
+  gap: 10px;
+}
+
+.boss-answer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--boss-answer-height);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--key);
+  color: var(--ink);
+  font-size: 26px;
+  cursor: pointer;
+  transition:
+    background var(--d-fast) var(--e-out),
+    transform var(--d-instant) var(--e-out),
+    opacity var(--d-base) var(--e-out);
+}
+
+.boss-answer:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.boss-answer:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+.boss-answer:disabled {
+  cursor: default;
+}
+
+.boss-answer.is-right {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--on-success);
+}
+
+.boss-answer.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.boss-answer.is-dim {
+  opacity: 0.45;
+}
+
+.boss-answer-key {
+  position: absolute;
+  top: 6px;
+  left: var(--s2);
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+}
+
+.is-right .boss-answer-key,
+.is-wrong .boss-answer-key {
+  color: inherit;
+}
+
+/* The time left: a bar, the seconds at its end (kept in place, hidden, while paused) */
+.boss-timer {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.boss-timer.is-hidden {
+  visibility: hidden;
+}
+
+.boss-timer-track {
+  flex: 1;
+  height: var(--boss-timer-height);
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: color-mix(in oklab, var(--d) 20%, transparent);
+}
+
+.boss-timer-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--d);
+  transition: width var(--d-fast) linear;
+}
+
+.boss-timer-time {
+  min-width: 4ch;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  text-align: right;
+}
+
+.boss-timer.is-urgent .boss-timer-bar {
+  background: var(--danger);
+}
+
+.boss-timer.is-urgent .boss-timer-time {
+  color: var(--danger);
+}
+
+/* Chainlord's HP bottom left, the player's lives bottom right */
+.boss-meters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s3);
+  container: boss-meters / inline-size;
+}
+
+.boss-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.boss-meter.is-player {
+  align-items: flex-end;
+}
+
+/* Too narrow for the HP bar and the hearts side by side, so the hearts go on a line of their own: "You" on the left,
+   like the HP label. 350px = the HP bar (--boss-hp-width, 220px) + the gap (12px) + 4 hearts (118px); a query
+   can't read variables, so change it with any of those. */
+@container boss-meters (width < 350px) {
+  .boss-meter.is-player {
+    align-items: flex-start;
+  }
+}
+
+.boss-meter-label {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.boss-hp {
+  display: flex;
+  gap: 3px;
+  width: var(--boss-hp-width);
+  max-width: 100%;
+}
+
+.boss-hp span {
+  flex: 1;
+  height: 12px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--d) 22%, transparent);
+  transition: background var(--d-base) var(--e-out);
+}
+
+.boss-hp span.is-on {
+  background: var(--d);
+}
+
+.boss-hearts {
+  display: flex;
+  gap: 6px;
+  color: color-mix(in oklab, currentColor 30%, transparent);
+  font-size: 20px;
+}
+
+.boss-hearts .is-on {
+  color: var(--danger);
+}
+
+/* ---------- Result ---------- */
+.boss-result-badge {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 6px auto 4px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-d1);
+}
+
+.boss-result-badge.is-won {
+  background: var(--goal);
+  color: var(--on-goal);
+}
+
+.boss-result-badge.is-lost {
+  background: var(--night);
+  color: var(--night-soft);
+}
+
+.win-chip.is-lost {
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 800;
+}
+
+/* Small screens: a smaller equation, so long ones fit in fewer lines */
+@container app (max-width: 480px) {
+  .boss-formula {
+    font-size: 24px;
+  }
+}

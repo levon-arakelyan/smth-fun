@@ -78,9 +78,63 @@
     "hearts_few": "{{count}} жизни",
     "hearts_many": "{{count}} жизней",
     "hearts_other": "{{count}} жизни",
-    "timer": "{{first}} с → {{last}} с на уравнение",
-    "reward": "Награда: {{coins}}",
-    "fight": "В бой!"
+    "timer": "{{min}}–{{max}} с на уравнение",
+    "fight": "В бой!",
+    "name": "Цепелорд",
+    "phase": "Фаза {{no}} · {{name}}",
+    "phases": {
+      "dozing": "Дрёма",
+      "wakeUp": "Пробуждение",
+      "tangled": "Путаница",
+      "galaxyBrain": "Мозг галактики"
+    },
+    "hpLeft": "У Цепелорда осталось {{hp}} из {{max}} ОЗ",
+    "you": "Вы",
+    "livesLeft_one": "Осталась {{count}} жизнь из {{max}}",
+    "livesLeft_few": "Осталось {{count}} жизни из {{max}}",
+    "livesLeft_many": "Осталось {{count}} жизней из {{max}}",
+    "livesLeft_other": "Осталось {{count}} жизни из {{max}}",
+    "equation": "Уравнение",
+    "seconds_one": "{{count}} с",
+    "seconds_few": "{{count}} с",
+    "seconds_many": "{{count}} с",
+    "seconds_other": "{{count}} с",
+    "answers": "Ответы",
+    "answerNo": "Ответ {{no}}",
+    "outcome": {
+      "hit": "Попадание!",
+      "wrong": "Неверно! Минус жизнь",
+      "timeout": "Слишком медленно! Минус жизнь"
+    },
+    "ready": {
+      "title": "Цепелорд ждёт...",
+      "text": "Выберите, что стоит в пропуске каждого уравнения, пока не вышло время. Верный ответ бьёт Цепелорда; неверный или нехватка времени стоят вам жизни."
+    },
+    "stakeWin": "Победа: +{{coins}}",
+    "stakeLose": "Поражение: −{{coins}}",
+    "stakes": "Победа {{win}} · поражение {{lose}}",
+    "pauseRule": "Если выйти из игры, бой встанет на паузу",
+    "paused": {
+      "title": "Пауза",
+      "text": "Цепелорд ждёт вас. Уравнение скрыто, пока вы не продолжите.",
+      "continue": "Продолжить"
+    },
+    "flee": "Сбежать",
+    "fleeTitle": "Сбежать из боя?",
+    "fleeMessage": "Побег считается поражением: вы потеряете {{coins}}.",
+    "defeated": "Побеждён",
+    "rematch": "Реванш",
+    "result": {
+      "label": "Итог боя",
+      "wonTitle": "Цепелорд повержен!",
+      "wonText": "Все пропуски заполнены. Цепь ваша.",
+      "lostTitle": "Цепелорд победил",
+      "lostText": "Жизни закончились. Переведите дух и попробуйте снова.",
+      "coinsWon": "+{{coins}}",
+      "coinsLost": "−{{coins}}",
+      "back": "К мирам",
+      "again": "Сразиться снова"
+    }
   },
   "level": {
     "label": "Мир {{world}} · Уровень {{level}}",

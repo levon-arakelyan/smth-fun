@@ -1,0 +1,172 @@
+/* Chainlord's colors (see BossAvatar.jsx). The same in light and dark themes: he looks the same everywhere.
+ * "glow" outlines the nightmare phase: dark enough to stand out on the light Nightmare purple behind him. */
+.boss-avatar-art {
+  --boss-green: #3fae6a;
+  --boss-green-ink: #1d6a3c;
+  --boss-green-soft: #dcf5e5;
+  --boss-amber: #e09a07;
+  --boss-amber-ink: #8a5a00;
+  --boss-amber-soft: #fff0cc;
+  --boss-eye: #fff1a8;
+  --boss-red: #e4572e;
+  --boss-red-ink: #a33212;
+  --boss-red-soft: #fde5dc;
+  --boss-smoke: #cfc2aa;
+  --boss-throat: #5c1a08;
+  --boss-purple: #8b3fae;
+  --boss-glow: #6a2589;
+  --boss-horn: #3a1450;
+  --boss-gold: #f2b21b;
+  --boss-tongue: #cc2340;
+  --boss-tooth: #fffdf8;
+  --boss-pupil: #1c1930;
+  display: block;
+}
+
+.boss-avatar-art .fill-green {
+  fill: var(--boss-green);
+}
+
+.boss-avatar-art .fill-green-ink {
+  fill: var(--boss-green-ink);
+}
+
+.boss-avatar-art .stroke-green-ink {
+  stroke: var(--boss-green-ink);
+}
+
+.boss-avatar-art .fill-green-soft {
+  fill: var(--boss-green-soft);
+}
+
+.boss-avatar-art .fill-amber {
+  fill: var(--boss-amber);
+}
+
+.boss-avatar-art .stroke-amber {
+  stroke: var(--boss-amber);
+}
+
+.boss-avatar-art .fill-amber-ink {
+  fill: var(--boss-amber-ink);
+}
+
+.boss-avatar-art .stroke-amber-ink {
+  stroke: var(--boss-amber-ink);
+}
+
+.boss-avatar-art .fill-amber-soft {
+  fill: var(--boss-amber-soft);
+}
+
+.boss-avatar-art .stroke-amber-soft {
+  stroke: var(--boss-amber-soft);
+}
+
+.boss-avatar-art .fill-eye {
+  fill: var(--boss-eye);
+}
+
+.boss-avatar-art .stroke-eye {
+  stroke: var(--boss-eye);
+}
+
+.boss-avatar-art .fill-red {
+  fill: var(--boss-red);
+}
+
+.boss-avatar-art .stroke-red {
+  stroke: var(--boss-red);
+}
+
+.boss-avatar-art .fill-red-ink {
+  fill: var(--boss-red-ink);
+}
+
+.boss-avatar-art .stroke-red-ink {
+  stroke: var(--boss-red-ink);
+}
+
+.boss-avatar-art .fill-red-soft {
+  fill: var(--boss-red-soft);
+}
+
+.boss-avatar-art .stroke-red-soft {
+  stroke: var(--boss-red-soft);
+}
+
+.boss-avatar-art .fill-smoke {
+  fill: var(--boss-smoke);
+}
+
+.boss-avatar-art .stroke-smoke {
+  stroke: var(--boss-smoke);
+}
+
+.boss-avatar-art .fill-throat {
+  fill: var(--boss-throat);
+}
+
+.boss-avatar-art .stroke-throat {
+  stroke: var(--boss-throat);
+}
+
+.boss-avatar-art .fill-purple {
+  fill: var(--boss-purple);
+}
+
+.boss-avatar-art .stroke-purple {
+  stroke: var(--boss-purple);
+}
+
+.boss-avatar-art .fill-glow {
+  fill: var(--boss-glow);
+}
+
+.boss-avatar-art .stroke-glow {
+  stroke: var(--boss-glow);
+}
+
+.boss-avatar-art .fill-horn {
+  fill: var(--boss-horn);
+}
+
+.boss-avatar-art .stroke-horn {
+  stroke: var(--boss-horn);
+}
+
+.boss-avatar-art .fill-gold {
+  fill: var(--boss-gold);
+}
+
+.boss-avatar-art .stroke-gold {
+  stroke: var(--boss-gold);
+}
+
+.boss-avatar-art .fill-tongue {
+  fill: var(--boss-tongue);
+}
+
+.boss-avatar-art .stroke-tongue {
+  stroke: var(--boss-tongue);
+}
+
+.boss-avatar-art .fill-tooth {
+  fill: var(--boss-tooth);
+}
+
+.boss-avatar-art .stroke-tooth {
+  stroke: var(--boss-tooth);
+}
+
+.boss-avatar-art .fill-pupil {
+  fill: var(--boss-pupil);
+}
+
+.boss-avatar-art .stroke-pupil {
+  stroke: var(--boss-pupil);
+}
+
+.boss-avatar-art .no-fill {
+  fill: none;
+}

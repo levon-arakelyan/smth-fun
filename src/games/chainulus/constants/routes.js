@@ -2,6 +2,10 @@
 
 export const BASE_PATH = '/chainulus'
 
+/** The final boss fight: /chainulus/boss (a fixed path, so it wins over a level id). */
+export const BOSS_SEGMENT = 'boss'
+export const BOSS_PATH = `${BASE_PATH}/${BOSS_SEGMENT}`
+
 /** Name of the URL parameter holding the level id. */
 export const LEVEL_ID_PARAM = 'levelId'
 

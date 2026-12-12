@@ -8,6 +8,7 @@ import {
   STARS_SOLVED,
   UNLOCK_ALL,
 } from '../constants/game.js'
+import { BOSS_STAKES } from '../constants/boss.js'
 import { getWorld } from './worlds.js'
 import { createLevelRoutes } from './routes.js'
 
@@ -21,6 +22,12 @@ import { createLevelRoutes } from './routes.js'
  *     minRevealed: { [levelId]: true },                // bought a look at the minimum before solving
  *     boughtLevels: { [levelId]: true },               // opened with coins
  *     boughtWorlds: { [worldNo]: true },               // opened with coins
+ *     boss: {                                          // the final boss fight (see constants/boss.js)
+ *       defeated: boolean,                             //   won at least once
+ *       inProgress: boolean,                           //   a fight started and not finished: lost if the game reloads
+ *       coinsWon: number,                              //   coins won in all fights
+ *       coinsLost: number,                             //   coins lost in all fights
+ *     },
  *   }
  * A level is "solved" when it has a record. Earned coins are always derived from this state, never stored;
  * the player's balance is that minus `coinsSpent`.
@@ -33,6 +40,7 @@ export const EMPTY_PROGRESS = {
   minRevealed: {},
   boughtLevels: {},
   boughtWorlds: {},
+  boss: { defeated: false, inProgress: false, coinsWon: 0, coinsLost: 0 },
 }
 
 /** An unnamed route saved by an older version, with its English default name. */
@@ -46,7 +54,7 @@ const unnameLegacy = (route) => (route.name === LEGACY_ROUTE_NAME(route.no) ? { 
 export function normalizeProgress(saved) {
   const current = { ...saved }
   delete current.assisted
-  const progress = { ...EMPTY_PROGRESS, ...current }
+  const progress = { ...EMPTY_PROGRESS, ...current, boss: { ...EMPTY_PROGRESS.boss, ...current.boss } }
   const routes = Object.fromEntries(
     Object.entries(progress.routes).map(([levelId, levelRoutes]) => [levelId, { ...levelRoutes, list: levelRoutes.list.map(unnameLegacy) }]),
   )
@@ -116,12 +124,36 @@ export function levelCoins(progress, level) {
   return level.coins + bonus
 }
 
-/** Every coin earned so far (spent ones included). */
+/** Every coin earned so far (spent and lost ones included): levels and boss wins. */
 export const totalCoins = (progress, worlds) =>
-  worlds.reduce((sum, world) => sum + world.levels.reduce((s, level) => s + levelCoins(progress, level), 0), 0)
+  worlds.reduce((sum, world) => sum + world.levels.reduce((s, level) => s + levelCoins(progress, level), 0), 0) +
+  progress.boss.coinsWon
 
 /** Coins the player can still spend. */
-export const coinsBalance = (progress, worlds) => totalCoins(progress, worlds) - progress.coinsSpent
+export const coinsBalance = (progress, worlds) => totalCoins(progress, worlds) - progress.coinsSpent - progress.boss.coinsLost
+
+// ---------- Boss fight ----------
+
+/** What the next boss fight wins or loses: { WIN, LOSE } (see BOSS_STAKES). */
+export const bossStakes = (progress) => (progress.boss.defeated ? BOSS_STAKES.REMATCH : BOSS_STAKES.FIRST)
+
+/** Coins a lost fight takes now: its stake, but never more than the player has. */
+export const bossLossCoins = (progress, worlds) => Math.max(0, Math.min(bossStakes(progress).LOSE, coinsBalance(progress, worlds)))
+
+/** A fight starts: until it's finished, reloading the game loses it (see settleAbandonedFight). */
+export const startBossFight = (progress) => ({ ...progress, boss: { ...progress.boss, inProgress: true } })
+
+/** The fight in progress ends: won or lost, with its coins. No fight in progress: nothing changes (it pays once). */
+export function finishBossFight(progress, worlds, won) {
+  if (!progress.boss.inProgress) return progress
+  const boss = { ...progress.boss, inProgress: false }
+  if (won) return { ...progress, boss: { ...boss, defeated: true, coinsWon: boss.coinsWon + bossStakes(progress).WIN } }
+  return { ...progress, boss: { ...boss, coinsLost: boss.coinsLost + bossLossCoins(progress, worlds) } }
+}
+
+/** A fight left unfinished (the game was closed or reloaded during it) counts as lost. */
+export const settleAbandonedFight = (progress, worlds) =>
+  progress.boss.inProgress ? finishBossFight(progress, worlds, false) : progress
 
 /**
  * What a solve changed, for the Worlds page to celebrate once:
