@@ -41,6 +41,21 @@ export const NEW_STARS = {
   TILE_STAGGER: 120,
 }
 
+/** A world just completed (or perfected): after the new stars, its trophy and its pill pop in, and the card gets a ring. */
+export const WORLD_COMPLETE = {
+  DELAY: 1300,
+  DURATION: 520,
+  START_ROTATE: -25,
+  PEAK_SCALE: 1.35,
+  /** Where in the animation the peak is (0–1). */
+  PEAK_AT: 0.6,
+  /** The pill starts this long after the trophy. */
+  PILL_DELAY: 180,
+  PILL_START_SCALE: 0.6,
+  RING_DURATION: 800,
+  RING_SIZE: 10,
+}
+
 /** A newly opened level: its lock shakes, opens and lifts off, then the tile pops. */
 export const TILE_UNLOCK = {
   DELAY: 900,

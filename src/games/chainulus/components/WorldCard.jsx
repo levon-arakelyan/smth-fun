@@ -4,24 +4,27 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
+import { WORLD_COMPLETION } from '../constants/game.js'
 import { UNLOCK_COVER } from '../constants/motion.js'
 import { getWorld } from '../logic/worlds.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
 import { BOSS_HEARTS, BOSS_HP } from '../constants/boss.js'
 import { secondsRange } from '../logic/boss.js'
 import { BOSS_PATH } from '../constants/routes.js'
-import { bossStakes, isSolved, isWorldUnlocked, requiredToUnlock } from '../logic/progress.js'
+import { bossStakes, isSolved, isWorldUnlocked, requiredToUnlock, worldCompletion } from '../logic/progress.js'
 import { canAfford, canBuyWorld } from '../logic/shop.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import PriceTag from './PriceTag.jsx'
 import ChainProgress from './ChainProgress.jsx'
 import LevelTile from './LevelTile.jsx'
+import TrophyMark from './TrophyMark.jsx'
 import UnlockCover from './UnlockCover.jsx'
 
 /**
  * A world: number, name, description, progress chain, and its level tiles. The final boss (`world.boss`) shows
  * its badge and its arena (stats, what the next fight wins and loses, and the Fight link) instead of the count, chain
- * and tiles; once defeated, a "Defeated" pill. A locked world shows striped, with
+ * and tiles. Once completed (see worldCompletion), its number shows in a trophy with a pill on the right, silver or gold
+ * ("Defeated" for the boss). A locked world shows striped, with
  * what it takes to open it; the next locked world can also be bought open.
  *
  * Props:
@@ -48,19 +51,26 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
   const solved = solvedLevels.length
   const total = world.levels.length
   const stakes = bossStakes(progress)
+  const completion = unlocked ? worldCompletion(progress, world) : WORLD_COMPLETION.NONE
+  const completed = completion !== WORLD_COMPLETION.NONE
+  const perfect = completion === WORLD_COMPLETION.PERFECT
 
   return (
     <section
-      className={`world-card ${unlocked ? '' : 'is-locked'} ${world.boss ? 'is-boss' : ''}`}
+      className={`world-card ${unlocked ? '' : 'is-locked'} ${world.boss ? 'is-boss' : ''} ${completion}`}
       data-world-no={world.worldNo}
       aria-labelledby={unlocked ? headingId : undefined}
       aria-describedby={description ? descriptionId : undefined}
       aria-label={unlocked ? undefined : t('worlds.lockedRegion', { no: world.worldNo, name })}
     >
       <div className="world-top">
-        <span className="world-no" aria-hidden="true">
-          {world.worldNo}
-        </span>
+        {completed ? (
+          <TrophyMark no={world.worldNo} perfect={perfect} className="world-trophy" />
+        ) : (
+          <span className="world-no" aria-hidden="true">
+            {world.worldNo}
+          </span>
+        )}
         <div className="world-meta">
           <h2 id={headingId}>{name}</h2>
           {description && (
@@ -75,9 +85,10 @@ export default function WorldCard({ world, unlocking = false, unlockingLevelIds 
               {t('worlds.progress', { solved, total })}
             </span>
           )}
-          {world.boss && progress.boss.defeated && (
-            <span className="defeated-pill">
-              <FontAwesomeIcon icon={ICONS.BOSS_DEFEATED} /> {t('boss.defeated')}
+          {completed && (
+            <span className={`completion-pill ${perfect ? 'is-gold' : ''}`}>
+              <FontAwesomeIcon icon={world.boss ? ICONS.BOSS_DEFEATED : perfect ? ICONS.WORLD_PERFECT : ICONS.WORLD_COMPLETED} />{' '}
+              {t(world.boss ? 'boss.defeated' : perfect ? 'worlds.perfect' : 'worlds.completed')}
             </span>
           )}
           {!unlocked && (

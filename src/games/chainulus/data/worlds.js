@@ -83,19 +83,45 @@ const { ADD, SUB, MUL, DIV, CAT } = OP
 export const WORLDS = [
   {
     key: 'w1',
-    levels: [{ start: 2, goal: 15, equality: [op(ADD, SUB), parenStart(), absStart(), rootStart(), num(5, 4), fact(), pow(2), rootEnd(), op(SUB), num(3), absEnd(), parenEnd(), pow(3)], minSteps: 3, difficulty: EASY }],
+    levels: [
+      { start: 2, goal: 15, equality: [op(ADD), num(4, 5)], minSteps: 3, difficulty: EASY },
+      { start: 17, goal: 4, equality: [op(SUB), num(3, 5)], minSteps: 3, difficulty: EASY },
+      { start: 0, goal: 19, equality: [op(ADD), num(3, 7, 9)], minSteps: 3, difficulty: MEDIUM },
+      { start: 14, goal: 10, equality: [op(ADD, SUB), num(3, 10)], minSteps: 3, difficulty: MEDIUM },
+      { start: 2, goal: 8, equality: [op(ADD, SUB), num(4, 14)], minSteps: 3, difficulty: HARD },
+      { start: 2, goal: 0, equality: [op(ADD, SUB), num(5, 8, 11)], minSteps: 3, difficulty: HARD },
+      { start: 10, goal: 5, equality: [op(ADD, SUB), num(6, 10, 13)], minSteps: 4, difficulty: NIGHTMARE },
+    ],
   },
   {
     key: 'w2',
-    levels: [{ start: 1, goal: 40, equality: [op(ADD), num(4, 7), op(ADD, SUB), num(2, 3), op(ADD, SUB), num(2, 3),fact()], minSteps: 4, difficulty: EASY, tools: {paren: {uses: 1}} }],
+    levels: [
+      { start: 9, goal: 32, equality: [op(ADD), num(3, 10)], minSteps: 3, difficulty: EASY },
+      { start: 4, goal: 21, equality: [op(ADD), num(2, 5), op(ADD), num(2, 5)], minSteps: 2, difficulty: EASY },
+      { start: 20, goal: 18, equality: [op(ADD, SUB), num(3), op(ADD, SUB), num(7)], minSteps: 3, difficulty: MEDIUM },
+      { start: 14, goal: 17, equality: [op(ADD), num(4, 7), op(ADD, SUB), num(5)], minSteps: 3, difficulty: MEDIUM },
+      { start: 3, goal: 14, equality: [op(SUB), num(1, 2, 3, 5), op(ADD), num(9)], minSteps: 2, difficulty: HARD },
+      { start: 12, goal: 21, equality: [op(ADD, SUB), num(1), op(ADD), num(2, 3, 5)], minSteps: 2, difficulty: HARD },
+      { start: 19, goal: 21, equality: [op(ADD, SUB), num(10, 11), op(ADD, SUB), num(13)], minSteps: 1, difficulty: NIGHTMARE },
+      { start: 33, goal: 37, equality: [op(ADD, SUB), num(3, 5), op(ADD), num(5, 7)], minSteps: 1, difficulty: NIGHTMARE }
+    ],
   },
   {
     key: 'w3',
-    levels: [{ start: 2, goal: 60, equality: [op(MUL), num(2), op(MUL), num(2, 5), pow(2, 3)], minSteps: 3, difficulty: EASY, tools: {paren: {uses: 1}, abs: {uses: 1}} }],
+    levels: [
+      { start: 1, goal: 144, equality: [op(MUL), num(2), op(MUL), num(1, 3)], minSteps: 4, difficulty: EASY },
+      { start: 8, goal: 12, equality: [op(MUL, DIV), num(2, 3)], minSteps: 2, difficulty: EASY },
+      { start: 60, goal: 3, equality: [op(MUL), num(2, 5), op(DIV), num(10)], minSteps: 3, difficulty: EASY },
+      { start: 14, goal: 25, equality: [op(MUL, ADD), num(5), op(DIV, SUB), num(10)], minSteps: 2, difficulty: MEDIUM },
+      { start: 12, goal: 13, equality: [op(MUL, DIV, ADD, SUB), num(4)], minSteps: 3, difficulty: MEDIUM },
+      { start: 45, goal: 31, equality: [op(MUL, DIV), num(15), op(ADD, SUB), num(1)], minSteps: 2, difficulty: MEDIUM },
+      { start: 50, goal: 6, equality: [op(ADD), num(4, 6), op(SUB), num(4, 6), op(MUL), num(4, 6)], minSteps: 2, difficulty: HARD },
+      { start: 35, goal: 18, equality: [op(DIV), num(1, 5, 7, 11), op(ADD), num(2, 3, 8, 13)], minSteps: 1, difficulty: HARD },
+      { start: 6, goal: 35, equality: [op(MUL, DIV, ADD, SUB), num(6), op(MUL, DIV, ADD, SUB), num(6), op(MUL, DIV, ADD, SUB), num(6)], minSteps: 1, difficulty: NIGHTMARE },
+    ],
   },
   {
     key: 'w4',
-    // With the parentheses it takes 3 steps; without them, 4.
     levels: [
       {
         start: 1, goal: 60, equality: [op(MUL), num(2, 3), op(ADD), num(1, 4)], minSteps: 3, difficulty: EASY,

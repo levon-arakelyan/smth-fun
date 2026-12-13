@@ -9,7 +9,7 @@ import SettingsMenu from '../../../shared/components/SettingsMenu.jsx'
 import { useTranslation } from 'react-i18next'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
-import { NEW_STARS, WORLDS_ENTER } from '../constants/motion.js'
+import { NEW_STARS, WORLD_COMPLETE, WORLDS_ENTER } from '../constants/motion.js'
 import { getWorlds } from '../logic/worlds.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
 import { coinsBalance, solvedTotal } from '../logic/progress.js'
@@ -20,7 +20,7 @@ import WorldCard from '../components/WorldCard.jsx'
 import PurchaseModal from '../components/PurchaseModal.jsx'
 import './Worlds.css'
 
-const NO_SOLVE = { newStars: [], unlockedLevelIds: [], unlockedWorldNos: [] }
+const NO_SOLVE = { newStars: [], unlockedLevelIds: [], unlockedWorldNos: [], completedWorldNos: [] }
 
 /** Cards rise in one after another; each card's tiles pop in after it. */
 function playEnter(page) {
@@ -68,6 +68,36 @@ function playNewStars(page, newStars) {
   })
 }
 
+/** The trophy and pill of a world just completed (or perfected) pop in, and its card gets a ring in their color. */
+function playCompletedWorlds(page, worldNos) {
+  worldNos.forEach((worldNo) => {
+    const card = page.querySelector(`[data-world-no="${worldNo}"]`)
+    const trophy = card?.querySelector('.world-trophy')
+    if (!trophy) return
+    card.scrollIntoView({ block: 'nearest' })
+    const delay = WORLDS_ENTER.START_DELAY + WORLD_COMPLETE.DELAY
+    const timing = { duration: WORLD_COMPLETE.DURATION, easing: EASING.SPRING, fill: 'backwards' }
+    animate(
+      trophy,
+      [
+        { transform: `scale(0) rotate(${WORLD_COMPLETE.START_ROTATE}deg)` },
+        { transform: `scale(${WORLD_COMPLETE.PEAK_SCALE})`, offset: WORLD_COMPLETE.PEAK_AT },
+        { transform: 'none' },
+      ],
+      { ...timing, delay },
+    )
+    animate(
+      card.querySelector('.completion-pill'),
+      [{ opacity: 0, transform: `scale(${WORLD_COMPLETE.PILL_START_SCALE})` }, { opacity: 1, transform: 'none' }],
+      { ...timing, delay: delay + WORLD_COMPLETE.PILL_DELAY },
+    )
+    animate(card, [{ boxShadow: '0 0 0 0 var(--completion)' }, { boxShadow: `0 0 0 ${WORLD_COMPLETE.RING_SIZE}px transparent` }], {
+      duration: WORLD_COMPLETE.RING_DURATION,
+      delay,
+    })
+  })
+}
+
 export default function Worlds() {
   const { t } = useTranslation(NAMESPACES.CHAINULUS)
   const { progress, lastSolve, clearLastSolve, purchase } = useProgress()
@@ -86,6 +116,7 @@ export default function Worlds() {
     const page = pageRef.current
     playEnter(page)
     playNewStars(page, solve.newStars)
+    playCompletedWorlds(page, solve.completedWorldNos)
     // Only the script's own animations: cancelling a CSS one (the tiles' shine) would stop it for good
     return () =>
       page
@@ -142,7 +173,9 @@ export default function Worlds() {
         <div className="page-head">
           <h1 className="page-title">{t('worlds.title')}</h1>
           <span className="solved-badge" role="img" aria-label={t('worlds.progressText', { solved, total })}>
-            {t('worlds.solvedTotal', { solved, total })}
+            {/* Small screens show just the numbers (CSS); the aria-label above still says what they are */}
+            <span className="solved-badge-full">{t('worlds.solvedTotal', { solved, total })}</span>
+            <span className="solved-badge-short">{t('worlds.progress', { solved, total })}</span>
           </span>
         </div>
       </div>

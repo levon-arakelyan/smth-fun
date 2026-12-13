@@ -11,6 +11,7 @@ import { isLevelUnlocked, levelCoins, levelStars } from '../logic/progress.js'
 import { canAfford, canBuyLevel } from '../logic/shop.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import PriceTag from './PriceTag.jsx'
+import TrophyMark from './TrophyMark.jsx'
 import UnlockCover from './UnlockCover.jsx'
 
 const STAR_SLOTS = Array.from({ length: STARS_PERFECT }, (_, i) => i)
@@ -78,10 +79,7 @@ export default function LevelTile({ level, unlocking = false, delay, onUnlocked,
     >
       {solved ? (
         <>
-          <span className="tile-mark" aria-hidden="true">
-            <span className="tile-mark-no">{level.levelNo}</span>
-            <FontAwesomeIcon icon={ICONS.TROPHY} />
-          </span>
+          <TrophyMark no={level.levelNo} perfect={stars === STARS_PERFECT} className="tile-mark" />
           <span className="tile-stars">
             {STAR_SLOTS.map((i) => (
               <FontAwesomeIcon key={i} icon={ICONS.STAR} className={i < stars ? 'tile-star is-on' : 'tile-star'} />

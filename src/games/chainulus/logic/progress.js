@@ -7,6 +7,7 @@ import {
   STARS_PERFECT,
   STARS_SOLVED,
   UNLOCK_ALL,
+  WORLD_COMPLETION,
 } from '../constants/game.js'
 import { BOSS_STAKES } from '../constants/boss.js'
 import { getWorld } from './worlds.js'
@@ -89,6 +90,13 @@ export function levelStars(progress, level) {
 export const solvedCount = (progress, world) =>
   world.levels.filter((level) => isSolved(progress, level.id)).length
 
+/** How far the world is done: one of WORLD_COMPLETION. */
+export function worldCompletion(progress, world) {
+  if (world.boss) return progress.boss.defeated ? WORLD_COMPLETION.PERFECT : WORLD_COMPLETION.NONE
+  if (world.levels.length === 0 || solvedCount(progress, world) < world.levels.length) return WORLD_COMPLETION.NONE
+  return world.levels.every((level) => isPerfect(progress, level)) ? WORLD_COMPLETION.PERFECT : WORLD_COMPLETION.COMPLETED
+}
+
 /** Solved levels of the whole game, locked worlds included ({ solved, total }); a boss world has no levels. */
 export const solvedTotal = (progress, worlds) => ({
   solved: worlds.reduce((sum, world) => sum + solvedCount(progress, world), 0),
@@ -156,10 +164,11 @@ export const settleAbandonedFight = (progress, worlds) =>
   progress.boss.inProgress ? finishBossFight(progress, worlds, false) : progress
 
 /**
- * What a solve changed, for the Worlds page to celebrate once:
+ * What a solve (or a boss win) changed, for the Worlds page to celebrate once:
  *   newStars          [{ levelId, from }]  levels that gained stars, and how many they had before
  *   unlockedLevelIds  levels that just opened (not counting the first level of a world that just opened)
  *   unlockedWorldNos  worlds that just opened
+ *   completedWorldNos worlds that just became completed or perfect (see worldCompletion)
  */
 export function describeSolve(before, after, worlds) {
   const unlockedWorldNos = worlds
@@ -175,6 +184,9 @@ export function describeSolve(before, after, worlds) {
       .filter((level) => !isLevelUnlocked(before, level) && isLevelUnlocked(after, level))
       .map((level) => level.id),
     unlockedWorldNos,
+    completedWorldNos: worlds
+      .filter((world) => worldCompletion(after, world) !== worldCompletion(before, world))
+      .map((world) => world.worldNo),
   }
 }
 

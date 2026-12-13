@@ -2,8 +2,345 @@
 // Each level's first step of a shortest way to its goal, and the fingerprint of the level data it was found for
 // (see logic/firstSteps.js).
 export const FIRST_STEPS = {
+  "w1l1": {
+    "fingerprint": "e4e055a7",
+    "move": {
+      "options": [
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w1l2": {
+    "fingerprint": "a62a0683",
+    "move": {
+      "options": [
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w1l3": {
+    "fingerprint": "41229b89",
+    "move": {
+      "options": [
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w1l4": {
+    "fingerprint": "cac97086",
+    "move": {
+      "options": [
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w1l5": {
+    "fingerprint": "fa8d6ba9",
+    "move": {
+      "options": [
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w1l6": {
+    "fingerprint": "225da5bb",
+    "move": {
+      "options": [
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w1l7": {
+    "fingerprint": "b3c40c89",
+    "move": {
+      "options": [
+        0,
+        2
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
   "w2l1": {
-    "fingerprint": "a69e58f1",
+    "fingerprint": "f2d57736",
+    "move": {
+      "options": [
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w2l2": {
+    "fingerprint": "861ff7f6",
+    "move": {
+      "options": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w2l3": {
+    "fingerprint": "4e1f9fcc",
+    "move": {
+      "options": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w2l4": {
+    "fingerprint": "db21f3ec",
+    "move": {
+      "options": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w2l5": {
+    "fingerprint": "9ed1ae",
+    "move": {
+      "options": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w2l6": {
+    "fingerprint": "209a2a74",
+    "move": {
+      "options": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w2l7": {
+    "fingerprint": "4e4f67ab",
+    "move": {
+      "options": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w2l8": {
+    "fingerprint": "542fefab",
+    "move": {
+      "options": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l1": {
+    "fingerprint": "deff83c9",
+    "move": {
+      "options": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l2": {
+    "fingerprint": "e5ef9f6d",
+    "move": {
+      "options": [
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l3": {
+    "fingerprint": "cc00a95e",
+    "move": {
+      "options": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l4": {
+    "fingerprint": "c9b459e",
+    "move": {
+      "options": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l5": {
+    "fingerprint": "7039e571",
+    "move": {
+      "options": [
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l6": {
+    "fingerprint": "b196dbd6",
+    "move": {
+      "options": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l7": {
+    "fingerprint": "16826d76",
     "move": {
       "options": [
         0,
@@ -11,6 +348,42 @@ export const FIRST_STEPS = {
         0,
         0,
         0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l8": {
+    "fingerprint": "8c9a2e02",
+    "move": {
+      "options": [
+        0,
+        2,
+        0,
+        3
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w3l9": {
+    "fingerprint": "e962ec22",
+    "move": {
+      "options": [
+        0,
+        0,
+        3,
+        0,
+        1,
         0
       ],
       "tools": {

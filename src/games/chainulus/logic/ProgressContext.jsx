@@ -15,10 +15,16 @@ import { getWorlds } from './worlds.js'
 
 const ProgressContext = createContext(null)
 
+/** `solve`, plus the worlds completed by earlier solves the Worlds page hasn't celebrated yet. */
+const withPendingWorlds = (pending, solve) => ({
+  ...solve,
+  completedWorldNos: [...new Set([...(pending?.completedWorldNos ?? []), ...solve.completedWorldNos])],
+})
+
 /**
  * Holds Chainulus progress, shared by all its screens, and saves it on every change.
- * `lastSolve` (not saved) is what the latest solve changed (see describeSolve), so the Worlds page can
- * celebrate it once; the page clears it with `clearLastSolve`.
+ * `lastSolve` (not saved) is what the latest solve or first boss win changed (see describeSolve), so the Worlds page
+ * can celebrate it once; the page clears it with `clearLastSolve`.
  */
 export function ProgressProvider({ children }) {
   // A boss fight still marked as in progress was left by closing or reloading the game: it's lost.
@@ -36,7 +42,8 @@ export function ProgressProvider({ children }) {
   const solveLevel = useCallback((levelId, steps) => {
     // A solve only changes `levels`, which is all describeSolve reads, so the latest saved state is a safe "before".
     const before = progressRef.current
-    setLastSolve(describeSolve(before, recordSolve(before, levelId, steps), getWorlds()))
+    const solve = describeSolve(before, recordSolve(before, levelId, steps), getWorlds())
+    setLastSolve((pending) => withPendingWorlds(pending, solve))
     // Functional update: the same click also updates the route, and that must not be lost.
     setProgress((p) => recordSolve(p, levelId, steps))
   }, [])
@@ -57,7 +64,14 @@ export function ProgressProvider({ children }) {
   const beginBossFight = useCallback(() => setProgress(startBossFight), [])
 
   /** The boss fight in progress ends, won or lost, with its coins. */
-  const endBossFight = useCallback((won) => setProgress((p) => finishBossFight(p, getWorlds(), won)), [])
+  const endBossFight = useCallback((won) => {
+    const before = progressRef.current
+    if (won && !before.boss.defeated) {
+      const solve = describeSolve(before, finishBossFight(before, getWorlds(), won), getWorlds())
+      setLastSolve((pending) => withPendingWorlds(pending, solve))
+    }
+    setProgress((p) => finishBossFight(p, getWorlds(), won))
+  }, [])
 
   return (
     <ProgressContext.Provider

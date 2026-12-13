@@ -143,6 +143,11 @@
   --on-goal: #2a1d00;
   --silver: #d5d9e6;
   --silver-deep: #7d8398;
+  /* Metal backgrounds (dark theme only): a deep shade and a deeper one */
+  --silver-dark: #3b4154;
+  --silver-darkest: #1c1f2c;
+  --gold-dark: #543a0a;
+  --gold-darkest: #211809;
   --on-silver: #1f2230;
   --danger: #ff7389;
   --danger-soft: #3d1a27;

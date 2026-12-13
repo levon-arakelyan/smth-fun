@@ -113,7 +113,7 @@ export const FACT_BASE_RANGE = { min: 0, max: 6 }
  *   seconds        time for each of its equations
  *   ops, powers    operators and exponents its equations are built with
  *   numbers        the numbers inside its equations (see POW_BASE_RANGE, FACT_BASE_RANGE for those under a power or
- *                  a factorial)
+ *                  a factorial). All within −20…20, except the first one: it's the previous equation's result
  *   results        what its equations may come out at; also where the next equation starts (the chain), so each
  *                  phase's results fit in the next one's
  *   shapes         its equation shapes, picked by `weight` (shares of 100)
@@ -144,7 +144,7 @@ export const BOSS_PHASES = [
     seconds: 12,
     ops: [OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.CAT],
     powers: [2, 3],
-    numbers: { min: 0, max: 30 },
+    numbers: { min: 0, max: 20 },
     results: { min: 0, max: 99 },
     shapes: [
       // Two numbers: 25 in all
@@ -165,7 +165,7 @@ export const BOSS_PHASES = [
     seconds: 10,
     ops: [OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.CAT],
     powers: [2, 3],
-    numbers: { min: -30, max: 50 },
+    numbers: { min: -20, max: 20 },
     results: { min: -199, max: 199 },
     // Three numbers only, with brackets, factorials and powers on them
     shapes: [
@@ -186,7 +186,7 @@ export const BOSS_PHASES = [
     seconds: 12,
     ops: [OP.ADD, OP.SUB, OP.MUL, OP.DIV, OP.CAT],
     powers: [2, 3],
-    numbers: { min: -50, max: 99 },
+    numbers: { min: -20, max: 20 },
     results: { min: -999, max: 999 },
     shapes: [
       // Three numbers: 50 in all

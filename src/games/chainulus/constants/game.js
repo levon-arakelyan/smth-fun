@@ -34,3 +34,13 @@ export const LEGACY_ROUTE_NAME = (no) => `Route ${no}`
 
 /** CSS class on a step's result in the history's TeX (shown bold and colored). */
 export const STEP_RESULT_CLASS = 'step-result'
+
+/**
+ * How far a world is done (also its card's class on the Worlds page): silver once every level is solved, gold once
+ * every one is solved in its minimum steps. The boss world is PERFECT once Chainlord is defeated.
+ */
+export const WORLD_COMPLETION = {
+  NONE: '',
+  COMPLETED: 'is-completed',
+  PERFECT: 'is-perfect',
+}

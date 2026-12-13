@@ -50,6 +50,21 @@
   font-weight: 700;
 }
 
+.solved-badge-short {
+  display: none;
+}
+
+/* Small screens: just the numbers, like the coins badge */
+@container app (max-width: 759px) {
+  .solved-badge-full {
+    display: none;
+  }
+
+  .solved-badge-short {
+    display: inline;
+  }
+}
+
 /* Narrow screens: a smaller title, so it fits beside the solved badge */
 @container app (max-width: 499px) {
   .page-head .page-title {
@@ -66,6 +81,7 @@
 
 .world-card {
   container: world / inline-size;
+  scroll-margin-top: var(--worlds-head-height);
   position: relative;
   padding: 18px var(--s4) var(--s4);
   background: var(--surface);
@@ -190,17 +206,91 @@
   box-shadow: 0 1px 0 var(--night-ink);
 }
 
-/* The boss card once Chainlord is defeated */
-.defeated-pill {
+/* A completed world: silver, or gold once every level is solved in its minimum steps (and for the defeated boss) */
+.world-card.is-completed {
+  --completion: var(--silver-deep);
+}
+
+.world-card.is-perfect {
+  --completion: var(--goal);
+}
+
+.world-card.is-completed,
+.world-card.is-perfect,
+.world-card.is-boss.is-perfect {
+  /* ✏️ Tune the metal look here: how strong its color is in the corners, in the light band between them, and in the glow */
+  --metal-strong: color-mix(in oklab, var(--completion) 38%, var(--surface));
+  --metal-soft: color-mix(in oklab, var(--completion) 8%, var(--surface));
+  --metal-glow: color-mix(in oklab, var(--completion) 45%, transparent);
+
+  background: linear-gradient(115deg, var(--metal-strong), var(--metal-soft) 35% 60%, var(--metal-strong));
+  border: 2px solid var(--completion);
+  box-shadow: 0 0 22px var(--metal-glow);
+}
+
+/* Dark: their own deep metal colors (mixed into the purple surface, gold turns muddy), and a fainter glow */
+[data-theme='dark'] .world-card.is-completed {
+  --metal-strong: var(--silver-dark);
+  --metal-soft: var(--silver-darkest);
+  --metal-glow: color-mix(in oklab, var(--completion) 22%, transparent);
+}
+
+[data-theme='dark'] .world-card.is-perfect,
+[data-theme='dark'] .world-card.is-boss.is-perfect {
+  --metal-strong: var(--gold-dark);
+  --metal-soft: var(--gold-darkest);
+  --metal-glow: color-mix(in oklab, var(--completion) 22%, transparent);
+}
+
+/* Its number, in a trophy as big as the number's square */
+.trophy-mark.world-trophy {
+  --trophy-size: 42px;
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+
+/* "Completed" / "Perfect", or "Defeated" on the boss */
+.completion-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: var(--s1) 10px;
   border-radius: var(--r-pill);
-  background: var(--goal);
-  color: var(--on-goal);
+  background: var(--silver);
+  color: var(--on-silver);
   font-size: var(--fs-xs);
   font-weight: 800;
+  white-space: nowrap;
+}
+
+.completion-pill.is-gold {
+  background: var(--goal);
+  color: var(--on-goal);
+}
+
+/* Narrower cards: number, name and count / pill in one row, the description under them across the whole card */
+@container world (max-width: 559px) {
+  .world-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: var(--s2);
+  }
+
+  .world-meta {
+    display: contents;
+  }
+
+  .world-meta h2 {
+    overflow-wrap: break-word;
+  }
+
+  .world-desc {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
 }
 
 /* Narrow cards: stats in one column, the Fight button across the whole card */
@@ -254,9 +344,10 @@
   gap: var(--s2);
 }
 
-@container world (min-width: 440px) {
+/* Wide enough for 9 tiles in a row with their difficulty names */
+@container world (min-width: 720px) {
   .tiles {
-    grid-template-columns: repeat(7, minmax(0, var(--tile-max)));
+    grid-template-columns: repeat(9, minmax(0, var(--tile-max)));
   }
 }
 
@@ -301,36 +392,39 @@ a.tile:active {
   font: 800 var(--fs-d3) / 1 var(--font-display);
 }
 
-/* Solved: a trophy (silver, or gold when perfect) with the level number inside its cup */
-.tile-mark {
+/* A trophy (silver, or gold when perfect) with a number inside its cup: a solved level's, a completed world's */
+.trophy-mark {
   --trophy-size: 26px;
   --cup-no-size: 0.55em;
   --cup-no-lift: -0.14em;
   display: grid;
   place-items: center;
-  margin-bottom: var(--s1);
   color: var(--silver-deep);
   font-size: var(--trophy-size);
   line-height: 1;
 }
 
-[data-theme='dark'] .tile-mark {
+[data-theme='dark'] .trophy-mark {
   color: var(--silver);
 }
 
-.tile.is-perfect .tile-mark {
+.trophy-mark.is-gold {
   color: var(--goal-deep);
 }
 
-[data-theme='dark'] .tile.is-perfect .tile-mark {
+[data-theme='dark'] .trophy-mark.is-gold {
   color: var(--goal);
 }
 
-.tile-mark > * {
+.trophy-mark > * {
   grid-area: 1 / 1;
 }
 
-.tile-mark-no {
+.tile-mark {
+  margin-bottom: var(--s1);
+}
+
+.trophy-no {
   position: relative;
   z-index: 1;
   color: var(--on-silver);
@@ -338,7 +432,7 @@ a.tile:active {
   transform: translateY(var(--cup-no-lift));
 }
 
-.tile.is-perfect .tile-mark-no {
+.trophy-mark.is-gold .trophy-no {
   color: var(--on-goal);
 }
 
@@ -478,6 +572,11 @@ a.tile::after {
   color: var(--ink-2);
   font-size: var(--fs-sm);
   font-weight: 600;
+}
+
+/* The boss has no progress bar above the message to keep it apart from the header */
+.world-top + .lock-message {
+  margin-top: var(--s4);
 }
 
 .lock-message-text {

@@ -56,6 +56,9 @@ export const ICONS = {
   SOLVED: faCheck,
   /** A solved level's trophy: gold for a solve in the minimum steps, silver otherwise. */
   TROPHY: faTrophy,
+  /** A world's pill once all its levels are solved, and once all are solved in the minimum steps. */
+  WORLD_COMPLETED: faCheck,
+  WORLD_PERFECT: faStar,
   /** The min-steps bonus in the level-complete pop-up. */
   BONUS: faBolt,
   TRY_AGAIN: faPlus,
