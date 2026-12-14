@@ -12,12 +12,13 @@ import { ICONS } from '../constants/icons.js'
 import { NEW_STARS, WORLD_COMPLETE, WORLDS_ENTER } from '../constants/motion.js'
 import { getWorlds } from '../logic/worlds.js'
 import { PRICE, PURCHASE } from '../constants/shop.js'
-import { coinsBalance, solvedTotal } from '../logic/progress.js'
+import { coinsBalance, quickMathLeft, solvedTotal } from '../logic/progress.js'
 import { buyLevel, buyWorld, canAfford } from '../logic/shop.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import CoinsBadge from '../components/CoinsBadge.jsx'
 import WorldCard from '../components/WorldCard.jsx'
 import PurchaseModal from '../components/PurchaseModal.jsx'
+import QuickMathModal from '../components/QuickMathModal.jsx'
 import './Worlds.css'
 
 const NO_SOLVE = { newStars: [], unlockedLevelIds: [], unlockedWorldNos: [], completedWorldNos: [] }
@@ -133,6 +134,7 @@ export default function Worlds() {
   // The unlock being asked about: { kind, icon, message, affordable, level?, world? }, or null.
   const [request, setRequest] = useState(null)
   const closeRequest = useCallback(() => setRequest(null), [])
+  const [quickMathOpen, setQuickMathOpen] = useState(false)
   const ask = (kind, extra, message) =>
     setRequest({ kind, icon: ICONS.UNLOCK, message, affordable: canAfford(progress, kind), ...extra })
   const priceText = (kind) => t('coins.amount', { count: PRICE[kind] })
@@ -166,7 +168,11 @@ export default function Worlds() {
             <FontAwesomeIcon icon={ICONS.BACK} /> {t('worlds.back')}
           </Link>
           <span className="topbar-spacer" />
-          <CoinsBadge coins={coinsBalance(progress, worlds)} />
+          <CoinsBadge
+            coins={coinsBalance(progress, worlds)}
+            onClick={() => setQuickMathOpen(true)}
+            questionsLeft={quickMathLeft(progress)}
+          />
           <SettingsMenu />
         </div>
 
@@ -196,6 +202,7 @@ export default function Worlds() {
       </div>
 
       <PurchaseModal request={request} onConfirm={confirmRequest} onCancel={closeRequest} />
+      <QuickMathModal open={quickMathOpen} onClose={() => setQuickMathOpen(false)} />
     </main>
   )
 }

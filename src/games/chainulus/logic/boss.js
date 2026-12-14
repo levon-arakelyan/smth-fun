@@ -19,6 +19,7 @@ import { NEGATIVE_BRACKETS_TEX, SEGMENT, VALUE_RANGE, absEnd, absStart, fact, nu
 import { evaluate, formatNumber, stepExpressionTex } from './equality.js'
 import { readFixedTools } from './fixedTools.js'
 import { OPERATIONS } from './operations.js'
+import { pick, randomInt, shuffle } from './random.js'
 
 /*
  * The boss fight's equations (see constants/boss.js). Pure functions; `random` is a function like Math.random, so
@@ -40,10 +41,6 @@ export const secondsRange = () => {
   return { min: Math.min(...seconds), max: Math.max(...seconds) }
 }
 
-const randomInt = (random, { min, max }) => min + Math.floor(random() * (max - min + 1))
-
-const pick = (random, list) => list[Math.floor(random() * list.length)]
-
 /** One of `entries` ({ weight }), each picked in proportion to its weight. */
 function pickWeighted(random, entries) {
   let roll = random() * entries.reduce((sum, entry) => sum + entry.weight, 0)
@@ -55,16 +52,6 @@ function numberRange(phase, next) {
   if (next === SHAPE_TOKEN.POW) return POW_BASE_RANGE
   if (next === SHAPE_TOKEN.FACT) return FACT_BASE_RANGE
   return phase.numbers
-}
-
-/** `list` in random order (a new array). */
-function shuffle(random, list) {
-  const result = [...list]
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    ;[result[i], result[j]] = [result[j], result[i]]
-  }
-  return result
 }
 
 /** The written equality (segments and markers, as in data/worlds.js) for the shape's tokens after its first number. */

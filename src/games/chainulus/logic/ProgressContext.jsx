@@ -5,15 +5,24 @@ import {
   EMPTY_PROGRESS,
   describeSolve,
   finishBossFight,
+  finishQuickMath,
   getLevelRoutes,
   normalizeProgress,
   recordSolve,
   settleAbandonedFight,
+  settleAbandonedQuickMath,
   startBossFight,
+  startQuickMath,
 } from './progress.js'
 import { getWorlds } from './worlds.js'
 
 const ProgressContext = createContext(null)
+
+/** The saved progress. A boss fight or quick math question still in progress was left by closing or reloading the game: lost. */
+function loadProgress() {
+  const saved = normalizeProgress(loadJSON(PROGRESS_STORAGE_KEY, EMPTY_PROGRESS))
+  return settleAbandonedQuickMath(settleAbandonedFight(saved, getWorlds()), getWorlds())
+}
 
 /** `solve`, plus the worlds completed by earlier solves the Worlds page hasn't celebrated yet. */
 const withPendingWorlds = (pending, solve) => ({
@@ -27,10 +36,7 @@ const withPendingWorlds = (pending, solve) => ({
  * can celebrate it once; the page clears it with `clearLastSolve`.
  */
 export function ProgressProvider({ children }) {
-  // A boss fight still marked as in progress was left by closing or reloading the game: it's lost.
-  const [progress, setProgress] = useState(() =>
-    settleAbandonedFight(normalizeProgress(loadJSON(PROGRESS_STORAGE_KEY, EMPTY_PROGRESS)), getWorlds()),
-  )
+  const [progress, setProgress] = useState(loadProgress)
   const [lastSolve, setLastSolve] = useState(null)
   const progressRef = useRef(progress)
 
@@ -73,9 +79,26 @@ export function ProgressProvider({ children }) {
     setProgress((p) => finishBossFight(p, getWorlds(), won))
   }, [])
 
+  /** A quick math question is asked (see startQuickMath in progress.js). */
+  const beginQuickMath = useCallback(() => setProgress((p) => startQuickMath(p, getWorlds())), [])
+
+  /** The quick math question in progress ends, right or wrong, with its coins. */
+  const endQuickMath = useCallback((won) => setProgress((p) => finishQuickMath(p, getWorlds(), won)), [])
+
   return (
     <ProgressContext.Provider
-      value={{ progress, solveLevel, updateLevelRoutes, purchase, lastSolve, clearLastSolve, beginBossFight, endBossFight }}
+      value={{
+        progress,
+        solveLevel,
+        updateLevelRoutes,
+        purchase,
+        lastSolve,
+        clearLastSolve,
+        beginBossFight,
+        endBossFight,
+        beginQuickMath,
+        endQuickMath,
+      }}
     >
       {children}
     </ProgressContext.Provider>

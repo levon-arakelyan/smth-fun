@@ -1,0 +1,154 @@
+/* Quick math (see QuickMathModal.jsx) */
+.modal-quick-math {
+  --quick-math-answer-height: 64px;
+  --quick-math-outcome-height: 34px;
+}
+
+.modal-quick-math .modal-icon {
+  background: var(--goal-soft);
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .modal-quick-math .modal-icon {
+  color: var(--goal);
+}
+
+/* A question can't be closed while its time runs */
+.modal-quick-math.is-asking .modal-close {
+  visibility: hidden;
+}
+
+.modal .quick-math-rules {
+  margin-top: var(--s5);
+}
+
+.quick-math-stakes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+  margin: var(--s3) 0;
+}
+
+.quick-math-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.quick-math-chip.is-won {
+  background: var(--goal);
+  color: var(--on-goal);
+}
+
+.quick-math-chip.is-lost {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.modal .quick-math-note,
+.modal .quick-math-left {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+
+.modal .quick-math-left {
+  margin: var(--s3) 0 0;
+}
+
+.modal .quick-math-question {
+  margin: var(--s4) 0;
+  color: var(--ink);
+  font: 800 var(--fs-d1) / 1 var(--font-display);
+}
+
+.quick-math-question:focus {
+  outline: none;
+}
+
+.quick-math-timer {
+  height: var(--s2);
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+
+.quick-math-timer-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.quick-math-timer.is-urgent .quick-math-timer-bar {
+  background: var(--danger);
+}
+
+.quick-math-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: var(--s4);
+}
+
+.quick-math-answer {
+  min-height: var(--quick-math-answer-height);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--key);
+  color: var(--ink);
+  font: 800 var(--fs-d3) var(--font-display);
+  cursor: pointer;
+}
+
+.quick-math-answer:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.quick-math-answer:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.quick-math-answer:disabled {
+  cursor: default;
+}
+
+.quick-math-answer.is-right {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--on-success);
+}
+
+.quick-math-answer.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.quick-math-answer.is-dim {
+  opacity: 0.45;
+}
+
+.modal .quick-math-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--quick-math-outcome-height);
+  margin: var(--s3) 0 0;
+  font-weight: 800;
+}
+
+.modal .quick-math-outcome.is-won {
+  color: var(--success);
+}
+
+.modal .quick-math-outcome.is-lost {
+  color: var(--danger);
+}

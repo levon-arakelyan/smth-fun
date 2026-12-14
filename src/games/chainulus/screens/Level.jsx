@@ -23,7 +23,7 @@ import { GUIDE_ID, GUIDE_LEVEL, GUIDE_MENU_ITEM } from '../constants/guides.js'
 import { basicGuide, helpGuide, routesGuide, toolsGuide } from '../logic/guides.js'
 import { travelToChain } from '../motion/levelMotion.js'
 import { getLevel, getNextLevel, getWorlds } from '../logic/worlds.js'
-import { coinsBalance, getRecord, isLevelUnlocked, isPerfect } from '../logic/progress.js'
+import { coinsBalance, getRecord, isLevelUnlocked, isPerfect, quickMathLeft } from '../logic/progress.js'
 import { levelToolIds, placesFor } from '../logic/tools.js'
 import { useProgress } from '../logic/ProgressContext.jsx'
 import { useLevelGame } from '../logic/useLevelGame.js'
@@ -39,6 +39,7 @@ import ActionsMenu from '../components/ActionsMenu.jsx'
 import ToolOptions from '../components/ToolOptions.jsx'
 import HelpOptions, { availableHelpCount, hasUsableHelp } from '../components/HelpOptions.jsx'
 import PurchaseModal from '../components/PurchaseModal.jsx'
+import QuickMathModal from '../components/QuickMathModal.jsx'
 import './Level.css'
 
 /** Route guard: only real, valid, unlocked levels get through; everything else goes back to the worlds page. */
@@ -95,6 +96,7 @@ function LevelView({ level }) {
   // The purchase being asked about: { kind, icon, message, affordable, toolId? }, or null.
   const [purchase, setPurchase] = useState(null)
   const closePurchase = useCallback(() => setPurchase(null), [])
+  const [quickMathOpen, setQuickMathOpen] = useState(false)
   // A bought first step is in the equation: CONFIRM it once the screen shows it.
   const [autoConfirm, setAutoConfirm] = useState(false)
 
@@ -280,7 +282,11 @@ function LevelView({ level }) {
             <span className="topbar-next-label">{t('level.next')}</span> <FontAwesomeIcon icon={ICONS.NEXT} />
           </Link>
         )}
-        <CoinsBadge coins={coinsBalance(progress, getWorlds())} />
+        <CoinsBadge
+          coins={coinsBalance(progress, getWorlds())}
+          onClick={() => setQuickMathOpen(true)}
+          questionsLeft={quickMathLeft(progress)}
+        />
         <GuidesMenu items={guideItems} />
         <SettingsMenu />
       </div>
@@ -342,14 +348,15 @@ function LevelView({ level }) {
       />
 
       <PurchaseModal request={purchase} onConfirm={confirmPurchase} onCancel={closePurchase} />
+      <QuickMathModal open={quickMathOpen} onClose={() => setQuickMathOpen(false)} />
 
       {/* Built when it starts (keyed by id and run), so its steps stay as they were while the player follows them */}
       {activeGuide && (
         <Guide key={`${activeGuide}:${guideRun}`} build={guideBuilders[activeGuide]} startDelay={PAGE_ENTER_DURATION} />
       )}
 
-      {/* Its title sits under the celebration badge, so the modal itself has none */}
-      <Modal open={resultOpen && game.completed} onClose={closeResult} label={t('result.title')} className="modal-win">
+      {/* Its title sits under the celebration badge, so the modal itself has none. It waits for quick math to close. */}
+      <Modal open={resultOpen && game.completed && !quickMathOpen} onClose={closeResult} label={t('result.title')} className="modal-win">
         <LevelComplete
           steps={game.steps.length}
           perfect={game.steps.length <= level.minSteps}

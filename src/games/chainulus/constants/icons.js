@@ -109,6 +109,8 @@ export const ICONS = {
   BOSS_LOST: faSkull,
   /** The boss card once Chainlord is defeated. */
   BOSS_DEFEATED: faTrophy,
+  /** Quick math, opened from the coins badge. */
+  QUICK_MATH: faStopwatch,
   /** "Replay tutorial" in the settings menu. */
   GUIDE: faGraduationCap,
 }

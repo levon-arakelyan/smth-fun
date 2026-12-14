@@ -10,6 +10,7 @@ import {
   WORLD_COMPLETION,
 } from '../constants/game.js'
 import { BOSS_STAKES } from '../constants/boss.js'
+import { QUICK_MATH_PER_DAY, QUICK_MATH_STAKES } from '../constants/quickMath.js'
 import { getWorld } from './worlds.js'
 import { createLevelRoutes } from './routes.js'
 
@@ -29,6 +30,13 @@ import { createLevelRoutes } from './routes.js'
  *       coinsWon: number,                              //   coins won in all fights
  *       coinsLost: number,                             //   coins lost in all fights
  *     },
+ *     quickMath: {                                     // quick math questions (see constants/quickMath.js)
+ *       day: string | null,                            //   the last day one was asked (see dayKey)
+ *       used: number,                                  //   questions asked that day
+ *       inProgress: boolean,                           //   one was asked and not answered: wrong if the game reloads
+ *       coinsWon: number,                              //   coins won with all of them
+ *       coinsLost: number,                             //   coins lost with all of them
+ *     },
  *   }
  * A level is "solved" when it has a record. Earned coins are always derived from this state, never stored;
  * the player's balance is that minus `coinsSpent`.
@@ -42,6 +50,7 @@ export const EMPTY_PROGRESS = {
   boughtLevels: {},
   boughtWorlds: {},
   boss: { defeated: false, inProgress: false, coinsWon: 0, coinsLost: 0 },
+  quickMath: { day: null, used: 0, inProgress: false, coinsWon: 0, coinsLost: 0 },
 }
 
 /** An unnamed route saved by an older version, with its English default name. */
@@ -55,7 +64,12 @@ const unnameLegacy = (route) => (route.name === LEGACY_ROUTE_NAME(route.no) ? { 
 export function normalizeProgress(saved) {
   const current = { ...saved }
   delete current.assisted
-  const progress = { ...EMPTY_PROGRESS, ...current, boss: { ...EMPTY_PROGRESS.boss, ...current.boss } }
+  const progress = {
+    ...EMPTY_PROGRESS,
+    ...current,
+    boss: { ...EMPTY_PROGRESS.boss, ...current.boss },
+    quickMath: { ...EMPTY_PROGRESS.quickMath, ...current.quickMath },
+  }
   const routes = Object.fromEntries(
     Object.entries(progress.routes).map(([levelId, levelRoutes]) => [levelId, { ...levelRoutes, list: levelRoutes.list.map(unnameLegacy) }]),
   )
@@ -132,13 +146,15 @@ export function levelCoins(progress, level) {
   return level.coins + bonus
 }
 
-/** Every coin earned so far (spent and lost ones included): levels and boss wins. */
+/** Every coin earned so far (spent and lost ones included): levels, boss wins and quick math. */
 export const totalCoins = (progress, worlds) =>
   worlds.reduce((sum, world) => sum + world.levels.reduce((s, level) => s + levelCoins(progress, level), 0), 0) +
-  progress.boss.coinsWon
+  progress.boss.coinsWon +
+  progress.quickMath.coinsWon
 
 /** Coins the player can still spend. */
-export const coinsBalance = (progress, worlds) => totalCoins(progress, worlds) - progress.coinsSpent - progress.boss.coinsLost
+export const coinsBalance = (progress, worlds) =>
+  totalCoins(progress, worlds) - progress.coinsSpent - progress.boss.coinsLost - progress.quickMath.coinsLost
 
 // ---------- Boss fight ----------
 
@@ -162,6 +178,40 @@ export function finishBossFight(progress, worlds, won) {
 /** A fight left unfinished (the game was closed or reloaded during it) counts as lost. */
 export const settleAbandonedFight = (progress, worlds) =>
   progress.boss.inProgress ? finishBossFight(progress, worlds, false) : progress
+
+// ---------- Quick math ----------
+
+/** A day on the device's clock, as saved: "2025-3-9". */
+const dayKey = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-')
+
+const usedToday = ({ quickMath }) => (quickMath.day === dayKey() ? quickMath.used : 0)
+
+/** Questions the player can still take today. */
+export const quickMathLeft = (progress) => Math.max(0, QUICK_MATH_PER_DAY - usedToday(progress))
+
+/** Whether `coins` (the player's balance) are enough to take a question: what a wrong answer loses. */
+export const canAffordQuickMath = (coins) => coins >= QUICK_MATH_STAKES.LOSE
+
+/** Coins a wrong answer takes now: never more than the player has. */
+export const quickMathLossCoins = (progress, worlds) => Math.max(0, Math.min(QUICK_MATH_STAKES.LOSE, coinsBalance(progress, worlds)))
+
+/** A question is asked: it uses up one of today's, and reloading the game before answering loses it. */
+export function startQuickMath(progress, worlds) {
+  if (progress.quickMath.inProgress || quickMathLeft(progress) === 0) return progress
+  if (!canAffordQuickMath(coinsBalance(progress, worlds))) return progress
+  return { ...progress, quickMath: { ...progress.quickMath, day: dayKey(), used: usedToday(progress) + 1, inProgress: true } }
+}
+
+/** The question in progress ends, with its coins. None in progress: nothing changes (it pays once). */
+export function finishQuickMath(progress, worlds, won) {
+  if (!progress.quickMath.inProgress) return progress
+  const quickMath = { ...progress.quickMath, inProgress: false }
+  if (won) return { ...progress, quickMath: { ...quickMath, coinsWon: quickMath.coinsWon + QUICK_MATH_STAKES.WIN } }
+  return { ...progress, quickMath: { ...quickMath, coinsLost: quickMath.coinsLost + quickMathLossCoins(progress, worlds) } }
+}
+
+/** A question left unanswered (the game was closed or reloaded during it) counts as wrong. */
+export const settleAbandonedQuickMath = (progress, worlds) => finishQuickMath(progress, worlds, false)
 
 /**
  * What a solve (or a boss win) changed, for the Worlds page to celebrate once:

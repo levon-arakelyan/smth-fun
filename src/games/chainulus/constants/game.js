@@ -9,7 +9,7 @@ export const PERCENT = 100
 export const MS_PER_SECOND = 1000
 
 /** TEMPORARY (dev): open every world and level, ignoring progress. Set back to false before release. */
-export const UNLOCK_ALL = true
+export const UNLOCK_ALL = false
 
 /** Extra coins for solving a level in its minimum number of steps (once per level). */
 export const MIN_STEPS_BONUS_COINS = 10

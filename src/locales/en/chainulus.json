@@ -48,6 +48,27 @@
     "total_other": "{{count}} coins total",
     "spent": "−{{count}}"
   },
+  "quickMath": {
+    "title": "Quick math",
+    "rules_one": "Solve one simple question in {{count}} second.",
+    "rules_other": "Solve one simple question in {{count}} seconds.",
+    "stakeWin": "Right: +{{coins}}",
+    "stakeLose": "Wrong or too late: −{{coins}}",
+    "start": "Start",
+    "next": "Next question",
+    "close": "Close",
+    "left_one": "{{count}} question left today",
+    "left_other": "{{count}} questions left today",
+    "noneLeft": "No questions left today. Come back tomorrow!",
+    "needCoins": "You need at least {{coins}} to play.",
+    "won": "+{{coins}}",
+    "lost": "−{{coins}}",
+    "outcome": {
+      "right": "Right!",
+      "wrong": "Wrong!",
+      "timeout": "Too slow!"
+    }
+  },
   "worlds": {
     "title": "Worlds",
     "back": "Back",

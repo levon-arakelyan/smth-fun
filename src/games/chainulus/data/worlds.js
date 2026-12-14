@@ -102,8 +102,8 @@ export const WORLDS = [
       { start: 14, goal: 17, equality: [op(ADD), num(4, 7), op(ADD, SUB), num(5)], minSteps: 3, difficulty: MEDIUM },
       { start: 3, goal: 14, equality: [op(SUB), num(1, 2, 3, 5), op(ADD), num(9)], minSteps: 2, difficulty: HARD },
       { start: 12, goal: 21, equality: [op(ADD, SUB), num(1), op(ADD), num(2, 3, 5)], minSteps: 2, difficulty: HARD },
-      { start: 19, goal: 21, equality: [op(ADD, SUB), num(10, 11), op(ADD, SUB), num(13)], minSteps: 1, difficulty: NIGHTMARE },
-      { start: 33, goal: 37, equality: [op(ADD, SUB), num(3, 5), op(ADD), num(5, 7)], minSteps: 1, difficulty: NIGHTMARE }
+      { start: 19, goal: 39, equality: [op(ADD, SUB), num(10, 11), op(ADD, SUB), num(13)], minSteps: 2, difficulty: NIGHTMARE },
+      { start: 33, goal: 39, equality: [op(ADD, SUB), num(3, 5), op(ADD), num(5, 7)], minSteps: 2, difficulty: NIGHTMARE }
     ],
   },
   {
@@ -123,29 +123,49 @@ export const WORLDS = [
   {
     key: 'w4',
     levels: [
-      {
-        start: 1, goal: 60, equality: [op(MUL), num(2, 3), op(ADD), num(1, 4)], minSteps: 3, difficulty: EASY,
-        tools: { paren: { uses: 1 } },
-      },
+      { start: 2, goal: 10, equality: [op(MUL), parenStart(), num(2, 4), op(ADD), num(2, 3), parenEnd()], minSteps: 1, difficulty: EASY },
+      { start: 33, goal: 11, equality: [op(DIV), num(9, 10), op(SUB), num(4, 7)], minSteps: 1, tools: {paren: {uses: 1}}, difficulty: EASY },
+      { start: 37, goal: 17, equality: [op(SUB), num(8, 9, 10), op(SUB), num(6)], minSteps: 2, tools: {paren: {uses: 1}}, difficulty: MEDIUM },
+      { start: 70, goal: 18, equality: [op(SUB), num(8), op(ADD), num(7), op(MUL), num(2)], minSteps: 2, tools: {paren: {uses: 2}}, difficulty: HARD },
+      { start: 45, goal: 49, equality: [op(SUB), num(8), op(ADD, SUB), num(7), op(MUL), num(2)], minSteps: 2, tools: {paren: {uses: 2}}, difficulty: NIGHTMARE },
+      { start: 60, goal: 6, equality: [op(SUB, ADD), num(3, 8), op(MUL), num(2, 7), op(MUL, SUB), num(2)], minSteps: 1, tools: {paren: {uses: 1}}, difficulty: NIGHTMARE },
     ],
   },
   {
     key: 'w5',
-    // With ∥ it takes 3 steps; with + and × instead, 5.
-    levels: [{ start: 1, goal: 86, equality: [op(ADD, CAT), num(3, 7), op(ADD, CAT), num(3, 7),  ], tools: {paren: {uses: 1}},minSteps: 3, difficulty: EASY }],
+    levels: [
+      { start: -5, goal: 1, equality: [op(ADD, SUB), num(-2, 2)], minSteps: 3, difficulty: MEDIUM },
+      { start: -18, goal: -14, equality: [op(MUL, DIV), num(-3, 3), op(ADD), num(-2)], minSteps: 2, difficulty: HARD },
+      { start: 17, goal: -36, equality: [op(SUB), num(5, 6, 7, 8), op(ADD, MUL), num(1, 2, 3, 5)], minSteps: 2, tools: { paren: { uses: 1 } }, difficulty: NIGHTMARE },
+      { start: -20, goal: 23, equality: [op(ADD, SUB, MUL, DIV), num(5), op(ADD, SUB, MUL, DIV), num(5)], minSteps: 2, tools: { paren: { uses: 1 } }, difficulty: NIGHTMARE },
+      { start: -16, goal: -1, equality: [op(DIV), num(5, 6, 7, 8), op(ADD, SUB, MUL, DIV), num(5)], minSteps: 2, tools: { paren: { uses: 1 } }, difficulty: NIGHTMARE },
+    ],
   },
   {
     key: 'w6',
-    levels: [{ start: 3, goal: -20, equality: [op(SUB, ADD), num(4, 9)], minSteps: 4, difficulty: EASY }],
+    levels: [
+      { start: 12, goal: 17, equality: [op(CAT, DIV, SUB), num(3, 6)], minSteps: 3, difficulty: HARD },
+      { start: 6, goal: 43, equality: [op(ADD, SUB), num(2, 3, 4), pow(2, 3)], minSteps: 2, difficulty: NIGHTMARE },
+      { start: 5, goal: 120, equality: [op(ADD, SUB), num(1, 2), op(CAT, ADD), num(1, 2, 3), pow(2)], minSteps: 2, tools: { paren: { uses: 1 } }, difficulty: NIGHTMARE },
+      { start: 43, goal: 14, equality: [op(CAT, DIV), num(2, 4, 8), op(ADD, SUB), num(2, 3), pow(2, 3)], minSteps: 2, tools: { paren: { uses: 1 } }, difficulty: NIGHTMARE },
+    ],
   },
   {
     key: 'w7',
-    // 3 steps with its tools (4 without); there are several ways, so none of the tools is required on its own.
+    // Each tool the player gets is needed to solve the level in its minSteps.
     levels: [
-      {
-        start: 1, goal: 256, equality: [op(ADD, MUL), num(2, 10),op(SUB), num(3, 9),  pow(2, 3)], minSteps: 3, difficulty: EASY,
-        tools: { abs: { uses: 1 }, fact: { uses: 1 }, paren: { uses: 1 }, root: { uses: 1 } },
-      },
+      { start: 23, goal: 6, equality: [op(ADD, SUB), num(3, 4)], minSteps: 3, tools: { fact: { uses: 1 } }, difficulty: EASY },
+      { start: 25, goal: 5, equality: [op(ADD, SUB), num(4, 9)], minSteps: 3, tools: { root: { uses: 1 } }, difficulty: EASY },
+      { start: 3, goal: 14, equality: [op(ADD), num(2, 3), op(SUB), num(5, 9)], minSteps: 3, tools: { abs: { uses: 2 } }, difficulty: EASY },
+      { start: 10, goal: 89, equality: [op(ADD, SUB), num(3, 4), fact(), op(ADD, SUB), num(1, 5)], minSteps: 3, difficulty: EASY },
+      { start: 12, goal: 9, equality: [op(ADD, DIV), rootStart(), num(7, 9), op(ADD), num(9, 16), rootEnd()], minSteps: 3, difficulty: EASY },
+      { start: 11, goal: 62, equality: [op(MUL, ADD), absStart(), num(1, 2), op(SUB), num(4, 5), absEnd()], minSteps: 3, difficulty: EASY },
+      { start: 15, goal: 13, equality: [op(ADD, DIV), num(4, 9)], minSteps: 2, tools: { root: { uses: 1 }, fact: { uses: 1 } }, difficulty: MEDIUM },
+      { start: 4, goal: 76, equality: [op(MUL, SUB), num(2, 3), op(SUB), num(5, 6)], minSteps: 2, tools: { abs: { uses: 1 }, fact: { uses: 1 } }, difficulty: MEDIUM },
+      { start: 30, goal: 100, equality: [op(SUB, MUL), num(3, 6), pow(2), op(ADD), num(4, 8), pow(2)], minSteps: 2, tools: { root: { uses: 1 } }, difficulty: MEDIUM },
+      { start: 16, goal: 75, equality: [op(MUL, ADD), num(3, 7), op(SUB), num(4, 16)], minSteps: 2, tools: { abs: { uses: 1 }, root: { uses: 1 } }, difficulty: HARD },
+      { start: 28, goal: 99, equality: [op(ADD, DIV), num(3, 4), op(ADD, MUL), num(1, 5)], minSteps: 2, tools: { root: { uses: 1 }, fact: { uses: 1 } }, difficulty: HARD },
+      { start: 18, goal: 44, equality: [op(ADD, DIV), num(4, 9), op(SUB), num(3, 5)], minSteps: 2, tools: { abs: { uses: 1 }, fact: { uses: 1 }, root: { uses: 1 } }, difficulty: HARD },
     ],
   },
   // The final boss, Chainlord: a timed fight, not levels (screens/Boss.jsx). Its card links to the fight.

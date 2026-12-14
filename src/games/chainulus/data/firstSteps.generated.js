@@ -208,11 +208,11 @@ export const FIRST_STEPS = {
     }
   },
   "w2l7": {
-    "fingerprint": "4e4f67ab",
+    "fingerprint": "ee664d9a",
     "move": {
       "options": [
-        1,
-        1,
+        0,
+        0,
         0,
         0
       ],
@@ -225,13 +225,13 @@ export const FIRST_STEPS = {
     }
   },
   "w2l8": {
-    "fingerprint": "542fefab",
+    "fingerprint": "a7c0c44d",
     "move": {
       "options": [
         1,
         0,
         0,
-        1
+        0
       ],
       "tools": {
         "roots": [],
@@ -395,9 +395,91 @@ export const FIRST_STEPS = {
     }
   },
   "w4l1": {
-    "fingerprint": "c699fba",
+    "fingerprint": "7b95e4df",
     "move": {
       "options": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w4l2": {
+    "fingerprint": "ae77708b",
+    "move": {
+      "options": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [
+          {
+            "from": 0,
+            "to": 1
+          }
+        ],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w4l3": {
+    "fingerprint": "6bfaef71",
+    "move": {
+      "options": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w4l4": {
+    "fingerprint": "b22af3d3",
+    "move": {
+      "options": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [
+          {
+            "from": 0,
+            "to": 2
+          }
+        ],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w4l5": {
+    "fingerprint": "539344eb",
+    "move": {
+      "options": [
+        0,
+        0,
         0,
         0,
         0,
@@ -406,30 +488,37 @@ export const FIRST_STEPS = {
       "tools": {
         "roots": [],
         "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w4l6": {
+    "fingerprint": "6a72b672",
+    "move": {
+      "options": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [
+          {
+            "from": 0,
+            "to": 2
+          }
+        ],
         "abs": [],
         "facts": []
       }
     }
   },
   "w5l1": {
-    "fingerprint": "f9d4d312",
-    "move": {
-      "options": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "tools": {
-        "roots": [],
-        "parens": [],
-        "abs": [],
-        "facts": []
-      }
-    }
-  },
-  "w6l1": {
-    "fingerprint": "92477221",
+    "fingerprint": "7a59689a",
     "move": {
       "options": [
         0,
@@ -443,8 +532,112 @@ export const FIRST_STEPS = {
       }
     }
   },
-  "w7l1": {
-    "fingerprint": "6c8b2142",
+  "w5l2": {
+    "fingerprint": "dc9862c",
+    "move": {
+      "options": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w5l3": {
+    "fingerprint": "3d08e4c0",
+    "move": {
+      "options": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w5l4": {
+    "fingerprint": "5845e34f",
+    "move": {
+      "options": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [
+          {
+            "from": 0,
+            "to": 1
+          }
+        ],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w5l5": {
+    "fingerprint": "bb4e315c",
+    "move": {
+      "options": [
+        0,
+        3,
+        2,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w6l1": {
+    "fingerprint": "dbc2be9f",
+    "move": {
+      "options": [
+        1,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w6l2": {
+    "fingerprint": "417d5ba9",
+    "move": {
+      "options": [
+        0,
+        2,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w6l3": {
+    "fingerprint": "92420625",
     "move": {
       "options": [
         0,
@@ -464,6 +657,253 @@ export const FIRST_STEPS = {
         ],
         "abs": [],
         "facts": []
+      }
+    }
+  },
+  "w6l4": {
+    "fingerprint": "9fe59428",
+    "move": {
+      "options": [
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l1": {
+    "fingerprint": "358586f6",
+    "move": {
+      "options": [
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l2": {
+    "fingerprint": "fbf1e3e5",
+    "move": {
+      "options": [
+        1,
+        0
+      ],
+      "tools": {
+        "roots": [
+          {
+            "from": 0,
+            "to": 0
+          }
+        ],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l3": {
+    "fingerprint": "8005c8bc",
+    "move": {
+      "options": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l4": {
+    "fingerprint": "b734d303",
+    "move": {
+      "options": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l5": {
+    "fingerprint": "b6e985b8",
+    "move": {
+      "options": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l6": {
+    "fingerprint": "86330f49",
+    "move": {
+      "options": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l7": {
+    "fingerprint": "6aaadbbd",
+    "move": {
+      "options": [
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": [
+          {
+            "number": 0
+          }
+        ]
+      }
+    }
+  },
+  "w7l8": {
+    "fingerprint": "c52a175e",
+    "move": {
+      "options": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": [
+          {
+            "number": 0
+          }
+        ]
+      }
+    }
+  },
+  "w7l9": {
+    "fingerprint": "a7df4646",
+    "move": {
+      "options": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l10": {
+    "fingerprint": "a37e1600",
+    "move": {
+      "options": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l11": {
+    "fingerprint": "70fcb4b7",
+    "move": {
+      "options": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "tools": {
+        "roots": [
+          {
+            "from": 0,
+            "to": 0
+          }
+        ],
+        "parens": [],
+        "abs": [],
+        "facts": []
+      }
+    }
+  },
+  "w7l12": {
+    "fingerprint": "d25c60b7",
+    "move": {
+      "options": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "tools": {
+        "roots": [],
+        "parens": [],
+        "abs": [
+          {
+            "from": 0,
+            "to": 1
+          }
+        ],
+        "facts": [
+          {
+            "tool": "abs",
+            "from": 0,
+            "to": 1
+          }
+        ]
       }
     }
   }
