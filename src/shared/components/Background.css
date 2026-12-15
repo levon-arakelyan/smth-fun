@@ -1,0 +1,80 @@
+/*
+ * Decorative background behind every page: a faint graph-paper grid that fades out near the bottom, and two soft color
+ * glows (blue, starting top-right; yellow, starting top-left) that slowly drift around the screen, forever.
+ * Fixed to the viewport and rendered once by the app, so the glows keep drifting across page changes.
+ * The app's paper grain stays on top. With reduced motion the glows stay put.
+ */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--bg-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid-line) 1px, transparent 1px);
+  background-size: var(--bg-grid-size) var(--bg-grid-size);
+  mask-image: linear-gradient(black var(--bg-grid-fade-from), transparent);
+}
+
+/* A glow is a soft circle centered on its starting point (left / top); the animation moves it from there. */
+.app-bg-glow {
+  position: absolute;
+  width: var(--bg-glow-diameter);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  animation: var(--drift) ease-in-out infinite;
+  will-change: transform;
+}
+
+.app-bg-glow-accent {
+  --glow: var(--bg-glow-accent);
+  --drift: app-bg-drift-accent var(--bg-glow-drift-accent);
+  top: 30%;
+  left: 85%;
+}
+
+.app-bg-glow-goal {
+  --glow: var(--bg-glow-goal);
+  --drift: app-bg-drift-goal var(--bg-glow-drift-goal);
+  top: 10%;
+  left: 10%;
+}
+
+/* Paths: each loops back to its start; the two never line up, so they cross and part. */
+@keyframes app-bg-drift-accent {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-35vw, 30vh);
+  }
+  50% {
+    transform: translate(-65vw, 55vh);
+  }
+  75% {
+    transform: translate(-20vw, 60vh);
+  }
+}
+
+@keyframes app-bg-drift-goal {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  33% {
+    transform: translate(55vw, 40vh);
+  }
+  66% {
+    transform: translate(25vw, 75vh);
+  }
+}

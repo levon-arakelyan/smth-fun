@@ -59,7 +59,8 @@ button {
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
-  background: radial-gradient(120% 60% at 50% -10%, var(--bg-glow), transparent 60%), var(--bg);
+  overflow-x: clip; /* a sticky head's full-width fill never makes the page scroll sideways */
+  background: var(--bg);
   font-variant-numeric: tabular-nums;
 }
 
@@ -85,7 +86,23 @@ button {
   gap: var(--s2);
   min-height: 64px;
   padding: 10px var(--s3);
-  background: linear-gradient(var(--bg) 70%, transparent);
+}
+
+/*
+ * Behind a sticky head (the top bar, or a page's own): the page color, fading out at the bottom so the app
+ * background shows below it. Spans the whole screen width, whatever the head's width.
+ */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  translate: -50% 0;
+  background: var(--head-fill);
+  mask-image: var(--head-fade);
+  pointer-events: none;
 }
 
 .topbar-spacer {

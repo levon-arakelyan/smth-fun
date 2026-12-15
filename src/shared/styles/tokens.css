@@ -63,7 +63,6 @@
   color-scheme: light;
   --bg: #f5efe3;
   --bg-2: #ede4d3;
-  --bg-glow: #fff8ea;
   --surface: #fffdf8;
   --surface-2: #f7f0e2;
   --surface-3: #efe6d4;
@@ -100,15 +99,20 @@
   --key: 0 3px 0 var(--line-2);
   --grain-opacity: 0.35;
   --grain-blend: multiply;
-  /* Landing page background: graph-paper grid and color glows (see Landing.css) */
-  --landing-grid-size: 28px;
-  --landing-grid-line: rgba(28, 25, 48, 0.055);
+  /* App background: graph-paper grid and color glows (see Background.css) */
+  --bg-grid-size: 28px;
+  --bg-grid-line: rgba(28, 25, 48, 0.055);
+  /* The grid is at full strength down to this share of the screen height, then fades out by the bottom */
+  --bg-grid-fade-from: 75%;
   /* A glow's size, and how long each one takes to drift around its loop (slow on purpose) */
-  --landing-glow-diameter: 75vmax;
-  --landing-glow-drift-accent: 40s;
-  --landing-glow-drift-goal: 52s;
-  --landing-glow-accent: rgba(51, 70, 232, 0.1);
-  --landing-glow-goal: rgba(242, 178, 27, 0.16);
+  --bg-glow-diameter: 75vmax;
+  --bg-glow-drift-accent: 40s;
+  --bg-glow-drift-goal: 52s;
+  --bg-glow-accent: rgba(51, 70, 232, 0.1);
+  --bg-glow-goal: rgba(242, 178, 27, 0.16);
+  /* Sticky page heads: the page color, fading out at the bottom edge */
+  --head-fill: var(--bg);
+  --head-fade: linear-gradient(black 85%, transparent);
   --sheen: rgba(255, 255, 255, 0.5);
 
   /* Difficulty */
@@ -132,7 +136,6 @@
   color-scheme: dark;
   --bg: #100f1e;
   --bg-2: #0b0a16;
-  --bg-glow: var(--bg); /* no glow at the top in dark mode */
   --surface: #1b1930;
   --surface-2: #24223d;
   --surface-3: #2e2b4b;
@@ -172,9 +175,9 @@
   --key: 0 3px 0 #0a0918;
   --grain-opacity: 0.18;
   --grain-blend: screen;
-  --landing-grid-line: rgba(179, 189, 255, 0.06);
-  --landing-glow-accent: rgba(110, 125, 255, 0.16);
-  --landing-glow-goal: rgba(255, 203, 69, 0.07);
+  --bg-grid-line: rgba(179, 189, 255, 0.06);
+  --bg-glow-accent: rgba(110, 125, 255, 0.16);
+  --bg-glow-goal: rgba(255, 203, 69, 0.07);
   --sheen: rgba(255, 255, 255, 0.14);
 
   --easy: #46d987;

@@ -10,12 +10,28 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: linear-gradient(var(--bg) 85%, transparent);
+}
+
+/* The fill behind the whole head (see .topbar::before in styles.css); the top bar inside it adds none of its own */
+.worlds-head::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  translate: -50% 0;
+  background: var(--head-fill);
+  mask-image: var(--head-fade);
+  pointer-events: none;
 }
 
 .worlds-head .topbar {
   position: static;
-  background: none;
+}
+
+.worlds-head .topbar::before {
+  content: none;
 }
 
 /* Tiles keep a comfortable size on wide cards instead of stretching */
