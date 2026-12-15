@@ -46,7 +46,7 @@ Translate the texts, starting with `common.json`:
 
 - `"language.name"`: the language's name in itself ("Deutsch"), as shown in the Language picker.
 - `"language.flag"`: the country whose flag is shown next to it, as a lowercase two-letter code ("de").
-  The picture comes from `https://flagcdn.com/<code>.svg` (the codes are listed on flagcdn.com).
+  Put its picture in `src/shared/flags/<code>.svg` (without one, no flag is shown).
 
 Then run `npm run i18n:check`.
 

@@ -9,32 +9,7 @@
 
 .hub-head {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-2);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-
-.hub-dot {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 13px;
-}
-
-.hub-name {
-  flex: 1;
-}
-
-.hub-head small {
-  color: var(--ink-3);
-  font-size: var(--fs-xs);
-  font-weight: 600;
+  justify-content: flex-end;
 }
 
 /* Hero */
@@ -106,15 +81,6 @@
 
 .btn-play svg {
   font-size: 20px;
-}
-
-.play-note {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 600;
 }
 
 /* Chain demo */
@@ -225,9 +191,10 @@
 }
 
 /* How it works */
+/* Phones: one step per row, number beside the text */
 .how {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s2);
   margin: 0;
   padding: 0;
@@ -235,6 +202,9 @@
 }
 
 .how li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -249,69 +219,9 @@
 }
 
 .how b {
-  display: block;
-  margin-bottom: 2px;
+  flex: none;
   color: var(--ink);
   font: 800 18px var(--font-display);
-}
-
-/* Game shelf */
-.section-title {
-  margin: 0 0 10px;
-  color: var(--ink-2);
-  font: 800 15px var(--font-display);
-}
-
-.game-shelf {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.game-slot {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  min-height: 84px;
-  padding: 14px;
-  border-radius: var(--r-lg);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.game-slot svg {
-  font-size: 18px;
-}
-
-.game-slot small {
-  display: block;
-  opacity: 0.8;
-}
-
-.game-slot.is-current {
-  background: var(--accent);
-  color: var(--on-accent);
-  transition: transform var(--d-fast) var(--e-out);
-}
-
-.game-slot.is-current:hover {
-  transform: translateY(-2px);
-}
-
-.game-slot.is-soon {
-  border: 2px dashed var(--line-2);
-  color: var(--ink-3);
-}
-
-@container app (max-width: 380px) {
-  .hub-head small {
-    display: none;
-  }
 }
 
 @container app (min-width: 760px) {
@@ -358,8 +268,18 @@
     font-size: 21px;
   }
 
-  .game-shelf {
-    grid-template-columns: repeat(4, 1fr);
+  /* Wide screens: the steps sit side by side as cards, number above the text */
+  .how {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .how li {
+    display: block;
+  }
+
+  .how b {
+    display: block;
+    margin-bottom: 2px;
   }
 }
 

@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App.jsx'
+import ErrorBoundary from './shared/components/ErrorBoundary.jsx'
 import { initTheme } from './shared/theme.js'
 import { initI18n } from './shared/i18n.js'
 import { APP_ROOT_ID } from './shared/constants/app.js'
@@ -13,8 +14,10 @@ initI18n()
 
 createRoot(document.getElementById(APP_ROOT_ID)).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ErrorBoundary>
   </StrictMode>,
 )

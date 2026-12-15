@@ -2,7 +2,7 @@ import i18n from 'i18next'
 import { initReactI18next, useTranslation } from 'react-i18next'
 import { loadJSON, saveJSON } from './storage.js'
 import { LANGUAGE_STORAGE_KEY } from './constants/storage.js'
-import { DEFAULT_LANGUAGE, FLAG_URL, LANGUAGE_FLAG_KEY, LANGUAGE_NAME_KEY, NAMESPACES } from './constants/i18n.js'
+import { DEFAULT_LANGUAGE, LANGUAGE_FLAG_KEY, LANGUAGE_NAME_KEY, NAMESPACES } from './constants/i18n.js'
 
 /*
  * Translations, with i18next. Texts live in src/locales/<language>/<namespace>.json (see src/locales/README.md):
@@ -23,14 +23,14 @@ for (const [path, texts] of Object.entries(files)) {
   resources[language] = { ...resources[language], [namespace]: texts }
 }
 
+// Every flag picture's URL, by its path (bundled with the app too).
+const flagUrls = import.meta.glob('./flags/*.svg', { eager: true, query: '?url', import: 'default' })
+
 /** A text from a language's own common.json, by its dotted key. */
 const ownText = (code, key) => key.split('.').reduce((node, part) => node?.[part], resources[code][NAMESPACES.COMMON])
 
-/** A language's flag picture, if its common.json names a country. */
-const ownFlag = (code) => {
-  const country = ownText(code, LANGUAGE_FLAG_KEY)
-  return country ? FLAG_URL(country) : null
-}
+/** A language's flag picture, if its common.json names a country we have the flag of. */
+const ownFlag = (code) => flagUrls[`./flags/${ownText(code, LANGUAGE_FLAG_KEY)}.svg`] ?? null
 
 /**
  * The languages we have, as [{ code, name, flag }] (`name` in the language itself, e.g. "Русский"; `flag` a picture

@@ -2,12 +2,11 @@
   "eyebrow": "A chain-math puzzle",
   "tagline": "Start from a number. Chain equations. Reach the goal.",
   "play": "Play",
-  "saveNote": "No account needed. Progress saves automatically.",
   "demo": {
     "title": "Example chain",
-    "goal": "Goal {{goal}}",
+    "goal": "Goal: {{goal}}",
     "label": "Example chain: {{steps}}, goal reached",
-    "foot": "Each result becomes the start of the next equation."
+    "foot": "Each result becomes the start of the next equation"
   },
   "how": {
     "label": "How it works",
@@ -16,10 +15,5 @@
       "Confirm to chain the result",
       "Hit the target"
     ]
-  },
-  "games": {
-    "title": "All Games",
-    "playingNow": "Playing now",
-    "comingSoon": "Coming soon"
   }
 }

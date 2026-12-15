@@ -1,24 +1,16 @@
 // Landing page icons, demo chain and its animation timings. Its texts are in src/locales/<language>/landing.json.
 import {
-  faFloppyDisk,
   faLink,
   faPlay,
-  faPuzzlePiece,
-  faShapes,
-  faTableCells,
-  faWandMagicSparkles,
   faFlagCheckered,
   faCircleInfo,
 } from '@fortawesome/free-solid-svg-icons'
 
 export const LANDING_ICONS = {
-  HUB: faPuzzlePiece,
   EYEBROW: faLink,
   PLAY: faPlay,
-  SAVE: faFloppyDisk,
   GOAL: faFlagCheckered,
   INFO: faCircleInfo,
-  CURRENT_GAME: faLink,
 }
 
 /** Where the game's title is split: the part from here on gets the highlighter underline ("Chain" + "ulus"). */
@@ -32,9 +24,6 @@ export const DEMO_CHAIN = [
 ]
 
 export const DEMO_GOAL = DEMO_CHAIN.at(-1).to
-
-/** Placeholder slots for games to come, next to the current game. */
-export const COMING_SOON_ICONS = [faShapes, faTableCells, faWandMagicSparkles]
 
 /** Chain demo timings (ms) and motion. It loops: rows appear one by one, links draw between them, then it fades out. */
 export const CHAIN_DEMO = {

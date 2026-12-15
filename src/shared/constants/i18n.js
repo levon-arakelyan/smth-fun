@@ -14,8 +14,5 @@ export const NAMESPACES = {
 /** Where each language's common.json gives its own name, as shown in the language picker. */
 export const LANGUAGE_NAME_KEY = 'language.name'
 
-/** Where each language's common.json gives the country code of its flag (e.g. "gb"), as in FLAG_URL. */
+/** Where each language's common.json gives the country code of its flag (e.g. "gb"): shared/flags/<code>.svg. */
 export const LANGUAGE_FLAG_KEY = 'language.flag'
-
-/** A country's flag picture, by its lowercase two-letter code. */
-export const FLAG_URL = (countryCode) => `https://flagcdn.com/${countryCode}.svg`

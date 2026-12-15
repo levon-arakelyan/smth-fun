@@ -36,4 +36,4 @@ function convert(node) {
 
 mkdirSync(join(LOCALES_DIR, language))
 for (const file of namespaceFiles(DEFAULT_LANGUAGE)) writeJSON(language, file, convert(readJSON(DEFAULT_LANGUAGE, file)))
-console.log(`Created src/locales/${language}/ from English. Translate its texts (start with "language.name", and set "language.flag" to the country code from https://flagcdn.com), then run npm run i18n:check.`)
+console.log(`Created src/locales/${language}/ from English. Translate its texts (start with "language.name", and set "language.flag" to its country code and add src/shared/flags/<code>.svg), then run npm run i18n:check.`)

@@ -13,13 +13,19 @@
     "dark": "Dark",
     "hints": {
       "light": "Bright background",
-      "dark": "Easy on the eyes in the dark"
+      "dark": "Easy on the eyes"
     }
   },
   "modal": {
     "close": "Close",
     "confirm": "Confirm",
     "cancel": "Cancel"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "Reload the page to keep playing. Your progress is saved.",
+    "reload": "Reload",
+    "home": "Home page"
   },
   "guide": {
     "menu": "Guides",
