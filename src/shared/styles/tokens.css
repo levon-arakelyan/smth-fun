@@ -100,6 +100,15 @@
   --key: 0 3px 0 var(--line-2);
   --grain-opacity: 0.35;
   --grain-blend: multiply;
+  /* Landing page background: graph-paper grid and color glows (see Landing.css) */
+  --landing-grid-size: 28px;
+  --landing-grid-line: rgba(28, 25, 48, 0.055);
+  /* A glow's size, and how long each one takes to drift around its loop (slow on purpose) */
+  --landing-glow-diameter: 75vmax;
+  --landing-glow-drift-accent: 40s;
+  --landing-glow-drift-goal: 52s;
+  --landing-glow-accent: rgba(51, 70, 232, 0.1);
+  --landing-glow-goal: rgba(242, 178, 27, 0.16);
   --sheen: rgba(255, 255, 255, 0.5);
 
   /* Difficulty */
@@ -163,6 +172,9 @@
   --key: 0 3px 0 #0a0918;
   --grain-opacity: 0.18;
   --grain-blend: screen;
+  --landing-grid-line: rgba(179, 189, 255, 0.06);
+  --landing-glow-accent: rgba(110, 125, 255, 0.16);
+  --landing-glow-goal: rgba(255, 203, 69, 0.07);
   --sheen: rgba(255, 255, 255, 0.14);
 
   --easy: #46d987;

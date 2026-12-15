@@ -6,7 +6,8 @@
   "settings": {
     "button": "Settings",
     "theme": "Theme",
-    "language": "Language"
+    "language": "Language",
+    "sounds": "Sounds"
   },
   "theme": {
     "light": "Light",
@@ -15,6 +16,13 @@
       "light": "Bright background",
       "dark": "Easy on the eyes"
     }
+  },
+  "sound": {
+    "on": "On",
+    "off": "Off",
+    "music": "Music",
+    "effects": "Sound effects",
+    "percent": "{{volume}}%"
   },
   "modal": {
     "close": "Close",

@@ -4,6 +4,7 @@ import {
   faPlay,
   faFlagCheckered,
   faCircleInfo,
+  faHandPointer,
 } from '@fortawesome/free-solid-svg-icons'
 
 export const LANDING_ICONS = {
@@ -12,6 +13,9 @@ export const LANDING_ICONS = {
   GOAL: faFlagCheckered,
   INFO: faCircleInfo,
 }
+
+/** "How it works": one icon per step, in order. Each step's text is `how.steps.<index>` in landing.json. */
+export const HOW_STEP_ICONS = [faHandPointer, faLink, faFlagCheckered]
 
 /** Where the game's title is split: the part from here on gets the highlighter underline ("Chain" + "ulus"). */
 export const TITLE_HIGHLIGHT_FROM = 'Chain'.length

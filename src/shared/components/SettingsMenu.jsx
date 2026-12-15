@@ -3,17 +3,20 @@ import { useTranslation } from 'react-i18next'
 import { ICONS } from '../constants/icons.js'
 import { THEME_ORDER, setTheme, useTheme } from '../theme.js'
 import { LANGUAGES, setLanguage, useLanguage } from '../i18n.js'
+import { useSoundSettings } from '../sound.js'
 import ChoiceModal from './ChoiceModal.jsx'
 import Menu from './Menu.jsx'
+import SoundsModal from './SoundsModal.jsx'
 
 /** The pickers the menu's items open. */
 const PICKER = {
   THEME: 'theme',
   LANGUAGE: 'language',
+  SOUNDS: 'sounds',
 }
 
 /**
- * The settings gear for the top bar: a menu whose items (theme, language) each open a picker modal.
+ * The settings gear for the top bar: a menu whose items (theme, language, sounds) each open a modal.
  *
  * Props:
  *   items  optional extra items a game adds after them (e.g. "Replay tutorial"), as Menu's items:
@@ -23,6 +26,7 @@ export default function SettingsMenu({ items: extraItems = [] }) {
   const { t } = useTranslation()
   const theme = useTheme()
   const language = useLanguage()
+  const sound = useSoundSettings()
   const [picker, setPicker] = useState(null)
   const closePicker = () => setPicker(null)
 
@@ -51,6 +55,13 @@ export default function SettingsMenu({ items: extraItems = [] }) {
       value: current?.name,
       onSelect: () => setPicker(PICKER.LANGUAGE),
     },
+    {
+      id: PICKER.SOUNDS,
+      label: t('settings.sounds'),
+      icon: sound.on ? ICONS.SOUNDS : ICONS.SOUNDS_OFF,
+      value: sound.on ? t('sound.on') : t('sound.off'),
+      onSelect: () => setPicker(PICKER.SOUNDS),
+    },
     ...extraItems,
   ]
 
@@ -73,6 +84,7 @@ export default function SettingsMenu({ items: extraItems = [] }) {
         value={language}
         onChange={setLanguage}
       />
+      <SoundsModal open={picker === PICKER.SOUNDS} onClose={closePicker} />
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,8 @@ import ConfirmModal from '../../../shared/components/ConfirmModal.jsx'
 import SettingsMenu from '../../../shared/components/SettingsMenu.jsx'
 import MathFormula from '../../../shared/components/MathFormula.jsx'
 import { usePageEnter } from '../../../shared/usePageEnter.js'
+import { playSound, restartMusicTrack, useMusicTrack } from '../../../shared/sound.js'
+import { MUSIC_OUTROS, MUSIC_TRACKS, SOUND_EFFECTS } from '../../../shared/constants/audio.js'
 import { PAGE_DEPTH } from '../../../shared/constants/motion.js'
 import { NAMESPACES } from '../../../shared/constants/i18n.js'
 import { ICONS } from '../constants/icons.js'
@@ -66,22 +68,60 @@ function BossView() {
   // The fight was already paused when the player asked to flee: cancelling leaves it paused.
   const pausedBeforeFlee = useRef(false)
   const { status, paused, phase, question } = fight
+
+  // Music: a ticking clock while Chainlord waits (before the fight, and while it's paused); none during the countdown
+  // (it has its own sound), so the boss track starts right as "FIGHT!" is over (and continues where it was after a
+  // pause). A lost fight ends it with a "tape stop", a won one with a quick fade and the victory sound; then silence. Each visit starts both tracks over. The main track
+  // comes back when the page closes.
+  useEffect(() => {
+    restartMusicTrack(MUSIC_TRACKS.BOSS)
+    restartMusicTrack(MUSIC_TRACKS.TICKING)
+  }, [])
+  let musicTrack = MUSIC_TRACKS.BOSS
+  let musicOutro = null
+  if (status === LOST || status === WON || status === COUNTDOWN) musicTrack = MUSIC_TRACKS.SILENCE
+  else if (status === READY || paused) musicTrack = MUSIC_TRACKS.TICKING
+  if (status === LOST) musicOutro = MUSIC_OUTROS.DEFEAT
+  if (status === WON) musicOutro = MUSIC_OUTROS.VICTORY
+  useMusicTrack(musicTrack, musicOutro)
+  // A won fight: the boss track fades out quickly (above) and the victory sound plays; stopped if the page moves on
+  useEffect(() => (status === WON ? playSound(SOUND_EFFECTS.VICTORY) : undefined), [status])
+
+  // The countdown's sound plays once as it starts; a countdown called off (the page was hidden) stops it.
+  const stopCountdownSound = useRef(null)
+  useEffect(() => {
+    if (status === COUNTDOWN) {
+      stopCountdownSound.current ??= playSound(SOUND_EFFECTS.COUNTDOWN)
+      return
+    }
+    if (status === READY) stopCountdownSound.current?.()
+    stopCountdownSound.current = null
+  }, [status])
+  useEffect(() => () => stopCountdownSound.current?.(), [])
   const answering = status === ANSWERING && !paused
   const phaseNo = BOSS_PHASES.indexOf(phase) + 1
   const coins = (count) => t('coins.amount', { count })
 
-  // Keys 1–4 pick an answer.
+  // Picking an answer (a click or keys 1–4) plays a wind burst. Only while answering, when the pick counts.
   const { answer } = fight
+  const pickAnswer = useCallback(
+    (index) => {
+      if (!answering) return
+      playSound(SOUND_EFFECTS.ANSWER)
+      answer(index)
+    },
+    [answering, answer],
+  )
   useEffect(() => {
     if (!answering) return
     const handleKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const index = BOSS_ANSWER_KEYS.indexOf(e.key)
-      if (index >= 0) answer(index)
+      if (index >= 0) pickAnswer(index)
     }
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
-  }, [answering, answer])
+  }, [answering, pickAnswer])
 
   function askFlee() {
     pausedBeforeFlee.current = fight.paused
@@ -166,7 +206,7 @@ function BossView() {
                   </span>
                 )}
               </div>
-              <button type="button" className="btn boss-start" onClick={fight.start} data-autofocus>
+              <button type="button" className="btn boss-start" onClick={fight.start} data-autofocus data-no-click-sound>
                 <FontAwesomeIcon icon={ICONS.BOSS_FIGHT} /> {t('boss.fight')}
               </button>
             </div>
@@ -236,7 +276,8 @@ function BossView() {
                       className={`boss-answer ${state}`}
                       disabled={!answering}
                       aria-label={t('boss.answerNo', { no: i + 1 })}
-                      onClick={() => fight.answer(i)}
+                      onClick={() => pickAnswer(i)}
+                      data-no-click-sound
                     >
                       <span className="boss-answer-key" aria-hidden="true">
                         {BOSS_ANSWER_KEYS[i]}
