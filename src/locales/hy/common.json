@@ -1,7 +1,8 @@
 {
   "language": {
     "name": "Հայերեն",
-    "flag": "am"
+    "flag": "am",
+    "locale": "hy_AM"
   },
   "settings": {
     "button": "Կարգավորումներ",

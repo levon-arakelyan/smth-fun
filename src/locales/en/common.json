@@ -1,7 +1,8 @@
 {
   "language": {
     "name": "English",
-    "flag": "gb"
+    "flag": "gb",
+    "locale": "en_US"
   },
   "settings": {
     "button": "Settings",

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ICONS } from '../constants/icons.js'
 import { THEME_ORDER, setTheme, useTheme } from '../theme.js'
-import { LANGUAGES, setLanguage, useLanguage } from '../i18n.js'
+import { LANGUAGES, useLanguage } from '../i18n.js'
+import { useSwitchLanguage } from '../router.jsx'
 import { useSoundSettings } from '../sound.js'
 import ChoiceModal from './ChoiceModal.jsx'
 import Menu from './Menu.jsx'
@@ -26,6 +27,7 @@ export default function SettingsMenu({ items: extraItems = [] }) {
   const { t } = useTranslation()
   const theme = useTheme()
   const language = useLanguage()
+  const switchLanguage = useSwitchLanguage()
   const sound = useSoundSettings()
   const [picker, setPicker] = useState(null)
   const closePicker = () => setPicker(null)
@@ -82,7 +84,7 @@ export default function SettingsMenu({ items: extraItems = [] }) {
         title={t('settings.language')}
         options={languageOptions}
         value={language}
-        onChange={setLanguage}
+        onChange={switchLanguage}
       />
       <SoundsModal open={picker === PICKER.SOUNDS} onClose={closePicker} />
     </>

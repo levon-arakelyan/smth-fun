@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Link, Navigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { Link, Navigate } from '../../../shared/router.jsx'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Modal from '../../../shared/components/Modal.jsx'
 import ConfirmModal from '../../../shared/components/ConfirmModal.jsx'

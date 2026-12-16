@@ -15,5 +15,9 @@
       "Confirm to chain the result",
       "Hit the target"
     ]
+  },
+  "seo": {
+    "title": "Chainulus — Chain-Math Puzzle Game",
+    "description": "A free math puzzle game in your browser. Start from a number, chain equations and reach the goal in as few steps as you can."
   }
 }

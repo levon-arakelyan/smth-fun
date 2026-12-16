@@ -44,7 +44,9 @@ const subscribe = (listener) => {
 }
 
 /** Goes up with every startGuide: put it in the Guide's key along with the id, so a new start restarts it. */
-export const useGuideRun = () => useSyncExternalStore(subscribe, () => run)
+const currentRun = () => run
+// The third argument is for prerendering (see entry-server.jsx): the same as in the browser.
+export const useGuideRun = () => useSyncExternalStore(subscribe, currentRun, currentRun)
 
 /**
  * Which of a screen's guides runs now, or null: the one the player started, else the first that may start by
@@ -53,8 +55,9 @@ export const useGuideRun = () => useSyncExternalStore(subscribe, () => run)
  *   candidates  [{ id, auto }]
  */
 export function useActiveGuide(candidates) {
-  return useSyncExternalStore(subscribe, () => {
+  const active = () => {
     if (started !== null && candidates.some(({ id }) => id === started)) return started
     return candidates.find(({ id, auto }) => auto && !done.has(id))?.id ?? null
-  })
+  }
+  return useSyncExternalStore(subscribe, active, active)
 }

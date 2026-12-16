@@ -1,7 +1,8 @@
 {
   "language": {
     "name": "Русский",
-    "flag": "ru"
+    "flag": "ru",
+    "locale": "ru_RU"
   },
   "settings": {
     "button": "Настройки",

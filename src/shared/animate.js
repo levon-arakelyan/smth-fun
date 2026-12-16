@@ -1,6 +1,7 @@
 import { REDUCED_MOTION_FADE_MAX, REDUCED_MOTION_QUERY, REDUCED_MOTION_WAIT_MAX } from './constants/motion.js'
 
-export const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION_QUERY).matches
+// No window when prerendering (see entry-server.jsx): no motion to reduce there.
+export const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION_QUERY).matches
 
 /**
  * Runs a Web Animations API animation and resolves when it ends (or is cancelled).

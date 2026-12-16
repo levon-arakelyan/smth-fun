@@ -47,4 +47,4 @@ const subscribe = (listener) => {
 }
 
 /** The theme in use (THEME.*), kept in sync across components. */
-export const useTheme = () => useSyncExternalStore(subscribe, currentTheme)
+export const useTheme = () => useSyncExternalStore(subscribe, currentTheme, currentTheme)

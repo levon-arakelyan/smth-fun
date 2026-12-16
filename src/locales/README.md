@@ -47,10 +47,15 @@ Translate the texts, starting with `common.json`:
 - `"language.name"`: the language's name in itself ("Deutsch"), as shown in the Language picker.
 - `"language.flag"`: the country whose flag is shown next to it, as a lowercase two-letter code ("de").
   Put its picture in `src/shared/flags/<code>.svg` (without one, no flag is shown).
+- `"language.locale"`: its locale for link previews, language and country joined by `_` ("de_DE").
+
+Translate the `seo` texts with care: they are what search engines show for the page (title up to ~60 characters,
+description up to ~155).
 
 Then run `npm run i18n:check`.
 
 The new language appears in Settings → Language, and is picked automatically for players whose device uses it.
+It also gets its own addresses (`/de/`, `/de/chainulus`), listed in the sitemap at the next `npm run build`.
 
 ## Delete a language
 

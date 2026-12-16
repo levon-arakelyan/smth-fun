@@ -374,5 +374,17 @@
       "newRoute": "You can start another way from the beginning. Your other routes stay as they are",
       "rename": "Give the route a name, so you can tell your routes apart"
     }
+  },
+  "seo": {
+    "worlds": {
+      "title": "Worlds and levels — Chainulus",
+      "description": "Every world and level of Chainulus, the chain-math puzzle: from easy warm-ups to nightmare chains and a final boss fight."
+    },
+    "level": {
+      "title": "World {{world}} · Level {{level}} — Chainulus"
+    },
+    "boss": {
+      "title": "{{boss}} — Chainulus"
+    }
   }
 }

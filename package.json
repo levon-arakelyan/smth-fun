@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir node_modules/.prerender && node scripts/seo/prerender.mjs node_modules/.prerender",
     "preview": "vite preview",
     "i18n:check": "node scripts/i18n/check.mjs",
     "i18n:add": "node scripts/i18n/add.mjs",

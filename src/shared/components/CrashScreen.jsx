@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ROUTES } from '../constants/routes.js'
+import { useLanguage } from '../i18n.js'
+import { localizePath } from '../languagePath.js'
 import LogoMark from './LogoMark.jsx'
 import './CrashScreen.css'
 
@@ -9,6 +11,7 @@ import './CrashScreen.css'
  */
 export default function CrashScreen() {
   const { t } = useTranslation()
+  const language = useLanguage()
 
   return (
     <main className="crash" role="alert">
@@ -20,7 +23,7 @@ export default function CrashScreen() {
           {t('crash.reload')}
         </button>
         {/* A plain link, not a router one: the router may be what crashed */}
-        <a href={ROUTES.HOME} className="btn">
+        <a href={localizePath(ROUTES.HOME, language)} className="btn">
           {t('crash.home')}
         </a>
       </div>

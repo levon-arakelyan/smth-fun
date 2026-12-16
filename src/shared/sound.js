@@ -401,4 +401,5 @@ const subscribe = (listener) => {
 }
 
 /** The sound settings ({ on, musicVolume, soundsVolume }), kept in sync across components. */
-export const useSoundSettings = () => useSyncExternalStore(subscribe, () => settings)
+const currentSettings = () => settings
+export const useSoundSettings = () => useSyncExternalStore(subscribe, currentSettings, currentSettings)

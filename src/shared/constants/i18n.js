@@ -16,3 +16,6 @@ export const LANGUAGE_NAME_KEY = 'language.name'
 
 /** Where each language's common.json gives the country code of its flag (e.g. "gb"): shared/flags/<code>.svg. */
 export const LANGUAGE_FLAG_KEY = 'language.flag'
+
+/** Where each language's common.json gives its locale for link previews (og:locale, e.g. "en_US"). */
+export const LANGUAGE_LOCALE_KEY = 'language.locale'

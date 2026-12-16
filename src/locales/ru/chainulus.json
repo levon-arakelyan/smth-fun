@@ -335,10 +335,10 @@
   "shop": {
     "helpLabel": "Помощь",
     "helpButtonLabel": "Помощь, {{available}}",
-    "available_one": "Доступно: {{count}}",
-    "available_few": "Доступно: {{count}}",
-    "available_many": "Доступно: {{count}}",
-    "available_other": "Доступно: {{count}}",
+    "available_one": "доступно: {{count}}",
+    "available_few": "доступно: {{count}}",
+    "available_many": "доступно: {{count}}",
+    "available_other": "доступно: {{count}}",
     "buy": "Купить за {{price}}",
     "withPrice": "{{action}}, {{price}}",
     "notEnough": "Не хватает монет",
@@ -405,6 +405,18 @@
       "list": "У каждого маршрута свои шаги и инструменты. Переключайтесь между ними здесь",
       "newRoute": "Начните другой путь с самого начала. Остальные маршруты останутся как есть",
       "rename": "Дайте маршруту имя, чтобы легко различать свои маршруты"
+    }
+  },
+  "seo": {
+    "worlds": {
+      "title": "Миры и уровни — Chainulus",
+      "description": "Все миры и уровни Chainulus, математической головоломки-цепочки: от лёгкой разминки до кошмарных цепочек и финальной битвы с боссом."
+    },
+    "level": {
+      "title": "Мир {{world}} · Уровень {{level}} — Chainulus"
+    },
+    "boss": {
+      "title": "{{boss}} — Chainulus"
     }
   }
 }

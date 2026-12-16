@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link } from '../../../shared/router.jsx'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ROUTES } from '../../../shared/constants/routes.js'
 import { EASING, PAGE_DEPTH } from '../../../shared/constants/motion.js'
