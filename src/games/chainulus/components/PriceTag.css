@@ -1,0 +1,26 @@
+/* A price on a buy button (see PriceTag.jsx) */
+.price-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--goal-soft);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.price-tag svg {
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .price-tag {
+  background: color-mix(in oklab, var(--goal) 22%, transparent);
+}
+
+[data-theme='dark'] .price-tag svg {
+  color: var(--goal);
+}

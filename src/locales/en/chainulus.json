@@ -1,0 +1,390 @@
+{
+  "worldTexts": {
+    "w1": {
+      "name": "Toddler",
+      "description": "Plus and minus, up to 20"
+    },
+    "w2": {
+      "name": "Beginner",
+      "description": "Three numbers at a time, reach up to 50"
+    },
+    "w3": {
+      "name": "Rising star",
+      "description": "Multiply and divide, bigger opportunities"
+    },
+    "w4": {
+      "name": "Skilled solver",
+      "description": "Brackets let numbers skip the queue and get calculated first"
+    },
+    "w5": {
+      "name": "Unstoppable",
+      "description": "Welcome below zero"
+    },
+    "w6": {
+      "name": "Virtuoso",
+      "description": "Powers and glued numbers that grow sideways"
+    },
+    "w7": {
+      "name": "Megamind",
+      "description": "Big brain moves only: absolute values, square roots and factorials"
+    },
+    "w8": {
+      "name": "Num Slayer",
+      "description": "No levels here. Equations come flying, the clock is ticking: fill every gap before time runs out"
+    }
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "nightmare": "Nightmare"
+  },
+  "coins": {
+    "amount_one": "{{count}} coin",
+    "amount_other": "{{count}} coins",
+    "unit_one": "coin",
+    "unit_other": "coins",
+    "total_one": "{{count}} coin total",
+    "total_other": "{{count}} coins total",
+    "spent": "−{{count}}"
+  },
+  "quickMath": {
+    "title": "Quick math",
+    "rules_one": "Solve one simple question in {{count}} second",
+    "rules_other": "Solve one simple question in {{count}} seconds",
+    "stakeWin": "Right: +{{coins}}",
+    "stakeLose": "Wrong: −{{coins}}",
+    "start": "Start",
+    "next": "Next question",
+    "close": "Close",
+    "left_one": "{{count}} question left today",
+    "left_other": "{{count}} questions left today",
+    "noneLeft": "No questions left today. Come back tomorrow!",
+    "needCoins": "You need at least {{coins}} to play",
+    "won": "+{{coins}}",
+    "lost": "−{{coins}}",
+    "outcome": {
+      "right": "Right!",
+      "wrong": "Wrong!",
+      "timeout": "Too slow!"
+    }
+  },
+  "worlds": {
+    "title": "Worlds",
+    "back": "Back",
+    "lockedRegion": "World {{no}}: {{name}}, locked",
+    "progress": "{{solved}}/{{total}}",
+    "progressLabel": "Progress",
+    "progressText": "{{solved}} of {{total}} solved",
+    "solvedTotal": "{{solved}}/{{total}} solved",
+    "lockedHint_one": "Solve {{count}} level in “{{world}}” to unlock",
+    "lockedHint_other": "Solve {{count}} levels in “{{world}}” to unlock",
+    "locked": "Locked",
+    "unlocked": "Unlocked!",
+    "completed": "Completed",
+    "perfect": "Perfect"
+  },
+  "boss": {
+    "hp_one": "{{count}} hit to win",
+    "hp_other": "{{count}} hits to win",
+    "hearts_one": "{{count}} life",
+    "hearts_other": "{{count}} lives",
+    "timer": "{{min}}–{{max}}s per equation",
+    "fight": "Fight!",
+    "name": "Chainlord",
+    "phase": "Phase {{no}} · {{name}}",
+    "phases": {
+      "dozing": "Dozing",
+      "wakeUp": "Wake-up",
+      "tangled": "Tangled",
+      "galaxyBrain": "Galaxy Brain"
+    },
+    "hpLeft": "Chainlord has {{hp}} of {{max}} HP left",
+    "you": "You",
+    "livesLeft_one": "{{count}} of {{max}} lives left",
+    "livesLeft_other": "{{count}} of {{max}} lives left",
+    "equation": "Equation",
+    "seconds_one": "{{count}} s",
+    "seconds_other": "{{count}} s",
+    "answers": "Answers",
+    "answerNo": "Answer {{no}}",
+    "outcome": {
+      "hit": "Hit!",
+      "wrong": "Wrong! You lose a life",
+      "timeout": "Too slow! You lose a life"
+    },
+    "ready": {
+      "title": "Chainlord awaits...",
+      "text": "Pick what fills the gap in each equation before time runs out. A right answer hits Chainlord; a wrong one, or running out of time, costs you a life"
+    },
+    "stakeWin": "Win: +{{coins}}",
+    "stakeLose": "Lose: −{{coins}}",
+    "stakes": "Win {{win}} · lose {{lose}}",
+    "pauseRule": "Leave the game and the fight pauses",
+    "paused": {
+      "title": "Paused",
+      "text": "Chainlord waits for you",
+      "continue": "Continue"
+    },
+    "flee": "Flee",
+    "fleeTitle": "Flee the fight?",
+    "fleeMessage": "Fleeing counts as a loss: you lose {{coins}}",
+    "defeated": "Defeated",
+    "rematch": "Rematch",
+    "result": {
+      "label": "Fight result",
+      "wonTitle": "Chainlord defeated!",
+      "wonText": "Every gap filled",
+      "lostTitle": "Chainlord wins",
+      "lostText": "Out of lives this time. Catch your breath and try again",
+      "coinsWon": "+{{coins}}",
+      "coinsLost": "−{{coins}}",
+      "back": "Back to worlds",
+      "again": "Fight again"
+    }
+  },
+  "level": {
+    "label": "World {{world}} · Level {{level}}",
+    "stars": "{{count}} of {{max}} stars",
+    "tileLocked": "Level {{level}}, locked",
+    "tileOpen": "Level {{level}}, {{difficulty}}, {{coins}}, not solved",
+    "tileSolved": "Level {{level}}, {{difficulty}}, {{stars}}, {{coins}}",
+    "back": "Worlds",
+    "backLong": "Back to worlds",
+    "next": "Next level",
+    "goal": "Goal",
+    "completed": "Completed",
+    "record": "Best: {{best}} · Min: {{min}}",
+    "minimum": "Min: {{min}}",
+    "difficultyChip": "{{difficulty}} · {{coins}}"
+  },
+  "equation": {
+    "label": "Equation",
+    "current": "Current value {{value}}",
+    "result": "Result {{value}}",
+    "resultUnknown": "Result unknown",
+    "unknown": "?",
+    "confirm": "CONFIRM",
+    "operatorList": "Operator",
+    "numberList": "Number",
+    "exponentList": "Exponent",
+    "changeOperator": "Operator {{name}}. Change operator",
+    "changeNumber": "Number {{value}}. Change number",
+    "changeExponent": "Exponent {{value}}. Change exponent",
+    "power": "to the power of {{value}}",
+    "goalReached": "Goal achieved",
+    "frozen": "Route completed · view only",
+    "errors": {
+      "notWhole": "The result must be a whole number",
+      "divZero": "You can’t divide by zero",
+      "tooSmall": "The result can’t be below {{min}}",
+      "tooLarge": "The result can’t be above {{max}}",
+      "notSquare": "The number under the square root must be a perfect square",
+      "negativeRoot": "The number under the square root can’t be negative",
+      "negativeConcat": "Only non-negative numbers can be glued together",
+      "negativeFactorial": "Factorial needs a non-negative number"
+    }
+  },
+  "operators": {
+    "add": "plus",
+    "sub": "minus",
+    "mul": "times",
+    "div": "divided by",
+    "cat": "glued to"
+  },
+  "tools": {
+    "title": "Tools",
+    "names": {
+      "root": "Square root",
+      "paren": "Parentheses",
+      "abs": "Absolute value",
+      "fact": "Factorial"
+    },
+    "left": "{{count}} left",
+    "buttonLabel": "{{name}}, {{count}} left",
+    "placeOn": {
+      "root": "Put a square root on {{value}}",
+      "paren": "Open parentheses before {{value}}",
+      "abs": "Put an absolute value on {{value}}",
+      "fact": "Put a factorial on {{value}}"
+    },
+    "placeHint": {
+      "root": "Tap the first number to put under the square root",
+      "paren": "Tap the first number to put in parentheses",
+      "abs": "Tap the first number to put inside the absolute value",
+      "fact": "Tap a number, a power or a closing bracket to take the factorial of"
+    },
+    "cancel": "Cancel",
+    "info": {
+      "button": "{{name}}: how it works",
+      "root": {
+        "what": "The square root of a number is the number that gives it when multiplied by itself: 3 × 3 = 9, so √9 = 3. Everything under the root is calculated first",
+        "rule": "Here the number under the root must be a perfect square (0, 1, 4, 9, 16…) and can’t be negative"
+      },
+      "fact": {
+        "what": "The factorial of a number is the product of all numbers from 1 up to it. The factorial of 0 is 1",
+        "rule": "Here it only takes numbers that aren’t negative"
+      },
+      "paren": {
+        "what": "What’s in parentheses is calculated first, before the rest of the equation",
+        "rule": "Here parentheses hold at least two numbers"
+      },
+      "abs": {
+        "what": "The absolute value of a number is its distance from 0, so it’s never negative: a minus sign is dropped, a positive number stays as it is",
+        "rule": "It works on any number. Everything inside it is calculated first"
+      }
+    },
+    "remove": "Remove",
+    "removeRoot": "Remove square root",
+    "removeFact": "Remove factorial",
+    "removeParen": "Remove parentheses",
+    "removeAbs": "Remove absolute value",
+    "resizeStartRoot": "Drag to choose the first number under the square root",
+    "resizeStartParen": "Drag to choose the first number in the parentheses",
+    "resizeStartAbs": "Drag to choose the first number inside the absolute value",
+    "resizeRoot": "Drag to choose the last number under the square root",
+    "resizeParen": "Drag to choose the last number in the parentheses",
+    "resizeAbs": "Drag to choose the last number inside the absolute value",
+    "releaseRemoveRoot": "Release: remove square root",
+    "releaseRemoveParen": "Release: remove parentheses",
+    "releaseRemoveAbs": "Release: remove absolute value",
+    "rangeStart": "Starts on number {{no}}",
+    "rootEnd": "Ends on number {{no}}",
+    "parenEnd": "Closes after number {{no}}",
+    "absEnd": "Ends on number {{no}}",
+    "placeFactAfterPower": "Put a factorial after the power {{value}}",
+    "placeFactAfter": {
+      "root": "Put a factorial after the square root",
+      "paren": "Put a factorial after the parentheses",
+      "abs": "Put a factorial after the absolute value"
+    },
+    "withPower": "{{place}}, power included",
+    "withFact": "{{place}}, factorial included"
+  },
+  "history": {
+    "title": "History",
+    "steps": "Steps: {{count}}",
+    "empty": "No steps yet. Pick your numbers and press {{confirm}}",
+    "undo": "Undo",
+    "clear": "Clear",
+    "clearRoute": "Clear route",
+    "confirmClear": "Clear all steps of this route?"
+  },
+  "routes": {
+    "label": "Routes",
+    "defaultName": "Route {{no}}",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "button": "Routes: {{name}}, {{steps}}",
+    "buttonCompleted": "Routes: {{name}}, {{steps}}, completed",
+    "saveName": "Save name",
+    "cancel": "Cancel",
+    "counter": "{{length}}/{{max}}",
+    "new": "New route",
+    "rename": "Rename route",
+    "delete": "Delete route",
+    "confirmDelete": "Delete “{{name}}”?",
+    "page": "{{page}} / {{pages}}",
+    "prevPage": "Previous page",
+    "nextPage": "Next page"
+  },
+  "result": {
+    "title": "Level complete!",
+    "perfect_one": "Perfect! You solved it in the minimum required {{count}} step",
+    "perfect_other": "Perfect! You solved it in the minimum required {{count}} steps",
+    "solved_one": "Solved in {{count}} step",
+    "solved_other": "Solved in {{count}} steps",
+    "coins_one": "+{{count}} coin",
+    "coins_other": "+{{count}} coins",
+    "bonus_one": "+{{count}} bonus coin",
+    "bonus_other": "+{{count}} bonus coins",
+    "tryAgainHint": "It can be done in fewer steps. Try again to earn {{bonus}}",
+    "record": "Your best: {{best}} · Minimum: {{min}}",
+    "newRoute": "New route"
+  },
+  "shop": {
+    "helpLabel": "Help",
+    "helpButtonLabel": "Help, {{available}}",
+    "available_one": "{{count}} available",
+    "available_other": "{{count}} available",
+    "buy": "Buy for {{price}}",
+    "withPrice": "{{action}}, {{price}}",
+    "notEnough": "You don't have enough coins",
+    "toolUse": {
+      "title": "Extra tool use",
+      "button": "+1 {{tool}}",
+      "confirm": "Add one more {{tool}} use to every route of this level for {{price}}?"
+    },
+    "revealMin": {
+      "title": "Show minimum",
+      "button": "Show minimum",
+      "confirm": "See the fewest steps this level can be solved in, for {{price}}?"
+    },
+    "firstStep": {
+      "title": "First step",
+      "button": "First step",
+      "confirm": "Play the first step of a shortest way to the goal for {{price}}?",
+      "confirmNewRoute": "Start a new route with the first step of a shortest way to the goal for {{price}}? Your current route stays as it is"
+    },
+    "unlockLevel": {
+      "title": "Unlock level",
+      "button": "Level {{level}}, locked. Unlock for {{price}}",
+      "confirm": "Open \"World {{world}} · Level {{level}}\" now for {{price}}?"
+    },
+    "unlockWorld": {
+      "title": "Unlock world",
+      "button": "Unlock now",
+      "confirm": "Open \"{{name}}\" world now for {{price}}? Its first level opens with it"
+    }
+  },
+  "actions": {
+    "title": "Actions"
+  },
+  "guide": {
+    "menu": {
+      "basic": "Basics",
+      "help": "Using help",
+      "tools": "Using tools",
+      "routes": "Using routes"
+    },
+    "basic": {
+      "goal": "This is your goal: reach {{goal}}",
+      "start": "You start from {{start}}. Every step continues from the number here. This number can't be changed",
+      "tapNumber": "Tap the number to change it",
+      "tapOperator": "Tap the operator to change it",
+      "pick": "Pick {{pick}}",
+      "confirm": "Press {{confirm}} to make the step",
+      "history": "Your steps are listed here. Now reach {{goal}} yourself!"
+    },
+    "help": {
+      "open": "Stuck? Help costs coins. Open it here",
+      "openGroup": "Open Help",
+      "minimum": "Shows the fewest steps this level can be solved in",
+      "firstStep": "Plays the first step of a shortest way to the goal, on a new route if this one has steps"
+    },
+    "tools": {
+      "open": "Tools change numbers in the equation. Open them here",
+      "openGroup": "Open the tools",
+      "all": "Tools change the equation’s numbers. Pick one, and a hint on screen shows what to do",
+      "buyUse": "Out of uses? Buy one more use of a tool for every route of this level"
+    },
+    "routes": {
+      "open": "Routes let you try different ways to the goal. Open them here",
+      "list": "Each route keeps its own steps and tools",
+      "newRoute": "You can start another way from the beginning. Your other routes stay as they are",
+      "rename": "Give the route a name, so you can tell your routes apart"
+    }
+  },
+  "seo": {
+    "worlds": {
+      "title": "Worlds and levels — Chainulus",
+      "description": "Every world and level of Chainulus, the chain-math puzzle: from easy warm-ups to nightmare chains and a final boss fight."
+    },
+    "level": {
+      "title": "World {{world}} · Level {{level}} — Chainulus"
+    },
+    "boss": {
+      "title": "{{boss}} — Chainulus"
+    }
+  }
+}

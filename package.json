@@ -5,12 +5,24 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir node_modules/.prerender && node scripts/seo/prerender.mjs node_modules/.prerender",
+    "preview": "vite preview",
+    "i18n:check": "node scripts/i18n/check.mjs",
+    "i18n:add": "node scripts/i18n/add.mjs",
+    "chainulus:check": "node scripts/chainulus/check-levels.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/noto-sans-armenian": "^5.3.1",
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
+    "i18next": "^27.2.11",
+    "katex": "^0.19.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
     "react-router": "^8.5.3"
   },
   "devDependencies": {

@@ -1,0 +1,102 @@
+/* Buttons: "keycap" style. Hover lifts by 1px, press sinks by 2px onto a thinner bottom edge. */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--tap);
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 15px var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 0 1.5px var(--line) inset, var(--key);
+  transition:
+    transform var(--d-fast) var(--e-out),
+    box-shadow var(--d-fast) var(--e-out),
+    background var(--d-base);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1.5px var(--line-2) inset, 0 4px 0 var(--line-2);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 1.5px var(--line-2) inset, 0 1px 0 var(--line-2);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 0 var(--accent-deep);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--accent) 92%, white);
+  box-shadow: 0 5px 0 var(--accent-deep);
+}
+
+.btn-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--accent-deep);
+}
+
+.btn-ghost,
+.btn-ghost:hover:not(:disabled),
+.btn-ghost:active:not(:disabled) {
+  background: transparent;
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--on-danger);
+  --danger-deep: color-mix(in oklab, var(--danger) 70%, black);
+  box-shadow: 0 4px 0 var(--danger-deep);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--danger) 92%, white);
+  box-shadow: 0 5px 0 var(--danger-deep);
+}
+
+.btn-danger:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--danger-deep);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0 var(--s3);
+  border-radius: var(--r-sm);
+  font-size: 13.5px;
+}
+
+.icon-btn {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border-radius: var(--r-md);
+  font-size: 15px;
+}

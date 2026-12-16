@@ -1,0 +1,62 @@
+/* Total coins pill (see CoinsBadge.jsx) */
+.coins-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--goal-soft);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--goal) 45%, transparent) inset;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.coins-badge svg {
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .coins-badge svg {
+  color: var(--goal);
+}
+
+/* As a button, it opens quick math: today's questions left show on its corner */
+button.coins-badge {
+  position: relative;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.coins-badge:hover {
+  background: color-mix(in oklab, var(--goal) 22%, var(--goal-soft));
+}
+
+button.coins-badge:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.coins-badge-left {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+}
+
+/* Small screens: just the icon and the number, so the top bar fits */
+@container app (max-width: 759px) {
+  .coins-badge-unit {
+    display: none;
+  }
+}

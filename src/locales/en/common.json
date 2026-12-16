@@ -1,0 +1,47 @@
+{
+  "language": {
+    "name": "English",
+    "flag": "gb",
+    "locale": "en_US"
+  },
+  "settings": {
+    "button": "Settings",
+    "theme": "Theme",
+    "language": "Language",
+    "sounds": "Sounds"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "hints": {
+      "light": "Bright background",
+      "dark": "Easy on the eyes"
+    }
+  },
+  "sound": {
+    "on": "On",
+    "off": "Off",
+    "music": "Music",
+    "effects": "Sound effects",
+    "percent": "{{volume}}%"
+  },
+  "modal": {
+    "close": "Close",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "Reload the page to keep playing. Your progress is saved",
+    "reload": "Reload",
+    "home": "Home page"
+  },
+  "guide": {
+    "menu": "Guides",
+    "label": "Guide",
+    "next": "Next",
+    "skip": "Skip",
+    "done": "Got it",
+    "progress": "{{current}} / {{total}}"
+  }
+}

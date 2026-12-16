@@ -1,0 +1,26 @@
+/* Chainulus-only styles. Global tokens come from src/shared/styles/tokens.css. */
+
+/* Each tile/chip picks its colors from its difficulty class: --d (main), --d-ink (text), --d-soft (fill). */
+.difficulty-easy {
+  --d: var(--easy);
+  --d-ink: var(--easy-ink);
+  --d-soft: var(--easy-soft);
+}
+
+.difficulty-medium {
+  --d: var(--med);
+  --d-ink: var(--med-ink);
+  --d-soft: var(--med-soft);
+}
+
+.difficulty-hard {
+  --d: var(--hard);
+  --d-ink: var(--hard-ink);
+  --d-soft: var(--hard-soft);
+}
+
+.difficulty-nightmare {
+  --d: var(--night);
+  --d-ink: var(--night-ink);
+  --d-soft: var(--night-soft);
+}

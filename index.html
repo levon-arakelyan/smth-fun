@@ -3,10 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chainulus</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Home-screen install on Android: name, icons and colors live in the manifest; theme-color matches its theme_color (the dark --bg) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#100f1e" />
+    <!-- Each page's title, description, canonical, hreflang and preview tags: filled in by scripts/seo/prerender.mjs
+         at build time, and kept up to date by the app on every page change (src/shared/seo.js) -->
+    <!--app-head-->
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The prerendered page goes inside, for search engines and the first paint (scripts/seo/prerender.mjs) -->
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

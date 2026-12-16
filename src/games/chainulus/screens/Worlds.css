@@ -1,0 +1,679 @@
+/* Worlds page: world cards, progress chain, level tiles, unlock covers. */
+.worlds {
+  /* Room the sticky head takes at the top: a tile scrolled into view stops below it */
+  --worlds-head-height: 140px;
+  padding-bottom: var(--s8);
+}
+
+/* Top bar + title + coins: stick to the top together; the worlds fade out as they scroll under */
+.worlds-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+/* The fill behind the whole head (see .topbar::before in styles.css); the top bar inside it adds none of its own */
+.worlds-head::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  translate: -50% 0;
+  background: var(--head-fill);
+  mask-image: var(--head-fade);
+  pointer-events: none;
+}
+
+.worlds-head .topbar {
+  position: static;
+}
+
+.worlds-head .topbar::before {
+  content: none;
+}
+
+/* Tiles keep a comfortable size on wide cards instead of stretching */
+.tiles {
+  --tile-max: 120px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  padding: 0 var(--s4) 14px;
+}
+
+.page-head .page-title {
+  margin: 0;
+}
+
+/* Levels solved in all worlds, beside the title (like the coins badge, in the success color) */
+.solved-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--success) 45%, transparent) inset;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.solved-badge-short {
+  display: none;
+}
+
+/* Small screens: just the numbers, like the coins badge */
+@container app (max-width: 759px) {
+  .solved-badge-full {
+    display: none;
+  }
+
+  .solved-badge-short {
+    display: inline;
+  }
+}
+
+/* Narrow screens: a smaller title, so it fits beside the solved badge */
+@container app (max-width: 499px) {
+  .page-head .page-title {
+    font-size: var(--fs-d2);
+  }
+}
+
+/* World cards */
+.world-list {
+  display: grid;
+  gap: var(--s4);
+  padding: 0 var(--s3);
+}
+
+.world-card {
+  container: world / inline-size;
+  scroll-margin-top: var(--worlds-head-height);
+  position: relative;
+  padding: 18px var(--s4) var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-2);
+}
+
+.world-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.world-no {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--bg);
+  font: 800 var(--fs-d3) var(--font-display);
+}
+
+.world-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.world-meta h2 {
+  margin: 0;
+  font: 800 var(--fs-d3) / 1.1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* What the world is about, under its name */
+.world-desc {
+  margin: var(--s1) 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+/* Solved count, at the right of the title row */
+.world-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.world-count {
+  font: 800 var(--fs-md) var(--font-display);
+}
+
+/* The final boss: its card in the nightmare colors, its arena instead of tiles */
+.world-card.is-boss .world-no {
+  background: var(--night);
+}
+
+.world-card.is-boss:not(.is-locked) {
+  border-color: var(--night);
+}
+
+.boss-arena {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s4);
+  padding: var(--s4);
+  background: var(--night-soft);
+  border-radius: var(--r-lg);
+}
+
+.boss-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-pill);
+  background: var(--night);
+  color: var(--night-soft);
+  font-size: var(--fs-d2);
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--night);
+}
+
+.boss-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2) var(--s4);
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.boss-stats svg {
+  color: var(--night);
+}
+
+.btn.boss-fight {
+  flex: none;
+  background: var(--night);
+  color: var(--night-soft);
+  box-shadow: 0 4px 0 var(--night-ink);
+}
+
+.btn.boss-fight:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--night) 92%, white);
+  box-shadow: 0 5px 0 var(--night-ink);
+}
+
+.btn.boss-fight:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--night-ink);
+}
+
+/* A completed world: silver, or gold once every level is solved in its minimum steps (and for the defeated boss) */
+.world-card.is-completed {
+  --completion: var(--silver-deep);
+}
+
+.world-card.is-perfect {
+  --completion: var(--goal);
+}
+
+.world-card.is-completed,
+.world-card.is-perfect,
+.world-card.is-boss.is-perfect {
+  /* ✏️ Tune the metal look here: how strong its color is in the corners, in the light band between them, and in the glow */
+  --metal-strong: color-mix(in oklab, var(--completion) 38%, var(--surface));
+  --metal-soft: color-mix(in oklab, var(--completion) 8%, var(--surface));
+  --metal-glow: color-mix(in oklab, var(--completion) 45%, transparent);
+
+  background: linear-gradient(115deg, var(--metal-strong), var(--metal-soft) 35% 60%, var(--metal-strong));
+  border: 2px solid var(--completion);
+  box-shadow: 0 0 22px var(--metal-glow);
+}
+
+/* Dark: their own deep metal colors (mixed into the purple surface, gold turns muddy), and a fainter glow */
+[data-theme='dark'] .world-card.is-completed {
+  --metal-strong: var(--silver-dark);
+  --metal-soft: var(--silver-darkest);
+  --metal-glow: color-mix(in oklab, var(--completion) 22%, transparent);
+}
+
+[data-theme='dark'] .world-card.is-perfect,
+[data-theme='dark'] .world-card.is-boss.is-perfect {
+  --metal-strong: var(--gold-dark);
+  --metal-soft: var(--gold-darkest);
+  --metal-glow: color-mix(in oklab, var(--completion) 22%, transparent);
+}
+
+/* Its number, in a trophy as big as the number's square */
+.trophy-mark.world-trophy {
+  --trophy-size: 42px;
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+
+/* "Completed" / "Perfect", or "Defeated" on the boss */
+.completion-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s1) 10px;
+  border-radius: var(--r-pill);
+  background: var(--silver);
+  color: var(--on-silver);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.completion-pill.is-gold {
+  background: var(--goal);
+  color: var(--on-goal);
+}
+
+/* Narrower cards: number, name and count / pill in one row, the description under them across the whole card */
+@container world (max-width: 559px) {
+  .world-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: var(--s2);
+  }
+
+  .world-meta {
+    display: contents;
+  }
+
+  .world-meta h2 {
+    overflow-wrap: break-word;
+  }
+
+  .world-desc {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+/* Narrow cards: stats in one column, the Fight button across the whole card */
+@container world (max-width: 419px) {
+  .boss-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .btn.boss-fight {
+    flex: 1 1 100%;
+  }
+}
+
+/* Progress bar: a bordered link per solved level (gaps between them), a plain track for the rest */
+.chain-bar {
+  display: flex;
+  height: 12px;
+  margin: 14px 0;
+}
+
+/* Each link takes its level's difficulty colors (like its tile): the strong color as border, the soft one as fill */
+.chain-link {
+  flex: 1;
+  border: 2.5px solid var(--d);
+  background: var(--d-soft);
+}
+
+.chain-link + .chain-link {
+  margin-left: 1px;
+}
+
+.chain-rest {
+  background: var(--surface-3);
+}
+
+/* Only the bar's two ends are rounded */
+.chain-bar > :first-child {
+  border-top-left-radius: var(--r-pill);
+  border-bottom-left-radius: var(--r-pill);
+}
+
+.chain-bar > :last-child {
+  border-top-right-radius: var(--r-pill);
+  border-bottom-right-radius: var(--r-pill);
+}
+
+/* Level tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+/* Wide enough for 9 tiles in a row with their difficulty names */
+@container world (min-width: 720px) {
+  .tiles {
+    grid-template-columns: repeat(9, minmax(0, var(--tile-max)));
+  }
+}
+
+.tile {
+  scroll-margin-top: var(--worlds-head-height);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  aspect-ratio: 1 / 1.08;
+  min-height: var(--tap);
+  padding: var(--s1) 2px;
+  border-radius: var(--r-md);
+  background: var(--d-soft);
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--d) 40%, transparent) inset,
+    0 3px 0 color-mix(in oklab, var(--d) 45%, transparent);
+  color: var(--d-ink);
+  text-decoration: none;
+  transition:
+    transform var(--d-fast) var(--e-out),
+    box-shadow var(--d-fast);
+}
+
+a.tile:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 2px var(--d) inset,
+    0 5px 0 color-mix(in oklab, var(--d) 55%, transparent);
+}
+
+a.tile:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 2px var(--d) inset,
+    0 1px 0 color-mix(in oklab, var(--d) 55%, transparent);
+}
+
+.tile-no {
+  font: 800 var(--fs-d3) / 1 var(--font-display);
+}
+
+/* A trophy (silver, or gold when perfect) with a number inside its cup: a solved level's, a completed world's */
+.trophy-mark {
+  --trophy-size: 26px;
+  --cup-no-size: 0.55em;
+  --cup-no-lift: -0.14em;
+  display: grid;
+  place-items: center;
+  color: var(--silver-deep);
+  font-size: var(--trophy-size);
+  line-height: 1;
+}
+
+[data-theme='dark'] .trophy-mark {
+  color: var(--silver);
+}
+
+.trophy-mark.is-gold {
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .trophy-mark.is-gold {
+  color: var(--goal);
+}
+
+.trophy-mark > * {
+  grid-area: 1 / 1;
+}
+
+.tile-mark {
+  margin-bottom: var(--s1);
+}
+
+.trophy-no {
+  position: relative;
+  z-index: 1;
+  color: var(--on-silver);
+  font: 800 var(--cup-no-size) / 1 var(--font-display);
+  transform: translateY(var(--cup-no-lift));
+}
+
+.trophy-mark.is-gold .trophy-no {
+  color: var(--on-goal);
+}
+
+.tile-label {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tile-label {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tile-stars {
+  display: flex;
+  gap: 1px;
+  font-size: 11px;
+}
+
+.tile-star {
+  color: color-mix(in oklab, var(--d-ink) 30%, transparent);
+}
+
+.tile-star.is-on {
+  color: var(--goal-deep);
+}
+
+[data-theme='dark'] .tile-star.is-on {
+  color: var(--goal);
+}
+
+.tile.is-locked {
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.tile.is-locked svg {
+  font-size: 15px;
+}
+
+/* A locked level that can be bought open (see LevelTile.jsx) */
+.tile.is-buyable {
+  gap: 4px;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tile.is-buyable:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--goal) 70%, transparent) inset;
+}
+
+.tile.is-buyable:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.tile.is-buyable .price-tag {
+  padding: 0;
+  background: none;
+  font-size: 10px;
+}
+
+
+/* Every unlocked level (a link; locked tiles aren't): a slow shine sweeps across */
+a.tile::after {
+  /* ✏️ Tune the shine here */
+  --shine-rest: -15%; /* where it rests (and shows without animation): more negative = further right */
+  --shine-size: 2.5; /* the gradient's width, in tile widths */
+  --shine-angle: 115deg;
+  --shine-duration: 4.5s; /* one cycle: a rest (70% of it, see tile-shine), then the sweep */
+  --shine-end: calc(var(--shine-rest) - var(--shine-size) / (var(--shine-size) - 1) * 100%);
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(var(--shine-angle), transparent 30%, var(--sheen) 45%, transparent 60%)
+    var(--shine-rest) 0 / calc(var(--shine-size) * 100%) 100%;
+  animation: tile-shine var(--shine-duration) var(--e-in-out) infinite;
+}
+
+/* Rests, then sweeps right by one copy of the gradient (see --shine-end) */
+@keyframes tile-shine {
+  0%,
+  70% {
+    background-position: var(--shine-rest) 0;
+  }
+
+  100% {
+    background-position: var(--shine-end) 0;
+  }
+}
+
+/* Locked world */
+.world-card.is-locked {
+  background: repeating-linear-gradient(135deg, var(--surface) 0 14px, var(--surface-2) 14px 28px);
+  border: 2px dashed var(--line-2);
+  box-shadow: none;
+}
+
+.world-card.is-locked .world-no {
+  background: var(--surface-3);
+  color: var(--ink-3);
+}
+
+.world-card.is-locked .world-meta h2,
+.world-card.is-locked .world-desc {
+  color: var(--ink-3);
+}
+
+.locked-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lock-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+/* The boss has no progress bar above the message to keep it apart from the header */
+.world-top + .lock-message {
+  margin-top: var(--s4);
+}
+
+.lock-message-text {
+  flex: 1;
+}
+
+/* Buying the next world open (see WorldCard.jsx) */
+.world-buy {
+  flex: none;
+  gap: 6px;
+}
+
+.lock-message-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+/* Unlock covers: look locked, then lift away (see UnlockCover.jsx) */
+.unlock-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.unlock-cover-inner {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.unlock-cover-lock {
+  display: inline-block;
+}
+
+.unlock-cover.is-tile {
+  z-index: 2;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1.5px var(--line) inset;
+  color: var(--ink-3);
+  font-size: 15px;
+}
+
+.unlock-cover.is-world {
+  z-index: 3;
+  background: repeating-linear-gradient(135deg, var(--surface) 0 14px, var(--surface-2) 14px 28px);
+  border: 2px dashed var(--line-2);
+  color: var(--ink-2);
+  font: 800 20px var(--font-display);
+}
+
+.unlock-cover.is-world .unlock-cover-lock {
+  font-size: 26px;
+}
+
+@container app (min-width: 760px) {
+  /* Same content width and side edges as the landing page (48px: this padding + the inner 24px) */
+  .worlds {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-inline: var(--s6);
+  }
+
+  .world-list {
+    gap: var(--s5);
+    padding: 0 var(--s6);
+  }
+
+  .page-head {
+    padding: var(--s1) var(--s6) 18px;
+  }
+
+  .page-head .page-title {
+    font-size: 48px;
+  }
+}

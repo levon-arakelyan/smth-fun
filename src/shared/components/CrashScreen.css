@@ -1,0 +1,39 @@
+/* The crash screen (see CrashScreen.jsx). It replaces the whole app, so it can't rely on .app */
+.crash {
+  --crash-logo-width: 108px;
+  --crash-text-width: 36ch;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  min-height: 100dvh;
+  padding: var(--s6);
+  text-align: center;
+}
+
+.crash-logo {
+  width: var(--crash-logo-width);
+}
+
+.crash-title {
+  margin: 0;
+  font: 800 var(--fs-d2) / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.crash-text {
+  max-width: var(--crash-text-width);
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s3);
+  margin-top: var(--s3);
+}

@@ -1,0 +1,127 @@
+// All icons used by Chainulus. To swap an icon, change it here only.
+import {
+  faArrowLeft,
+  faArrowRight,
+  faBolt,
+  faArrowsLeftRight,
+  faCheck,
+  faChevronDown,
+  faChevronLeft,
+  faChevronRight,
+  faClockRotateLeft,
+  faCirclePlus,
+  faCoins,
+  faCrosshairs,
+  faDragon,
+  faEraser,
+  faEye,
+  faFire,
+  faFlagCheckered,
+  faGraduationCap,
+  faHeart,
+  faInfo,
+  faHandPointer,
+  faLeaf,
+  faLightbulb,
+  faLink,
+  faListOl,
+  faLock,
+  faLockOpen,
+  faMedal,
+  faPause,
+  faPen,
+  faPlay,
+  faPlus,
+  faRotateLeft,
+  faRoute,
+  faSkull,
+  faSliders,
+  faStar,
+  faStopwatch,
+  faToolbox,
+  faTrashCan,
+  faTriangleExclamation,
+  faTrophy,
+  faWandMagicSparkles,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { DIFFICULTY } from './difficulty.js'
+
+export const ICONS = {
+  BACK: faArrowLeft,
+  NEXT: faArrowRight,
+  LOCK: faLock,
+  LOCK_OPEN: faLockOpen,
+  STAR: faStar,
+  COINS: faCoins,
+  SOLVED: faCheck,
+  /** A solved level's trophy: gold for a solve in the minimum steps, silver otherwise. */
+  TROPHY: faTrophy,
+  /** A world's pill once all its levels are solved, and once all are solved in the minimum steps. */
+  WORLD_COMPLETED: faCheck,
+  WORLD_PERFECT: faStar,
+  /** The min-steps bonus in the level-complete pop-up. */
+  BONUS: faBolt,
+  TRY_AGAIN: faPlus,
+  TARGET: faFlagCheckered,
+  RECORD: faMedal,
+  ROUTE: faRoute,
+  ROUTE_MENU: faChevronDown,
+  PREV_PAGE: faChevronLeft,
+  NEXT_PAGE: faChevronRight,
+  NEW_ROUTE: faPlus,
+  RENAME: faPen,
+  DELETE: faTrashCan,
+  SAVE: faCheck,
+  CANCEL: faXmark,
+  TOOLS: faToolbox,
+  TOOLS_MENU: faChevronDown,
+  PLACE_HINT: faHandPointer,
+  /** The placing hint's button that explains the tool being placed, and that explanation's title. */
+  TOOL_INFO: faInfo,
+  REMOVE_TOOL: faXmark,
+  /** On the grip at the end of a square root's bar: drag it left / right to cover fewer / more numbers. */
+  ROOF_GRIP: faArrowsLeftRight,
+  CONFIRM: faLink,
+  ERROR: faTriangleExclamation,
+  FROZEN: faLock,
+  HISTORY: faClockRotateLeft,
+  STEP_LINK: faLink,
+  UNDO: faRotateLeft,
+  CLEAR: faEraser,
+  /** Shop: help on the level screen, buying a tool use, revealing the minimum, the first step. */
+  HELP: faLightbulb,
+  BUY_USE: faCirclePlus,
+  REVEAL_MIN: faEye,
+  FIRST_STEP: faWandMagicSparkles,
+  UNLOCK: faLockOpen,
+  /** Small screens: the one button holding the tools and help. */
+  ACTIONS: faSliders,
+  /** The final boss world: the avatar in its card's arena. */
+  BOSS: faDragon,
+  /** The boss card's stats: hits to win, the player's lives, time per equation. And its Fight button. */
+  BOSS_HP: faCrosshairs,
+  BOSS_HEARTS: faHeart,
+  BOSS_TIMER: faStopwatch,
+  BOSS_FIGHT: faBolt,
+  /** The boss screen: its answers box, the paused fight and its Continue button, how a fight ended. */
+  BOSS_ANSWERS: faListOl,
+  BOSS_PAUSED: faPause,
+  BOSS_CONTINUE: faPlay,
+  BOSS_WON: faTrophy,
+  BOSS_LOST: faSkull,
+  /** The boss card once Chainlord is defeated. */
+  BOSS_DEFEATED: faTrophy,
+  /** Quick math, opened from the coins badge. */
+  QUICK_MATH: faStopwatch,
+  /** "Replay tutorial" in the settings menu. */
+  GUIDE: faGraduationCap,
+}
+
+/** Each difficulty's icon, by difficulty id (see constants/difficulty.js). */
+export const DIFFICULTY_ICONS = {
+  [DIFFICULTY.EASY.id]: faLeaf,
+  [DIFFICULTY.MEDIUM.id]: faBolt,
+  [DIFFICULTY.HARD.id]: faFire,
+  [DIFFICULTY.NIGHTMARE.id]: faSkull,
+}

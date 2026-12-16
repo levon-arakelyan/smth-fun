@@ -1,0 +1,23 @@
+{
+  "eyebrow": "A chain-math puzzle",
+  "tagline": "Start from a number. Chain equations. Reach the goal",
+  "play": "Play",
+  "demo": {
+    "title": "Example chain",
+    "goal": "Goal: {{goal}}",
+    "label": "Example chain: {{steps}}, goal reached",
+    "foot": "Each result becomes the start of the next equation"
+  },
+  "how": {
+    "label": "How it works",
+    "steps": [
+      "Pick the operators and numbers",
+      "Confirm to chain the result",
+      "Hit the target"
+    ]
+  },
+  "seo": {
+    "title": "Chainulus — Chain-Math Puzzle Game",
+    "description": "A free math puzzle game in your browser. Start from a number, chain equations and reach the goal in as few steps as you can."
+  }
+}
