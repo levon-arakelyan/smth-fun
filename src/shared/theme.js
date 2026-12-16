@@ -25,8 +25,20 @@ let picked = THEME_ORDER.includes(saved) ? saved : null
 
 const currentTheme = () => picked ?? DEFAULT_THEME
 
+/** The browser bar's color (<meta name="theme-color"> in index.html) follows this token of the theme in use. */
+const THEME_COLOR_TOKEN = '--bg'
+const THEME_COLOR_META_SELECTOR = 'meta[name="theme-color"]'
+
+// Read from the CSS rather than copied here, so the colors live only in styles/tokens.css.
+function applyThemeColor() {
+  const meta = document.querySelector(THEME_COLOR_META_SELECTOR)
+  const color = getComputedStyle(document.documentElement).getPropertyValue(THEME_COLOR_TOKEN).trim()
+  if (meta && color) meta.content = color
+}
+
 function applyTheme() {
   document.documentElement.dataset.theme = currentTheme()
+  applyThemeColor()
   listeners.forEach((listener) => listener())
 }
 
