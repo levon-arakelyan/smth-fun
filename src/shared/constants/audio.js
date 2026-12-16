@@ -27,8 +27,6 @@ export const MUSIC_TRACKS = {
 export const MUSIC_OUTROS = {
   /** Boss fight lost: a "tape stop". */
   DEFEAT: { duration: 3000, endRate: 0.3 },
-  /** Boss fight won: a quick fade (no slowdown), making room for the victory sound. */
-  VICTORY: { duration: 400, endRate: 1 },
 }
 
 /**
@@ -39,8 +37,10 @@ export const MUSIC_OUTROS = {
 export const SOUND_EFFECTS = {
   /** Boss fight (Chainulus): the 3, 2, 1, "FIGHT!" countdown, played once as it starts. */
   COUNTDOWN: { id: 'countdown', src: audioFile('countdown.mp3'), level: 1 },
-  /** Boss fight (Chainulus): picking an answer (a wind burst). */
-  ANSWER: { id: 'answer', src: audioFile('wind-burst.mp3'), level: 1 },
+  /** Boss fight and quick math (Chainulus): an equation answered right. */
+  CORRECT: { id: 'correct', src: audioFile('correct-answer.mp3'), level: 1 },
+  /** Boss fight and quick math (Chainulus): an equation answered wrong, or its time ran out. */
+  WRONG: { id: 'wrong', src: audioFile('wrong-answer.mp3'), level: 1 },
   /** A level solved (its pop-up opens) or the boss defeated. */
   VICTORY: { id: 'victory', src: audioFile('victory.mp3'), level: 1 },
   /** Any button clicked (see CLICK_SOUND). */
@@ -51,7 +51,7 @@ export const SOUND_EFFECTS = {
 export const CLICK_SOUND = {
   /** What counts as a button: real ones, links styled as buttons, level tiles, menu items, switches. */
   TARGETS: 'button, .btn, .tile, [role="button"], [role="menuitem"], [role="switch"]',
-  /** An attribute for a button with its own sound (e.g. a boss answer), so it doesn't click too: data-no-click-sound */
+  /** An attribute for a button with its own sound (e.g. a boss or quick math answer), so it doesn't click too: data-no-click-sound */
   OPT_OUT: 'data-no-click-sound',
 }
 
@@ -60,12 +60,6 @@ export const SOUND = {
   DEFAULT_ON: true,
   DEFAULT_MUSIC_VOLUME: 0.25,
   DEFAULT_SOUNDS_VOLUME: 0.5,
-  /**
-   * An effect played with `duck` (playSound) lowers the music to this share of its volume while it plays, fading down
-   * and back up over DUCK_FADE (ms).
-   */
-  DUCK_LEVEL: 0.3,
-  DUCK_FADE: 200,
   /** A sound effect stopped early (e.g. the countdown called off) fades out this fast (ms), without a click. */
   EFFECT_STOP_FADE: 120,
   /**

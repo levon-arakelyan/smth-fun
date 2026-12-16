@@ -1,0 +1,19 @@
+/* A tool's explanation (ToolInfoModal): the text, its worked examples, and the game's rule for it. */
+
+.tool-info-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: var(--s3) 0;
+  padding: var(--s3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  list-style: none;
+  text-align: center;
+  font-size: 1.2em;
+}
+
+.modal p.tool-info-rule {
+  font-weight: 600;
+  color: var(--ink);
+}

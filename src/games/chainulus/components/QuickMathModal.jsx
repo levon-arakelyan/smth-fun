@@ -93,7 +93,7 @@ export default function QuickMathModal({ open, onClose }) {
             {question.answers.map((value, i) => {
               const state = !ended ? '' : i === question.rightIndex ? 'is-right' : i === picked ? 'is-wrong' : 'is-dim'
               return (
-                <button key={value} type="button" className={`quick-math-answer ${state}`} disabled={!asking} onClick={() => answer(i)}>
+                <button key={value} type="button" className={`quick-math-answer ${state}`} disabled={!asking} onClick={() => answer(i)} data-no-click-sound>
                   {value}
                 </button>
               )

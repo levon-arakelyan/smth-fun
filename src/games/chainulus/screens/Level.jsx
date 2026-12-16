@@ -100,10 +100,10 @@ function LevelView({ level }) {
   // A bought first step is in the equation: CONFIRM it once the screen shows it.
   const [autoConfirm, setAutoConfirm] = useState(false)
 
-  // Escape cancels placing a tool.
+  // Escape cancels placing a tool, unless it closed a dialog (e.g. the tool's explanation).
   useEffect(() => {
     if (!placing) return
-    const handleKey = (e) => e.key === CANCEL_PLACING_KEY && setPlacing(null)
+    const handleKey = (e) => e.key === CANCEL_PLACING_KEY && !e.defaultPrevented && setPlacing(null)
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
   }, [placing])

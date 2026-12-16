@@ -219,7 +219,7 @@ export const CELEBRATION = {
   RING_START_OPACITY: 0.9,
 }
 
-/** Confetti bursting out of the level-complete badge. Sizes in px, times in ms. */
+/** Confetti bursting out of the level-complete badge or the boss win badge. Sizes in px, times in ms. */
 export const CONFETTI = {
   COUNT: 44,
   PERFECT_COUNT: 80,

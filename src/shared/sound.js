@@ -16,8 +16,8 @@ import { CLICK_SOUND, MS_PER_SECOND, MUSIC_TRACKS, SOUND, SOUND_EFFECTS } from '
  * Sound effects (playSound): short files, downloaded at startup and decoded once sound is allowed, so they play at
  * once and may overlap.
  *
- *   track <audio> → track gain (0 ↔ its level) → music gain (music volume) → duck (1, lower under a ducking effect) ─┐
- *   effect buffer → effect gain (its level) → sounds gain (sounds volume) ──────────────────────────────────────┴→
+ *   track <audio> → track gain (0 ↔ its level) → music gain (music volume) ─┐
+ *   effect buffer → effect gain (its level) → sounds gain (sounds volume) ──┴→
  *     master (1, 0 when off) → speakers
  */
 
@@ -40,10 +40,6 @@ let settings = loadSettings()
 let context = null
 let master = null
 let musicBus = null
-let musicDuck = null
-/** When the music comes back up after ducking effects (performance.now() time), and the timer that does it. */
-let duckUntil = 0
-let duckTimer = null
 let soundsBus = null
 /** Sound effect id → its file's bytes (a Promise), downloaded at startup. */
 const effectFiles = new Map()
@@ -89,8 +85,7 @@ function setup() {
   master.connect(context.destination)
   musicBus = context.createGain()
   musicBus.gain.value = settings.musicVolume
-  musicDuck = context.createGain()
-  musicBus.connect(musicDuck).connect(master)
+  musicBus.connect(master)
   soundsBus = context.createGain()
   soundsBus.gain.value = settings.soundsVolume
   soundsBus.connect(master)
@@ -334,29 +329,12 @@ export function setSoundsVolume(soundsVolume) {
   if (soundsBus) rampTo(soundsBus, soundsVolume, SOUND.VOLUME_RAMP)
 }
 
-/** Lowers the music until `until` (performance.now() time; several overlapping effects keep it down till the last ends). */
-function duckMusic(until) {
-  rampTo(musicDuck, SOUND.DUCK_LEVEL, SOUND.DUCK_FADE)
-  duckUntil = Math.max(duckUntil, until)
-  clearTimeout(duckTimer)
-  duckTimer = setTimeout(() => rampTo(musicDuck, 1, SOUND.DUCK_FADE), Math.max(0, duckUntil - performance.now()))
-}
-
-/** The music back up now (a ducking effect stopped early). */
-function unduckMusic() {
-  clearTimeout(duckTimer)
-  duckUntil = 0
-  rampTo(musicDuck, 1, SOUND.DUCK_FADE)
-}
-
 /**
  * Plays a sound effect (one of SOUND_EFFECTS) once, from the start; it may overlap others. Silent while sound is off
  * or the tab hidden, and if it can't start within SOUND.EFFECT_MAX_DELAY (sound not allowed yet, file not ready).
- * Options:
- *   duck  lower the music while it plays (SOUND.DUCK_LEVEL), so it stands out (e.g. a victory fanfare)
  * Returns a function that stops it early.
  */
-export function playSound(effect, { duck = false } = {}) {
+export function playSound(effect) {
   let stopped = false
   let stopPlaying = null
   const stop = () => {
@@ -374,10 +352,7 @@ export function playSound(effect, { duck = false } = {}) {
     gain.gain.value = effect.level
     source.connect(gain).connect(soundsBus)
     source.start()
-    // Back up as the effect ends, its fade-up done by then
-    if (duck) duckMusic(performance.now() + buffer.duration * MS_PER_SECOND - SOUND.DUCK_FADE)
     stopPlaying = () => {
-      if (duck) unduckMusic()
       rampTo(gain, 0, SOUND.EFFECT_STOP_FADE, () => source.stop())
     }
   }

@@ -31,7 +31,7 @@
   },
   "crash": {
     "title": "Something went wrong",
-    "text": "Reload the page to keep playing. Your progress is saved.",
+    "text": "Reload the page to keep playing. Your progress is saved",
     "reload": "Reload",
     "home": "Home page"
   },

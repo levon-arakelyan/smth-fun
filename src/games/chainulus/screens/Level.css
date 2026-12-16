@@ -363,6 +363,16 @@
   color: var(--on-accent);
 }
 
+/* Hovered and pressed like a primary button, not the default one (whose rules are more specific) */
+.tools-btn.is-placing:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--accent) 92%, white);
+  box-shadow: 0 5px 0 var(--accent-deep);
+}
+
+.tools-btn.is-placing:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--accent-deep);
+}
+
 .tools-btn.is-placing .tool-symbol,
 .tools-btn.is-placing .route-meta,
 .tools-btn.is-placing .route-chevron {
@@ -420,9 +430,12 @@
 }
 
 .placing-hint {
+  /* Its info and cancel buttons: square, as tall as a small button */
+  --placing-hint-btn: 36px;
+  --placing-hint-gap: 10px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--placing-hint-gap);
   padding: var(--s2) var(--s2) var(--s2) var(--s3);
   border-radius: var(--r-md);
   background: var(--accent-soft);
@@ -435,6 +448,17 @@
 
 .placing-hint span {
   flex: 1;
+}
+
+.placing-hint-btn {
+  width: var(--placing-hint-btn);
+  height: var(--placing-hint-btn);
+  min-height: var(--placing-hint-btn);
+}
+
+/* The info button sits right next to the cancel one */
+.placing-hint-btn + .placing-hint-btn {
+  margin-left: calc(var(--s1) - var(--placing-hint-gap));
 }
 
 .placing-hint-hand {

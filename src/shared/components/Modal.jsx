@@ -74,10 +74,12 @@ export default function Modal({ open, onClose, title, icon, label, className = '
         first.focus()
       }
     }
-    document.addEventListener('keydown', handleKey)
+    // Capture: the dialog handles Escape first and marks it handled (preventDefault), so the page behind can tell it
+    // was for the dialog (e.g. the level screen doesn't cancel placing a tool)
+    document.addEventListener('keydown', handleKey, true)
 
     return () => {
-      document.removeEventListener('keydown', handleKey)
+      document.removeEventListener('keydown', handleKey, true)
       appRoot.inert = false
       document.body.style.overflow = previousOverflow
       if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })

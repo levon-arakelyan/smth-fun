@@ -97,5 +97,16 @@ export const TOOL_LIST = {
 /** Smallest allowed `uses` of a tool. */
 export const MIN_TOOL_USES = 1
 
+/**
+ * Worked examples in a tool's explanation (the placing hint's info button), as LaTeX for MathFormula. The texts around
+ * them: "tools.info.<tool>" in the locale files.
+ */
+export const TOOL_INFO_EXAMPLES = {
+  [TOOL.ROOT]: ['\\sqrt{9} = 3', '\\sqrt{16} = 4', '\\sqrt{7 + 9} = \\sqrt{16} = 4'],
+  [TOOL.FACT]: ['3! = 1 \\times 2 \\times 3 = 6', '4! = 1 \\times 2 \\times 3 \\times 4 = 24', '0! = 1'],
+  [TOOL.PAREN]: ['(2 + 3) \\times 4 = 5 \\times 4 = 20', '2 + 3 \\times 4 = 2 + 12 = 14'],
+  [TOOL.ABS]: ['\\lvert -5 \\rvert = 5', '\\lvert 5 \\rvert = 5', '\\lvert 2 - 7 \\rvert = \\lvert -5 \\rvert = 5'],
+}
+
 /** Key that cancels placing a tool. */
 export const CANCEL_PLACING_KEY = 'Escape'

@@ -19,6 +19,7 @@ import {
   faFlagCheckered,
   faGraduationCap,
   faHeart,
+  faInfo,
   faHandPointer,
   faLeaf,
   faLightbulb,
@@ -76,6 +77,8 @@ export const ICONS = {
   TOOLS: faToolbox,
   TOOLS_MENU: faChevronDown,
   PLACE_HINT: faHandPointer,
+  /** The placing hint's button that explains the tool being placed, and that explanation's title. */
+  TOOL_INFO: faInfo,
   REMOVE_TOOL: faXmark,
   /** On the grip at the end of a square root's bar: drag it left / right to cover fewer / more numbers. */
   ROOF_GRIP: faArrowsLeftRight,

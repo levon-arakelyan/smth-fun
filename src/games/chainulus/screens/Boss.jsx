@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import ConfirmModal from '../../../shared/components/ConfirmModal.jsx'
 import SettingsMenu from '../../../shared/components/SettingsMenu.jsx'
 import MathFormula from '../../../shared/components/MathFormula.jsx'
 import { usePageEnter } from '../../../shared/usePageEnter.js'
+import { confettiBurst } from '../motion/celebrate.js'
 import { playSound, restartMusicTrack, useMusicTrack } from '../../../shared/sound.js'
 import { MUSIC_OUTROS, MUSIC_TRACKS, SOUND_EFFECTS } from '../../../shared/constants/audio.js'
 import { PAGE_DEPTH } from '../../../shared/constants/motion.js'
@@ -71,21 +72,30 @@ function BossView() {
 
   // Music: a ticking clock while Chainlord waits (before the fight, and while it's paused); none during the countdown
   // (it has its own sound), so the boss track starts right as "FIGHT!" is over (and continues where it was after a
-  // pause). A lost fight ends it with a "tape stop", a won one with a quick fade and the victory sound; then silence. Each visit starts both tracks over. The main track
-  // comes back when the page closes.
+  // pause). A lost fight ends it with a "tape stop", then silence; a won one keeps it playing. Each visit starts both
+  // tracks over. The main track comes back when the page closes.
   useEffect(() => {
     restartMusicTrack(MUSIC_TRACKS.BOSS)
     restartMusicTrack(MUSIC_TRACKS.TICKING)
   }, [])
   let musicTrack = MUSIC_TRACKS.BOSS
   let musicOutro = null
-  if (status === LOST || status === WON || status === COUNTDOWN) musicTrack = MUSIC_TRACKS.SILENCE
+  if (status === LOST || status === COUNTDOWN) musicTrack = MUSIC_TRACKS.SILENCE
   else if (status === READY || paused) musicTrack = MUSIC_TRACKS.TICKING
   if (status === LOST) musicOutro = MUSIC_OUTROS.DEFEAT
-  if (status === WON) musicOutro = MUSIC_OUTROS.VICTORY
   useMusicTrack(musicTrack, musicOutro)
-  // A won fight: the boss track fades out quickly (above) and the victory sound plays; stopped if the page moves on
-  useEffect(() => (status === WON ? playSound(SOUND_EFFECTS.VICTORY) : undefined), [status])
+  // A won fight: the victory sound plays over the boss track and confetti bursts out of the win badge (a big burst,
+  // with a ring); both stopped if the page moves on
+  const resultBadgeRef = useRef(null)
+  useEffect(() => {
+    if (status !== WON) return
+    const stopSound = playSound(SOUND_EFFECTS.VICTORY)
+    const stopConfetti = confettiBurst(resultBadgeRef.current, { big: true })
+    return () => {
+      stopSound()
+      stopConfetti()
+    }
+  }, [status])
 
   // The countdown's sound plays once as it starts; a countdown called off (the page was hidden) stops it.
   const stopCountdownSound = useRef(null)
@@ -102,26 +112,24 @@ function BossView() {
   const phaseNo = BOSS_PHASES.indexOf(phase) + 1
   const coins = (count) => t('coins.amount', { count })
 
-  // Picking an answer (a click or keys 1–4) plays a wind burst. Only while answering, when the pick counts.
+  // Each equation's end plays how it went: a right answer the correct sound, a wrong one or running out of time the
+  // wrong sound. The winning answer plays the correct sound too, then the victory sound as the result opens.
+  const feedback = status === FEEDBACK ? fight.outcome : null
+  useEffect(() => {
+    if (feedback) playSound(feedback === ANSWER_OUTCOME.HIT ? SOUND_EFFECTS.CORRECT : SOUND_EFFECTS.WRONG)
+  }, [feedback])
+
   const { answer } = fight
-  const pickAnswer = useCallback(
-    (index) => {
-      if (!answering) return
-      playSound(SOUND_EFFECTS.ANSWER)
-      answer(index)
-    },
-    [answering, answer],
-  )
   useEffect(() => {
     if (!answering) return
     const handleKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const index = BOSS_ANSWER_KEYS.indexOf(e.key)
-      if (index >= 0) pickAnswer(index)
+      if (index >= 0) answer(index)
     }
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
-  }, [answering, pickAnswer])
+  }, [answering, answer])
 
   function askFlee() {
     pausedBeforeFlee.current = fight.paused
@@ -276,7 +284,7 @@ function BossView() {
                       className={`boss-answer ${state}`}
                       disabled={!answering}
                       aria-label={t('boss.answerNo', { no: i + 1 })}
-                      onClick={() => pickAnswer(i)}
+                      onClick={() => answer(i)}
                       data-no-click-sound
                     >
                       <span className="boss-answer-key" aria-hidden="true">
@@ -337,7 +345,11 @@ function BossView() {
         label={t('boss.result.label')}
         className="modal-win boss-result"
       >
-        <div className={`boss-result-badge ${status === WON ? 'is-won' : 'is-lost'}`} aria-hidden="true">
+        <div
+          ref={resultBadgeRef}
+          className={`boss-result-badge ${status === WON ? 'is-won' : 'is-lost'}`}
+          aria-hidden="true"
+        >
           <FontAwesomeIcon icon={status === WON ? ICONS.BOSS_WON : ICONS.BOSS_LOST} />
         </div>
         <h2 className="modal-title">{t(status === WON ? 'boss.result.wonTitle' : 'boss.result.lostTitle')}</h2>

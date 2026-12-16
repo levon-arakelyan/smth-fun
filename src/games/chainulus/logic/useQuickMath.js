@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { SOUND_EFFECTS } from '../../../shared/constants/audio.js'
+import { playSound } from '../../../shared/sound.js'
 import { MS_PER_SECOND } from '../constants/game.js'
 import { QUICK_MATH_SECONDS, QUICK_MATH_STAKES, QUICK_MATH_STATUS } from '../constants/quickMath.js'
 import { canAffordQuickMath, coinsBalance, quickMathLeft, quickMathLossCoins } from './progress.js'
@@ -41,6 +43,7 @@ export function useQuickMath() {
   const finish = useCallback(
     (result, picked = null) => {
       endQuickMath(result === RIGHT)
+      playSound(result === RIGHT ? SOUND_EFFECTS.CORRECT : SOUND_EFFECTS.WRONG)
       setNow(performance.now())
       setState((s) => ({ ...s, status: result, picked }))
     },

@@ -14,7 +14,7 @@ import { celebrate } from '../motion/celebrate.js'
  * Content of the level-complete pop-up: a badge (a gold trophy for a perfect solve, else a silver one), the stars earned,
  * how it went, the coins this solve earned, the player's best against the minimum, and what to do next.
  * It celebrates when it opens: the badge pops, the stars spin in, the coin chips pop, and confetti bursts out
- * (a perfect solve adds a sheen, a ring and more confetti), and the victory sound plays, the music dipping under it.
+ * (a perfect solve adds a sheen, a ring and more confetti), and the victory sound plays over the music.
  *
  * Props:
  *   steps           steps of the route that reached the goal
@@ -58,7 +58,7 @@ export default function LevelComplete({
     [perfect],
   )
   // Stopped if the pop-up closes before it ends
-  useEffect(() => playSound(SOUND_EFFECTS.VICTORY, { duck: true }), [])
+  useEffect(() => playSound(SOUND_EFFECTS.VICTORY), [])
 
   return (
     <div className={`level-complete ${perfect ? 'is-perfect' : ''}`}>

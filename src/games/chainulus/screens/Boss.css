@@ -22,6 +22,8 @@
   --boss-count-go-size: 72px;
   --boss-count-offset-x: 60cqw;
   --boss-count-offset-y: 60cqh;
+  /* Widest the rules before the fight ("Chainlord awaits...") and the pause text get */
+  --boss-ready-width: 760px;
 }
 
 /* ---------- Layout: the equation box above the answers box ---------- */
@@ -302,7 +304,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--s3);
-  max-width: 520px;
+  max-width: var(--boss-ready-width);
   text-align: center;
 }
 
@@ -331,7 +333,8 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--s2) var(--s4);
-  margin: 0;
+  /* More room above it than the box's gap: the rules read apart from the description */
+  margin: var(--s4) 0 0;
   padding: 0;
   list-style: none;
   color: var(--ink-2);

@@ -1,4 +1,5 @@
-// The level-complete celebration (see components/LevelComplete.jsx): badge, stars, sheen, chips, ring, confetti.
+// Celebrations: the level-complete one (see components/LevelComplete.jsx: badge, stars, sheen, chips, ring, confetti),
+// and a plain confetti burst (the boss win).
 import { animate, prefersReducedMotion } from '../../../shared/animate.js'
 import { EASING } from '../../../shared/constants/motion.js'
 import { CELEBRATION as C, CONFETTI } from '../constants/motion.js'
@@ -114,12 +115,21 @@ export function celebrate({ badge, sheen, stars, chips, perfect }) {
     })
   }
 
+  return confettiBurst(badge, { big: perfect })
+}
+
+/**
+ * Confetti bursting out of the middle of `origin` (an element), over everything; `big` adds a ring and more confetti.
+ * Nothing with reduced motion. Returns a cleanup function that removes it.
+ */
+export function confettiBurst(origin, { big = false } = {}) {
+  if (prefersReducedMotion()) return () => {}
   const layer = burstLayer()
-  const rect = badge.getBoundingClientRect()
+  const rect = origin.getBoundingClientRect()
   const x = rect.left + rect.width / 2
   const y = rect.top + rect.height / 2
-  if (perfect) ringBurst(layer, x, y)
-  confetti(layer, x, y, perfect ? CONFETTI.PERFECT_COUNT : CONFETTI.COUNT)
+  if (big) ringBurst(layer, x, y)
+  confetti(layer, x, y, big ? CONFETTI.PERFECT_COUNT : CONFETTI.COUNT)
   const timer = setTimeout(() => layer.remove(), CONFETTI.CLEANUP_AFTER)
   return () => {
     clearTimeout(timer)
